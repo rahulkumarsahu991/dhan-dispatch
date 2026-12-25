@@ -24,6 +24,9 @@
 <link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<!-- connect early to the Apps Script server (faster first save / list on slow net) -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <title>Dhan Dispatch - Daman Group</title>
 <style>
 /* Paddy theme - same colours in index.html and admin.html */
@@ -665,7 +668,7 @@ function getResv() {
   showTripNo();
   call('POST', '', { action: 'reserve' }, 30000).then(function (r) {
     resvBusy = false;
-    if (r && r.ok && r.tripNo) { RESV = r.tripNo; LS.set('dd_resv', RESV); }
+    if (r && r.ok && r.tripNo) { RESV = r.tripNo; LS.set('dd_resv', RESV); LS.set('dd_resv_era', Number(r.resetAt) || 0); }
     else if (r && !r.network) resvNA = true;   // older server code: number comes after saving
     else resvFail = Date.now();
     showTripNo();
@@ -696,6 +699,20 @@ function dropDeleted(list) {
   }
 }
 
+/* ---------- "Fresh start" was run in the sheet: clear this phone's old list and old trip number too ---------- */
+function checkReset(at) {
+  at = Number(at) || 0;
+  if (!at || LS.get('dd_reset_seen', 0) >= at) return;
+  LS.set('dd_reset_seen', at);
+  // an entry is old if it was made before this phone knew of the reset AND before the reset time
+  var old = ENTRIES.filter(function (e) { return !e.sending && (e.era || 0) < at && (e.at || 0) < at; });
+  if (old.length) { ENTRIES = ENTRIES.filter(function (e) { return old.indexOf(e) < 0; }); saveEntries(); }
+  if (LS.get('dd_resv_era', 0) < at) { RESV = ''; LS.del('dd_resv'); }
+  resvNA = false; resvFail = 0;
+  if (MODE.kind !== 'new') openNew(false); else showTripNo();
+  toast('Fresh start - old entries cleared from this phone (नई शुरुआत, पुरानी एंट्री साफ़)', 'good');
+}
+
 /* ---------- save ---------- */
 $('#form').addEventListener('submit', function (ev) {
   ev.preventDefault();
@@ -717,7 +734,7 @@ $('#form').addEventListener('submit', function (ev) {
     // trip number given in advance by the server (not used by another tab of this phone)
     var tno = F.trip && !F.trip.formula && RESV && LS.get('dd_resv', '') === RESV ? RESV : '';
     if (tno) { RESV = ''; LS.del('dd_resv'); }
-    ENTRIES.push({ id: uid(), kind: 'add', data: data, veh: veh, tripNo: tno, by: by, at: Date.now(), status: 'pending', tries: 0, ver: 1 });
+    ENTRIES.push({ id: uid(), kind: 'add', data: data, veh: veh, tripNo: tno, by: by, at: Date.now(), era: LS.get('dd_reset_seen', 0), status: 'pending', tries: 0, ver: 1 });
     saveEntries();
     LS.del('dd_draft');
     toast('✔ Saved on phone (फोन में सेव) - ' + veh + (tno ? ' · Trip ' + tno : '') + '. Sending to sheet…', 'good');
@@ -738,7 +755,7 @@ $('#form').addEventListener('submit', function (ev) {
     var diff = {};
     Object.keys(data).forEach(function (k) { if (data[k] !== (MODE.orig[k] || '')) diff[k] = data[k]; });
     if (!Object.keys(diff).length) { toast('Nothing changed (कुछ नहीं बदला)'); return; }
-    ENTRIES.push({ id: uid(), kind: 'update', data: diff, tripNo: MODE.tripNo, row: MODE.row, veh: veh || MODE.veh, by: by, at: Date.now(), status: 'pending', tries: 0, ver: 1 });
+    ENTRIES.push({ id: uid(), kind: 'update', data: diff, tripNo: MODE.tripNo, row: MODE.row, veh: veh || MODE.veh, by: by, at: Date.now(), era: LS.get('dd_reset_seen', 0), status: 'pending', tries: 0, ver: 1 });
     saveEntries();
     patchOpen(MODE.tripNo, MODE.row, diff);
     toast('✔ Update saved on phone - sending to sheet (शीट में भेज रहे हैं)…', 'good');
@@ -818,6 +835,7 @@ function flush(force) {
         e.tripNo = res.tripNo || e.tripNo; e.row = res.row || e.row; e.err = ''; e.tries = 0; e.next = 0;
         if ((e.ver || 1) !== ver) e.status = 'pending';
         else { e.status = 'sent'; e.sentAt = Date.now(); onSent(e); }
+        if (!RESV) { resvFail = 0; getResv(); }   // net is back: get the next trip number at once
       } else if (res && res.deleted) {
         // admin deleted this trip: nothing to send, remove it from this phone
         ENTRIES = ENTRIES.filter(function (x) { return x !== e && !(x.tripNo && x.tripNo === e.tripNo && !x.sending); });
@@ -891,6 +909,8 @@ function refreshInit(manual, lite) {
     } else {
       fillLists();
     }
+    resvFail = 0;   // the server answered, so the net works
+    checkReset(INIT.resetAt);
     dropDeleted(INIT.deleted);
     if (F.veh && getVal(F.veh)) vehHelp(false);
     renderAll();

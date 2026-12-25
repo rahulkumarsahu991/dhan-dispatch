@@ -146,6 +146,29 @@ Suraksha:
 - Agar beech me kisi ne wahi entry badal di ho, to delete nahi hoga aur "press Refresh" aayega. Refresh karke dobara karo.
 - Password badalna ho: `Code.gs` me `DELETE_PASSWORD: '...'` badlo aur New version deploy karo. `''` (khali) karne par delete band.
 
+## Saari entry hatakar naye sire se shuru (Fresh start)
+
+Testing khatam hone par, asli kaam shuru karne se pehle ek baar:
+1. Naya `Code.gs` Apps Script me paste karo → Save → **Deploy → Manage deployments → ✏️ Edit → New version → Deploy**.
+2. Apps Script me upar function ki list se **freshStart** chuno → **▶ Run** (pehli baar Google permission maange to Allow).
+3. Neeche "Execution log" me likha aayega: kitni entry hati aur backup copy ka link.
+
+Isse kya hota hai:
+- Sabse pehle poori Google Sheet ki ek **BACKUP copy** aapki Google Drive me banti hai (naam me "BACKUP before fresh start" aur
+  tareekh). Copy na ban paaye to kuch nahi hatta. Purana data chahiye to wahi copy kholo.
+- DISPATCH SHEET ki saari entry saaf. Row 1 ki heading, rang aur dropdown waise hi rehte hain.
+- DELETE tab aur APP LOG khaali (heading rehti hai). Attendance aur CALLING SHEET ko ye nahi chhoota.
+- Trip number phir **DT00001** se, Sr No. 1 se.
+- Har phone agli baar app khulte hi apni purani "My Entries" list aur purana trip number saaf kar deta hai.
+
+## Speed
+
+- Har request me Google ka apna 2 second lagta hai, ise koi kam nahi kar sakta. Isliye app sab kuch pehle phone me
+  rakhta hai: SAVE turant hota hai, list purani wali turant dikhti hai aur peeche se nayi aati hai.
+- Server sheet ka hissa 60 second yaad rakhta hai: kai phone ek saath kholein to sheet baar-baar nahi padhi jaati.
+  Koi entry, update ya delete hote hi ye yaad mit jaati hai, isliye purana data nahi dikhta.
+- Admin panel ka font peeche se aata hai, isliye page turant khul jaata hai.
+
 ## Kuch zaroori baatein
 
 - **Formula wale column**: sheet ki row 2 me jis column me formula hai (jaise BAG, QTY IN MT),

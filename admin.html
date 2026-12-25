@@ -13,8 +13,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dhan Admin">
 <title>Dhan Dispatch Admin - Daman Group</title>
+<!-- connect early to the font and Apps Script servers (faster first load on slow net) -->
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- font loads in the background: the page shows at once with the phone font, then switches -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap"></noscript>
 <style>
 /* Paddy theme - same background and colours as the entry page (index.html) */
 :root{color-scheme:light;--leaf-dark:#2b5a1c;--leaf:#3f7f2a;--grain:#e0b43a;--grain-2:#f3d27a;--surface:rgba(255,251,236,.96);--solid:#fffbec;--field:#fffdf5;--ink:#1f2a17;--muted:#5c6648;--line:#e2d6aa;--bar:#3f7f2a;--bar-soft:#ece3c2;--good:#2e7d32;--warn:#8a5d08;--bad:#b3261e;
@@ -186,6 +192,23 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   .tile .v{font-size:21px}
 }
 @media (prefers-reduced-motion:reduce){.lr.blink,tr.blink td{animation:none;background-color:#fbe0dc}.dot{animation:none}}
+/* Small cards: dashboard boxes and panels take less space, so more fits on one screen */
+.tiles{gap:8px;margin-bottom:10px}
+.tile{padding:7px 10px;border-top-width:2px;border-radius:9px}
+.tile .l{font-size:12px;line-height:1.25}
+.tile .v{font-size:clamp(18px,1.7vw,22px);line-height:1.2}
+.tile .s{font-size:11px;line-height:1.25}
+.card{padding:10px 12px}
+.card h3{font-size:15px}
+.card .note{font-size:12px;margin-bottom:6px}
+.card.wide,.panel{margin-bottom:10px}
+.lr-list{gap:4px;margin-top:6px}
+.lr{padding:5px 10px;font-size:13px}
+.lr-t{font-size:14.5px}
+@media (min-width:1400px){.tiles{grid-template-columns:repeat(8,1fr)}.tiles.t10{grid-template-columns:repeat(10,1fr)}}
+@media (min-width:641px) and (max-width:1000px){.tile .v{font-size:19px}.tiles.t10 .tile{padding:7px 9px}}
+@media (max-width:640px){.tiles,.tiles.t10{grid-template-columns:repeat(3,1fr);gap:6px}.tile{padding:6px 8px}.tile .l{font-size:11px}.tile .v{font-size:18px}.tile .s{font-size:10px}.tiles.t10 .tile:last-child{grid-column:1/-1}}
+@media (max-width:340px){.tiles,.tiles.t10{grid-template-columns:1fr 1fr}.tile .v{font-size:17px}}
 </style>
 </head>
 <body>
