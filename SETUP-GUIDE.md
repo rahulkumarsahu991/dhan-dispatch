@@ -59,6 +59,11 @@ Sabse aasaan: GitHub Pages (jaise tyre app chal raha hai).
    `https://<aapka-naam>.github.io/dhan-dispatch/`
 4. Entry ke liye ye link team ko do. Admin panel: link ke aage `admin.html` lagao.
 
+Hamari website (25-12-2026 se): **https://rahulkumarsahu991.github.io/dhan-dispatch/**
+Admin panel: **https://rahulkumarsahu991.github.io/dhan-dispatch/admin.html**
+(GitHub repository: rahulkumarsahu991/dhan-dispatch. Website `gh-pages` branch se chalti hai: badlaav ke baad
+`git push origin main main:gh-pages`.)
+
 Link sirf apni team ko dena, kyunki link wala koi bhi entry kar sakta hai.
 
 ## Step 4: Phone me app download karo
@@ -72,7 +77,7 @@ Link kholte hi upar **📲 Download App** ki patti dikhti hai (admin panel me up
 Play Store ki zaroorat nahi. App icon se seedha khulega, aur net na ho tab bhi khulega.
 
 **WhatsApp link photo:** `index.html` me `og:image` wali line me site ka pata
-`https://thetrucksguy.github.io/dhan-dispatch/` likha hai. Repository ka naam ya account alag ho to ye pata badal dena.
+`https://rahulkumarsahu991.github.io/dhan-dispatch/` likha hai. Repository ka naam ya account alag ho to ye pata badal dena.
 
 ---
 
