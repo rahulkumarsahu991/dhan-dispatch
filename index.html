@@ -103,6 +103,13 @@ fieldset.sec.unload{border:2px solid var(--grain);background:#fffaf0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chips button{border:1px solid #d3c99c;background:#fffdf5;border-radius:999px;padding:5px 11px;font-size:13px}
 .chips button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.ac{position:relative}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 3px);z-index:40;background:#fffdf5;border:1.5px solid var(--leaf);border-radius:11px;box-shadow:0 8px 24px rgba(40,60,20,.22);max-height:min(264px,45vh);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sugg div{padding:10px 12px;font-size:16px;line-height:1.3;cursor:pointer;border-bottom:1px solid #efe7c8}
+.sugg div:last-child{border-bottom:0}
+.sugg div:hover,.sugg div.on{background:#f3ead0}
+.sugg small{color:var(--muted);font-size:13px}
+.sugg b{color:var(--ok);font-size:12px;font-weight:600}
 .link{border:0;background:none;color:var(--leaf-dark);font-weight:700;text-decoration:underline;padding:0;font-size:13px}
 
 .savebar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(250,244,220,0),rgba(250,244,220,.96) 35%)}
@@ -369,7 +376,9 @@ function fieldEl(f) {
   else if (sp.type === 'tel') ctl = '<input id="' + id + '" type="tel" inputmode="tel" autocomplete="off" maxlength="15">';
   else {
     var list = sp.role === 'veh' ? 'dl-veh' : sp.role === 'dname' ? 'dl-drv' : sp.role === 'did' ? 'dl-did' : 'dl' + f.i;
-    ctl = '<input id="' + id + '" type="text" autocomplete="off" spellcheck="false"' + (sp.caps ? ' autocapitalize="characters"' : '') + ' list="' + list + '">';
+    var ac = sp.role === 'from' || sp.role === 'to';   // From / To: own suggestion box (English typing finds Hindi names)
+    ctl = '<input id="' + id + '" type="text" autocomplete="off" spellcheck="false"' + (sp.caps ? ' autocapitalize="characters"' : '') + (ac ? '' : ' list="' + list + '"') + '>';
+    if (ac) ctl = '<div class="ac">' + ctl + '<div class="sugg" id="' + id + 's" role="listbox" hidden></div></div>';
   }
   w.innerHTML = lab + ctl + '<div class="help" id="' + id + 'h"></div>';
   f.el = w.querySelector('#' + id);
@@ -410,7 +419,7 @@ function fillLists() {
   dl('dl-did', drv.map(function (d) { return d[0]; }), drv.map(function (d) { return d[1]; }));
   // suggestions from the sheet + this phone's earlier entries
   FIELDS.forEach(function (f) {
-    if (f.formula || f.sp.auto || f.sp.type || f.sp.role === 'veh' || f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'by') return;
+    if (f.formula || f.sp.auto || f.sp.type || f.sp.role === 'veh' || f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'by' || f.sp.role === 'from' || f.sp.role === 'to') return;
     dl('dl' + f.i, listFor(f));
   });
   host.innerHTML = html;
@@ -435,8 +444,7 @@ function listFor(f) {
 }
 // society chosen: put its warehouse in To (only one) or show its warehouses to tap (two or more)
 function toList() {   // To suggestions again, with this society's warehouses first
-  var el = F.to && !F.to.formula ? document.getElementById('dl' + F.to.i) : null;
-  if (el) el.innerHTML = listFor(F.to).map(function (v) { return '<option value="' + esc(v) + '"></option>'; }).join('');
+  if (F.to && F.to.ac && !F.to.ac.box.hidden) F.to.ac.show();
 }
 function fromChanged() {
   var t = F.to;
@@ -459,6 +467,167 @@ function localVals(key) {
   var out = [];
   for (var i = ENTRIES.length - 1; i >= 0 && out.length < 60; i--) { var v = ENTRIES[i].data && ENTRIES[i].data[key]; if (v) out.push(v); }
   return out;
+}
+
+/* ---------- From / To box: type in English or Hindi, the sheet's Hindi names come up ("kuwagondi" -> कुआगोंदी) ---------- */
+var DEV_C = { 'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'n', 'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'n', 'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
+  'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n', 'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm', 'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'l', 'व': 'v', 'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h' };
+var DEV_NUK = { 'क': 'k', 'ख': 'kh', 'ग': 'g', 'ज': 'z', 'ड': 'r', 'ढ': 'rh', 'फ': 'f', 'य': 'y' };   // with the dot below (ड़ ...)
+var DEV_V = { 'अ': 'a', 'आ': 'aa', 'इ': 'i', 'ई': 'ee', 'उ': 'u', 'ऊ': 'oo', 'ऋ': 'ri', 'ए': 'e', 'ऐ': 'ai', 'ओ': 'o', 'औ': 'au', 'ऑ': 'o' };
+var DEV_M = { 'ा': 'aa', 'ि': 'i', 'ी': 'ee', 'ु': 'u', 'ू': 'oo', 'ृ': 'ri', 'े': 'e', 'ै': 'ai', 'ो': 'o', 'ौ': 'au', 'ॉ': 'o' };
+var HAS_DEV = /[\u0900-\u097F]/;
+// Hindi letters -> English letters. '~' = the short "a" after a letter, often not spoken (जगतरा = j~g~t~raa = jagatra)
+function devRoman(s) {
+  s = String(s == null ? '' : s).replace(/[\u200B-\u200D\uFEFF]/g, '');
+  if (s.normalize) s = s.normalize('NFD');
+  var out = '';
+  for (var i = 0; i < s.length; i++) {
+    var ch = s.charAt(i), c = DEV_C[ch];
+    if (c) {
+      if (s.charAt(i + 1) === '\u093C') { c = DEV_NUK[ch] || c; i++; }
+      var nx = s.charAt(i + 1);
+      if (nx === '\u094D') { out += c; i++; }
+      else if (DEV_M[nx]) { out += c + DEV_M[nx]; i++; }
+      else out += c + '~';
+    } else if (DEV_V[ch]) out += DEV_V[ch];
+    else if (DEV_M[ch]) out += DEV_M[ch];
+    else if (ch === '\u0902' || ch === '\u0901') out += 'n';
+    else if (ch === '\u0903') out += 'h';
+    else out += ch;
+  }
+  return out;
+}
+// one loose spelling for English and Hindi alike: kuwagondi = kuagondi = कुआगोंदी, fundabhatha = फुण्डाभाठा, kotgaon = कोटगांव
+function looseWords(s) {
+  return devRoman(s).toLowerCase().split(/[^a-z~]+/).filter(Boolean).map(function (w) {
+    return w.replace(/w/g, 'v').replace(/q/g, 'k').replace(/z/g, 'j').replace(/x/g, 'ks')
+      .replace(/ph/g, 'f').replace(/ch+/g, 'c').replace(/ck/g, 'k').replace(/sh/g, 's')
+      .replace(/([bcdfgjklmnprstvy])h/g, '$1')
+      .replace(/ee/g, 'i').replace(/oo/g, 'u').replace(/[ae]i/g, 'e').replace(/[ao]u/g, 'o')
+      .replace(/([ui])[vy](?=[aeiou~])/g, '$1').replace(/y$/, 'i').replace(/m(?=[bp])/g, 'n')
+      .replace(/ga+(?:onv|on|ov|o|nv~?|v~?)$/, 'gao')
+      .replace(/([a-z])\1+/g, '$1');
+  });
+}
+var LKEY = {};
+function lkey(v) {   // per name: its loose spelling from each word on (so "surdongar" finds "कुआगोंदी /सुरडोंगर")
+  var k = LKEY[v];
+  if (!k) {
+    var w = looseWords(v);
+    k = LKEY[v] = w.map(function (x, i) { return w.slice(i).join(''); });
+    k.said = HAS_DEV.test(v) ? looseWords(romanHint(v)).join('') : k[0] || '';   // as spoken: कोटगांव = kotgao, कोटागांव = kotagao
+  }
+  return k;
+}
+// how many letters typed q is away from the start of name n ('~' may be typed as "a" or left out): [best start, whole name]
+function fuzz(q, n) {
+  var L = n.length, prev = [0], cur, i, j;
+  for (j = 1; j <= L; j++) prev[j] = prev[j - 1] + (n.charAt(j - 1) === '~' ? 0 : 1);
+  for (i = 1; i <= q.length; i++) {
+    var qc = q.charAt(i - 1);
+    cur = [i];
+    for (j = 1; j <= L; j++) {
+      var nc = n.charAt(j - 1), opt = nc === '~';
+      cur[j] = Math.min(prev[j - 1] + (qc === nc || (opt && qc === 'a') ? 0 : 1), prev[j] + 1, cur[j - 1] + (opt ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return [Math.min.apply(null, prev), prev[L]];
+}
+function sugMatch(q, vals) {   // names that fit what was typed, best first
+  var qs = String(q || '').trim();
+  if (!qs) return vals.slice(0, 60);
+  var qk = looseWords(qs).join(''), qu = socKey(qs), m = qk.length;
+  var tol = m < 3 ? 0 : m < 6 ? 1 : m < 10 ? 2 : 3, out = [];
+  vals.forEach(function (v, idx) {
+    var u = socKey(v).indexOf(qu), c = u === 0 ? 0 : u > 0 ? 0.5 : 99;
+    if (m) lkey(v).forEach(function (n, wi) {
+      var d = fuzz(qk, n)[0] + (wi ? 0.5 : 0);
+      if (m >= 4 && d > 1 && (n.replace(/~/g, 'a').indexOf(qk) > 0 || n.replace(/~/g, '').indexOf(qk) > 0)) d = 1;
+      if (d < c) c = d;
+    });
+    if (c <= tol + 0.5) out.push([c, m ? fuzz(qk, lkey(v).said)[0] : 0, idx, v]);
+  });
+  out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; });
+  return out.slice(0, 40).map(function (x) { return x[3]; });
+}
+function sugExact(q, vals) {   // the one Hindi sheet name that is exactly what was typed in English, else ''
+  var qk = looseWords(q).join(''), hits = [], seen = {};
+  if (HAS_DEV.test(q) || qk.length < 3) return '';
+  vals.forEach(function (v) { if (HAS_DEV.test(v) && !seen[socKey(v)] && fuzz(qk, lkey(v)[0] || '')[1] === 0) { seen[socKey(v)] = 1; hits.push(v); } });
+  if (hits.length > 1) hits = hits.filter(function (v) { return lkey(v).said === qk; });   // kotagaon = कोटागांव, kotgaon = कोटगांव
+  return hits.length === 1 ? hits[0] : '';
+}
+function romanHint(v) {   // कुआगोंदी -> Kuagondi, जगतरा फड -> Jagatra Phad (shown small, for people who read English)
+  return devRoman(v).replace(/[a-z~]+/g, function (w) {
+    w = w.replace(/~$/, '');
+    var many = (w.match(/[aeiou~]+/g) || []).length >= 4;   // long names: कुसुमकसा = Kusumkasa, not Kusumaksa
+    for (var p = w.lastIndexOf('~'); p > 0; p = w.lastIndexOf('~', p - 1)) {
+      if (many && /^(chh|[kgcjtdpbsr]h|[b-df-hj-np-tv-z])(aa|ee|oo|ai|au|e|o)+$/.test(w.slice(p + 1))) continue;
+      if (/[aeiou~][b-df-hj-np-tv-z]+$/.test(w.slice(0, p)) && /^(chh|[kgcjtdpbsr]h|[b-df-hj-np-tv-z])[aeiou~]/.test(w.slice(p + 1))) w = w.slice(0, p) + w.slice(p + 1);
+    }
+    w = w.replace(/~/g, 'a').replace(/aanv$/, 'aon').replace(/aa/g, 'a').replace(/ee/g, 'i').replace(/oo/g, 'u');
+    return w.charAt(0).toUpperCase() + w.slice(1);
+  });
+}
+function acSetup(f) {
+  if (!f || f.formula || f.ac || !f.wrap) return;
+  var box = f.wrap.querySelector('.sugg'), el = f.el;
+  if (!box) return;
+  var items = [], act = -1, busy = false;
+  el.setAttribute('role', 'combobox'); el.setAttribute('aria-autocomplete', 'list'); el.setAttribute('aria-expanded', 'false'); el.setAttribute('aria-controls', box.id);
+  var close = function () { box.hidden = true; act = -1; el.setAttribute('aria-expanded', 'false'); el.removeAttribute('aria-activedescendant'); };
+  var mark = function () {
+    Array.prototype.forEach.call(box.children, function (o, j) { o.className = j === act ? 'on' : ''; o.setAttribute('aria-selected', String(j === act)); });
+    var o = box.children[act];
+    if (o) { el.setAttribute('aria-activedescendant', o.id); o.scrollIntoView({ block: 'nearest' }); }
+  };
+  var show = function () {
+    if (document.activeElement !== el) { close(); return; }
+    var v = el.value, vals = listFor(f);
+    var same = v && vals.some(function (x) { return socKey(x) === socKey(v); });   // already a full name: show all to change it
+    items = sugMatch(same ? '' : v, vals);
+    if (!items.length) { close(); return; }
+    var mine = f.sp.role === 'to' && F.from ? whFor(getVal(F.from)).map(socKey) : [];
+    box.innerHTML = items.map(function (x, j) {
+      var r = HAS_DEV.test(x) ? romanHint(x) : '';
+      return '<div role="option" id="' + box.id + j + '" data-j="' + j + '" aria-selected="false">' + esc(x) + (r ? ' <small>' + esc(r) + '</small>' : '') +
+        (mine.indexOf(socKey(x)) >= 0 ? ' <b>✔ this society (इस समिति का)</b>' : '') + '</div>';
+    }).join('');
+    box.scrollTop = 0; box.hidden = false; act = -1;
+    el.setAttribute('aria-expanded', 'true');
+  };
+  var fire = function () { busy = true; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); busy = false; };
+  var pick = function (j) { if (items[j] == null) return; setVal(f, items[j]); close(); fire(); };
+  f.ac = { box: box, show: show };
+  el.addEventListener('input', function () { if (!busy) { if (f.sp.role === 'from') f.help.innerHTML = ''; show(); } });
+  el.addEventListener('focus', function () {
+    show();
+    // phone: bring the box up so the list is not hidden under the keyboard
+    if (window.innerWidth < 760) setTimeout(function () {
+      var r = el.getBoundingClientRect(), vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+      if (document.activeElement === el && r.bottom + 220 > vh) window.scrollBy(0, r.top - 90);
+    }, 350);
+  });
+  el.addEventListener('blur', function () { setTimeout(close, 150); });
+  el.addEventListener('keydown', function (e) {
+    if (box.hidden) { if (e.key === 'ArrowDown') { show(); e.preventDefault(); } return; }
+    var n = items.length;
+    if (e.key === 'ArrowDown') { act = (act + 1) % n; mark(); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { act = act <= 0 ? n - 1 : act - 1; mark(); e.preventDefault(); }
+    else if (e.key === 'Enter' && act >= 0) { e.preventDefault(); pick(act); }
+    else if (e.key === 'Escape' || e.key === 'Tab' || e.key === 'Enter') close();
+  });
+  box.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep the cursor in the box
+  box.addEventListener('click', function (e) { var o = e.target.closest('[data-j]'); if (o) pick(+o.getAttribute('data-j')); });
+  // typed in English and left the box: put the sheet's Hindi name if exactly one fits
+  el.addEventListener('change', function () {
+    if (busy) return;
+    var hit = sugExact(el.value, listFor(f));
+    if (!hit) return;
+    setVal(f, hit); fire();
+    if (!f.help.innerHTML) f.help.innerHTML = '<span class="g">✔ Name from the sheet (शीट वाला नाम)</span>';
+  });
 }
 
 function getVal(f) {
@@ -615,6 +784,7 @@ function bindFieldEvents() {
     f.el.addEventListener('change', saveDraftSoon);
   });
   if (F.by) F.by.el.addEventListener('change', function () { F.by.other.hidden = F.by.el.value !== '__other'; if (!F.by.other.hidden) F.by.other.focus(); });
+  acSetup(F.from); acSetup(F.to);
   if (F.from) { F.from.el.addEventListener('input', fromChanged); F.from.el.addEventListener('change', fromChanged); }
   if (F.to) F.to.el.addEventListener('input', function () { if (F.from && whFor(getVal(F.from)).length > 1) fromChanged(); else F.to.help.innerHTML = ''; });
   if (F.qty) F.qty.el.addEventListener('input', calcQty);

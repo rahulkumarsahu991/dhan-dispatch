@@ -191,6 +191,9 @@ Isse kya hota hai:
   **उपार्जन केन्द्र (FROM)** = society aur **संग्रहण केन्द्र (TO)** = warehouse (ek line = ye society is warehouse me jaati hai).
   "From" box me society chuno: uska ek hi warehouse ho to "To" apne aap bhar jaata hai; do ya zyada hon to neeche
   unki chip dikhti hai, tap karke chuno. Nayi society ya warehouse jodna ho to bas us tab me nayi line likh do.
+  From / To box me **English me bhi likh sakte ho**: "kuwagondi" likhoge to "कुआगोंदी" suggestion me aata hai
+  (spelling thodi alag ho to bhi, jaise fundabhatha / phundabhata). English me poora naam likh kar box chhodoge aur
+  sheet me ek hi naam milta ho, to wo apne aap Hindi wala naam ban jaata hai.
   List 30 minute yaad rehti hai; turant chahiye to Apps Script me `clearCache` Run karo.
 
 - **Dropdown**: sheet me TRIP STATUS, VEHICLE STATUS ya HAMALI PAYMENT STATUS par dropdown
