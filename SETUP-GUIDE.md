@@ -12,7 +12,7 @@ hai aur net milte hi apne aap sheet me chali jaati hai.
 | `admin.html` | Admin panel (PIN se khulta hai): dashboard, chalti gaadi, sab trips, report |
 | `config.js` | Yahan Apps Script ka URL daalna hai (ek line) |
 | `apps-script/Code.gs` | Google Sheet ke andar lagne wala code (server) |
-| `bg.svg`, `icon*.png`, `icon.svg` | Dhan ke khet wala background aur app ka icon |
+| `bg.svg`, `logo-96.png`, `icon-*.png`, `favicon-32.png` | Dhan ke khet wala background aur Daman Group ka logo (damangroup.in se) |
 | `sw.js`, `manifest.webmanifest` | Net ke bina app khulne ke liye, aur phone me "install" ke liye |
 
 Data kahan se aata hai:

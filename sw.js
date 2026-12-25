@@ -1,7 +1,7 @@
 // Dhan Dispatch - offline support. App ki files phone me cache rehti hain, isliye net na ho to bhi app khulti hai.
 // Files badlo to niche ka version number badha do (dd-v2, dd-v3 ...).
-var CACHE = 'dd-v1';
-var SHELL = ['./', 'index.html', 'admin.html', 'config.js', 'bg.svg', 'icon.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
+var CACHE = 'dd-v2';
+var SHELL = ['./', 'index.html', 'admin.html', 'config.js', 'bg.svg', 'logo-96.png', 'favicon-32.png', 'manifest.webmanifest', 'icon-192.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#24301f">
+<meta name="theme-color" content="#191f51">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Dhan Dispatch - Admin Panel</title>
+<title>Dhan Dispatch Admin - Daman Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* Service app jaisa panel: upar header + stats + tabs, neeche cards aur tables. */
-:root{color-scheme:light;--bg:#eef1e6;--surface:#ffffff;--ink:#1a1f1a;--muted:#5d665a;--line:#d7dccd;--accent:#a86f00;--bar:#2f7d32;--bar-soft:#e3efdc;--chip:#24301f;--chip-ink:#f3f5ef;--good:#1e7a2a;--warn:#9a6500;--bad:#b3261e;
+:root{color-scheme:light;--bg:#eef1e6;--surface:#ffffff;--ink:#1a1f1a;--muted:#5d665a;--line:#d7dccd;--accent:#b45309;--navy:#191f51;--bar:#2f7d32;--bar-soft:#e3efdc;--chip:#24301f;--chip-ink:#f3f5ef;--good:#1e7a2a;--warn:#9a6500;--bad:#b3261e;
 --display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI","Nirmala UI",system-ui,sans-serif;--hdr-fade:rgba(255,255,255,0)}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--bg:#131713;--surface:#1c211c;--ink:#e8ece6;--muted:#9da79a;--line:#313a31;--accent:#e2b24a;--bar:#6dbb5c;--bar-soft:#253125;--chip:#e8ece6;--chip-ink:#131713;--good:#6dbb5c;--warn:#e2b24a;--bad:#f2857d;--hdr-fade:rgba(28,33,28,.72)}}
+@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--bg:#131713;--surface:#1c211c;--ink:#e8ece6;--muted:#9da79a;--line:#313a31;--accent:#f08a1c;--bar:#6dbb5c;--bar-soft:#253125;--chip:#e8ece6;--chip-ink:#131713;--good:#6dbb5c;--warn:#e2b24a;--bad:#f2857d;--hdr-fade:rgba(28,33,28,.72)}}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body)}
@@ -36,7 +36,11 @@ button,input,select{font:inherit;color:inherit}
 
 header{padding:16px 20px 0;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--surface) 55%,var(--hdr-fade) 85%),url(bg.svg) right 35%/760px auto no-repeat,var(--surface)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
-.top img{width:34px;height:34px;border-radius:8px}
+.top img{width:44px;height:44px;border-radius:9px}
+.ttl{display:flex;flex-direction:column;gap:3px}
+.co{font-size:12.5px;color:var(--muted)}
+#gate p.co{margin:-8px 0 0;font-size:13px}
+#gate h2 img{width:44px;height:44px}
 h1{font:700 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0}
 .asof{color:var(--muted);font-size:13px}
 .top .sp{flex:1}
@@ -113,7 +117,8 @@ td.r,th.r{text-align:right}
 <body>
 <div id="gate" hidden>
   <form id="gateForm" novalidate>
-    <h2><img src="icon.svg" alt="">Dhan Dispatch admin</h2>
+    <h2><img src="logo-96.png" alt="Daman Group">Dhan Dispatch admin</h2>
+    <p class="co">Daman Group · Daman Mandeep Roadline Pvt Ltd</p>
     <p>Admin panel kholne ke liye PIN daalo.</p>
     <input id="gatePin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="PIN" maxlength="20">
     <label><input type="checkbox" id="gateKeep" checked> Is computer par yaad rakho</label>
@@ -124,8 +129,8 @@ td.r,th.r{text-align:right}
 
 <header>
   <div class="top">
-    <img src="icon.svg" alt="">
-    <h1>Dhan Dispatch · Admin</h1>
+    <img src="logo-96.png" alt="Daman Group">
+    <div class="ttl"><h1>Dhan Dispatch · Admin</h1><span class="co">Daman Group · Daman Mandeep Roadline</span></div>
     <span class="asof" id="asof"></span>
     <span class="sp"></span>
     <button class="hbtn" id="refresh" type="button">↻ Refresh</button>

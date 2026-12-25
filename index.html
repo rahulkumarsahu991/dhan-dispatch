@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#2f6b2a">
+<meta name="theme-color" content="#191f51">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dhan Dispatch">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Dhan Dispatch - Gaadi Entry</title>
+<title>Dhan Dispatch - Daman Group</title>
 <style>
-:root{--green:#2f6b2a;--green2:#3f8a33;--leaf:#6ea83d;--gold:#d9a520;--gold2:#f2c94c;--earth:#7a5a2b;--ink:#1f2a1a;--muted:#5f6b55;--line:#d6dcc4;--card:rgba(255,253,246,.96);--field:#fff;--bad:#b3261e;--warn:#9a6500;--ok:#2e7d32;
+:root{--navy:#191f51;--orange:#f08a1c;--green:#2f6b2a;--green2:#3f8a33;--leaf:#6ea83d;--gold:#d9a520;--gold2:#f2c94c;--earth:#7a5a2b;--ink:#1f2a1a;--muted:#5f6b55;--line:#d6dcc4;--card:rgba(255,253,246,.96);--field:#fff;--bad:#b3261e;--warn:#9a6500;--ok:#2e7d32;
 --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Nirmala UI",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -25,11 +25,12 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 [hidden]{display:none!important}
 
-.top{position:sticky;top:0;z-index:20;background:rgba(255,250,235,.93);border-bottom:1px solid #e6dcb8;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
-.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
-.brand img{width:36px;height:36px;border-radius:9px;flex:none}
-.brand b{display:block;font-size:18px;letter-spacing:.06em;color:var(--green);line-height:1.1}
-.brand small{display:block;color:var(--muted);font-size:12px}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-bottom:3px solid var(--orange);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.brand>div{min-width:0}
+.brand img{width:42px;height:42px;border-radius:9px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.brand b{display:block;font-size:18px;letter-spacing:.06em;color:#fff;line-height:1.1}
+.brand small{display:block;color:#ffc27a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .net{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
 .pill{border-radius:999px;padding:4px 10px;border:1px solid currentColor;background:#fff}
 .pill.ok{color:var(--ok)}.pill.slow{color:var(--warn)}.pill.off{color:var(--bad)}
@@ -38,8 +39,8 @@ button{cursor:pointer}
 main{max-width:880px;margin:0 auto;padding:12px 12px 130px}
 .tabs{display:flex;gap:6px;background:rgba(255,255,255,.82);border:1px solid #e1dabd;border-radius:14px;padding:5px;margin-bottom:12px}
 .tabs button{flex:1;border:0;background:none;border-radius:10px;padding:10px 6px;font-weight:700;font-size:14.5px;color:var(--muted)}
-.tabs button[aria-selected="true"]{background:var(--green);color:#fff;box-shadow:0 2px 6px rgba(47,107,42,.35)}
-.tabs .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--gold);color:#2b2205;font-size:12px;padding:0 6px;margin-left:3px}
+.tabs button[aria-selected="true"]{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(25,31,81,.35)}
+.tabs .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--orange);color:#2b1600;font-size:12px;padding:0 6px;margin-left:3px}
 .tabs .n:empty{display:none}
 
 .banner{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid}
@@ -117,7 +118,7 @@ button.item{cursor:pointer}
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="icon.svg" alt="" width="36" height="36"><div><b>DHAN DISPATCH</b><small>धान परिवहन · गाड़ी एंट्री</small></div></div>
+  <div class="brand"><img src="logo-96.png" alt="Daman Group" width="42" height="42"><div><b>DHAN DISPATCH</b><small>Daman Group · धान परिवहन</small></div></div>
   <div class="net"><span class="pill q" id="qPill" hidden></span><span class="pill ok" id="netPill">● Online</span></div>
 </header>
 
@@ -156,7 +157,7 @@ button.item{cursor:pointer}
     <div class="list" id="mineList"></div>
   </section>
 
-  <p class="foot">Net na ho to bhi entry phone me save rehti hai aur net aate hi apne aap sheet me chali jaati hai.<br><a href="admin.html">Admin panel →</a> <span id="installWrap" hidden>· <button class="link" id="installBtn" type="button">📲 App install karo</button></span></p>
+  <p class="foot">Net na ho to bhi entry phone me save rehti hai aur net aate hi apne aap sheet me chali jaati hai.<br><a href="admin.html">Admin panel →</a> <span id="installWrap" hidden>· <button class="link" id="installBtn" type="button">📲 App install karo</button></span><br><b>Daman Group</b> · Daman Mandeep Roadline Pvt Ltd, Rajnandgaon</p>
 </main>
 <div id="lists" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>

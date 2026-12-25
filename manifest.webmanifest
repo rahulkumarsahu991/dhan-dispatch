@@ -1,18 +1,17 @@
 {
-  "name": "Dhan Dispatch",
+  "name": "Dhan Dispatch - Daman Group",
   "short_name": "Dhan Dispatch",
-  "description": "Dhan transport gaadi entry - kahan se kahan, Google Sheet me",
+  "description": "Daman Group - dhan transport gaadi entry - kahan se kahan, Google Sheet me",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#f4efd9",
-  "theme_color": "#2f6b2a",
+  "theme_color": "#191f51",
   "lang": "hi",
   "icons": [
     { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
-    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
