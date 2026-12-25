@@ -72,7 +72,8 @@ aur net na ho tab bhi khulega.
 1. Vehicle No likho ya list se chuno. Driver ka naam, ID, phone apne aap aa jaata hai.
    Ek gaadi par 2 driver mile to neeche chip dikhengi, sahi wala tap karo.
 2. Enter By me apna naam chuno (agli baar yaad rehta hai).
-3. Gate pass, QTY, jila, kahan se, kahan tak, hamal toli bharo. Trip start date/time pehle se bhara hota hai.
+3. Gate pass, Quantity, jila, kahan se, kahan tak, hamal toli bharo. Quantity daalte hi **Bags (Quantity × 2.5)** aur
+   **MT (Quantity ÷ 10)** apne aap bhar jaate hain. Trip start date/time pehle se bhara hota hai.
 4. **✔ SAVE** dabao. "My Entries" tab par number dikhe to matlab entry abhi phone me hai, net aate hi jayegi.
 
 **Trip khatam (gaadi warehouse pahunch gayi):**
@@ -83,11 +84,20 @@ aur net na ho tab bhi khulega.
 **My Entries** tab: har entry ka haal (⏳ Waiting / ✔ In sheet / ⚠ Error). Jo entry abhi sheet me
 nahi gayi, use badal bhi sakte ho.
 
+## Admin panel kaise padhein
+
+- **Upar filter:** Days (aaj / kal / 7 din …), District (जिला), Society (समिति), Entered By aur Search.
+  District chunoge to Society ki list me sirf usi jile ki samitiyan aayengi. "✕ Clear filters" se sab hat jaata hai.
+- **Longest running trips:** sabse der se chal rahi 5 trips. Jo trip chune hue ghante (6 / 12 / 24 / 48) se zyada
+  der se chal rahi hai wo **laal hokar blink** karti hai. Running Vehicles tab ke upar laal dot bhi dikhta hai.
+- **8 box:** Trips, Gate Passes (alag-alag gate pass number), Quantity, Bags, MT, Running now, Completed, Hamali Pending.
+- **Report tab:** Society, District, Warehouse, Vehicle, Driver … ke hisaab se total, aur CSV download.
+
 ## Kuch zaroori baatein
 
 - **Formula wale column**: sheet ki row 2 me jis column me formula hai (jaise BAG, QTY IN MT),
-  app usme kuch nahi likhta, aur nayi row me wahi formula upar se copy kar deta hai. Box me
-  "Sheet ke formula se apne aap" likha dikhega.
+  app usme kuch nahi likhta, aur nayi row me wahi formula upar se copy kar deta hai. Bags aur MT box
+  form me Quantity se apne aap bhar jaate hain (sirf dikhane ke liye), baaki formula box me "Auto from sheet formula" likha dikhega.
 - **Double entry nahi hogi**: net beech me toot jaye aur entry dobara jaye, to bhi sheet me ek hi
   row banti hai. Iske liye sheet me ek chhupa hua tab `APP LOG` apne aap banta hai. Use mat mitana.
 - **Trip Number**: DT00001, DT00002 ... apne aap. Sr No. bhi apne aap.
@@ -127,3 +137,8 @@ Website ke saare button aur message ab English me hain, saath me bracket me Hind
 `apps-script/Code.gs` ko dobara Apps Script me paste karke **Deploy → Manage deployments → ✏️ →
 Version: New version → Deploy** karoge. Na karo to bhi app theek chalega, bas kuch rare error Hinglish me dikhenge.
 Dhyan rahe: paste karte waqt apna asli `ADMIN_PIN` wapas daalna mat bhoolna.
+
+**Bags aur MT ka formula:** sheet ke `BAG` aur `QTY IN MT` column me abhi formula hai, isliye sheet me wahi
+value jaati hai jo sheet ka formula banata hai. Entry form aur admin dono `Bags = Quantity × 2.5` aur
+`MT = Quantity ÷ 10` maante hain. Agar sheet ka formula kuch aur hai, to sheet me formula badal do
+(row 2 me, jaise `=J2*2.5` aur `=J2/10`, J ki jagah QTY wala column).

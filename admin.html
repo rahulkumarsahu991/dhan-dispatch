@@ -24,6 +24,7 @@ button,input,select{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums}
 .hi{font-weight:500;font-size:.86em;opacity:.85;text-transform:none;letter-spacing:0}
+a{color:var(--leaf-dark)}
 
 #gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:url(bg.svg) center bottom/cover no-repeat,linear-gradient(#fff1cf,#dcecc0)}
 #gate form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 22px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(30,50,20,.18)}
@@ -37,7 +38,7 @@ button,input,select{font:inherit;color:inherit}
 #gate .err{color:var(--bad);font-size:14px;min-height:1.2em}
 
 header{padding:14px 20px 0;display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,var(--leaf-dark),#3a7224);color:#fff;border-bottom:3px solid var(--grain)}
-.top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .top img{width:44px;height:44px;border-radius:9px;box-shadow:0 0 0 2px rgba(243,210,122,.6)}
 .ttl{display:flex;flex-direction:column;gap:3px}
 .co{font-size:12.5px;color:var(--muted)}
@@ -45,60 +46,79 @@ header .co{color:var(--grain-2)}
 h1{font:700 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0;color:#fff}
 .asof{color:rgba(255,255,255,.82);font-size:13px}
 .top .sp{flex:1}
-.hbtn{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;text-decoration:none;color:var(--ink)}
+.hbtn{background:var(--field);border:1px solid #d3c99c;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
 header .hbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 header .hbtn:hover{background:rgba(255,255,255,.22)}
-.stats{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:rgba(255,255,255,.85)}
-.stats b{color:#fff;font-weight:600}
-.stats .late{background:var(--bad);color:#fff;border-radius:6px;padding:0 6px}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;font:600 16px var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.72);cursor:pointer;white-space:nowrap}
 nav button:hover{color:#fff}
 nav button[aria-selected="true"]{color:#fff;border-bottom-color:var(--grain)}
+nav .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--grain);color:#2b1e00;font:600 12px var(--body);padding:0 6px;margin-left:4px;text-align:center}
+nav .n:empty{display:none}
 
 main{padding:16px 20px 60px}
 .view{display:none}.view.on{display:block}
-.filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
-#filters,.view>.filters,.view>.count{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 1px 6px rgba(60,80,30,.07)}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 12px;box-shadow:0 1px 6px rgba(60,80,30,.07);margin-bottom:14px}
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px 12px;align-items:end}
+.f{display:flex;flex-direction:column;gap:3px;font-size:12.5px;font-weight:600;color:var(--muted);min-width:0}
+.f select,.f input{width:100%;background:var(--field);border:1px solid #d3c99c;border-radius:8px;padding:7px 9px;font-size:14px;font-weight:400;color:var(--ink);min-width:0}
+.f.grow{grid-column:span 2}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.row.between{justify-content:space-between}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
 .chips button{background:var(--field);border:1px solid #d3c99c;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
 .chips button[aria-pressed="true"]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
-.filters input,.filters select{background:var(--field);border:1px solid #d3c99c;border-radius:8px;padding:6px 10px;font-size:14px}
-.filters input[type=search]{min-width:200px;flex:1;max-width:320px}
-.filters .lbl{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.lbl{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.blinkctl{font-size:13px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.blinkctl select{background:var(--field);border:1px solid #d3c99c;border-radius:8px;padding:4px 8px;font-size:13px}
 
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
-.tile{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--grain);border-radius:10px;padding:11px 14px;box-shadow:0 1px 6px rgba(60,80,30,.07)}
-.tile .l{font-size:13px;color:var(--muted)}
-.tile .v{font-size:clamp(21px,2.3vw,28px);font-weight:600;line-height:1.15;overflow-wrap:anywhere;color:var(--leaf-dark)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.tile{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--grain);border-radius:10px;padding:11px 14px;box-shadow:0 1px 6px rgba(60,80,30,.07);min-width:0}
+.tile[data-goto]{cursor:pointer}
+.tile .l{font-size:13.5px;color:var(--muted);font-weight:600}
+.tile .v{font-size:clamp(22px,2.4vw,30px);font-weight:600;line-height:1.15;overflow-wrap:anywhere;color:var(--leaf-dark)}
 .tile .s{font-size:12px;color:var(--muted)}
+.tile.bad{border-top-color:var(--bad)}
+.tile.bad .s{color:var(--bad);font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;box-shadow:0 1px 6px rgba(60,80,30,.07)}
 .card h3{font:600 17px var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 2px;color:var(--leaf-dark)}
 .card .note{font-size:13px;color:var(--muted);margin:0 0 10px}
 .card.wide{margin-bottom:14px}
+
+.lr-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.lr{display:grid;grid-template-columns:120px minmax(150px,1fr) minmax(180px,1.6fr) minmax(150px,1fr);gap:4px 14px;align-items:center;background:var(--field);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:14px}
+.lr-t{font-weight:700;font-size:16px;color:var(--warn)}
+.lr-r,.lr-d{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr.blink{border-color:#e8a29b;animation:blinkbg 1.2s ease-in-out infinite}
+.lr.blink .lr-t{color:var(--bad)}
+@keyframes blinkbg{50%{background-color:#f6c4bd}}
+tr.blink td{animation:blinkbg 1.2s ease-in-out infinite}
+tr.blink td.age{color:var(--bad);font-weight:700}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff6b5e;margin-left:6px;vertical-align:middle;animation:blinkop 1s steps(2,start) infinite}
+@keyframes blinkop{to{visibility:hidden}}
+
 .chart{width:100%;overflow-x:auto}
 .chart svg{display:block;min-width:100%}
 .chart text{font:12px var(--body);fill:var(--muted)}
 .chart .lab{fill:var(--ink);font-weight:600}
 .chart .bar{fill:var(--bar)}
 .chart .hit{fill:transparent;cursor:default}
-.chart .hit:hover+.bar,.chart g:hover .bar{opacity:.8}
+.chart g:hover .bar{opacity:.8}
 .chart .grid{stroke:var(--line);stroke-width:1}
 .rank{display:flex;flex-direction:column;gap:7px}
-.rk{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:14px;cursor:default}
+.rk{display:grid;grid-template-columns:minmax(90px,40%) 1fr auto;gap:10px;align-items:center;font-size:14px;cursor:default}
 .rk .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rk .tr{height:10px;background:var(--bar-soft);border-radius:0 4px 4px 0}
-.rk .fl{height:10px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
+.rk .fl{display:block;height:10px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
 .rk .vv{font-weight:600;min-width:42px;text-align:right}
 .rk:hover .fl{opacity:.8}
-.linkbtn{background:none;border:0;color:var(--leaf-dark);cursor:pointer;padding:6px 0 0;font-size:13px;font-weight:600;text-decoration:underline}
-.tview{margin-top:10px}
+.linkbtn{background:none;border:0;color:var(--leaf-dark);cursor:pointer;padding:8px 0 0;font-size:13.5px;font-weight:600;text-decoration:underline}
 
 .tw{overflow-x:auto;background:var(--solid);border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;text-align:left;color:var(--leaf-dark);padding:9px 12px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#f7efd2}
+th{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;text-align:left;color:var(--leaf-dark);padding:9px 12px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#f7efd2;z-index:1}
 th[data-sort]{cursor:pointer}
 th[data-sort]:hover{color:var(--ink)}
 td{padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -110,14 +130,15 @@ td.r,th.r{text-align:right}
 .pill.good{color:var(--good);border-color:currentColor}
 .pill.warn{color:var(--warn);border-color:currentColor}
 .pill.bad{color:var(--bad);border-color:currentColor}
-.count{color:var(--muted);font-size:14px}
-.view>.count{margin:0 0 12px}
+.count{color:var(--ink);font-size:14px}
 .more{margin-top:12px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer}
 .empty{color:var(--muted);padding:26px 0;text-align:center}
 .msg{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--grain);border-radius:6px;padding:8px 12px;margin:0 0 14px;font-size:14px}
 .msg.bad{border-left-color:var(--bad)}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#24361a;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
-@media (max-width:640px){header{padding:12px 12px 0}main{padding:12px 12px 50px}nav button{padding:10px 11px;font-size:15px}.grid2{grid-template-columns:1fr}.tile .v{font-size:24px}}
+@media (max-width:900px){.lr{grid-template-columns:100px 1fr}.lr-r,.lr-d{grid-column:2;white-space:normal}}
+@media (max-width:640px){header{padding:12px 12px 0}main{padding:12px 12px 50px}nav button{padding:10px 11px;font-size:15px}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.filters{grid-template-columns:1fr 1fr}.f.grow{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){.lr.blink,tr.blink td{animation:none;background-color:#fbe0dc}.dot{animation:none}}
 </style>
 </head>
 <body>
@@ -140,14 +161,12 @@ td.r,th.r{text-align:right}
     <span class="asof" id="asof"></span>
     <span class="sp"></span>
     <button class="hbtn" id="refresh" type="button">↻ Refresh</button>
-    <a class="hbtn" id="sheetLink" href="#" target="_blank" rel="noopener" hidden>Google Sheet</a>
     <a class="hbtn" href="index.html">Entry App <span class="hi">(एंट्री)</span></a>
     <button class="hbtn" id="logout" type="button">Logout</button>
   </div>
-  <div class="stats" id="stats"></div>
   <nav role="tablist" id="tabs">
     <button role="tab" data-tab="dash">Dashboard <span class="hi">(डैशबोर्ड)</span></button>
-    <button role="tab" data-tab="open">Running Vehicles <span class="hi">(चालू गाड़ी)</span></button>
+    <button role="tab" data-tab="open">Running Vehicles <span class="hi">(चालू गाड़ी)</span><span class="n" id="openN"></span><span class="dot" id="openDot" hidden></span></button>
     <button role="tab" data-tab="all">All Trips <span class="hi">(सभी ट्रिप)</span></button>
     <button role="tab" data-tab="report">Report <span class="hi">(रिपोर्ट)</span></button>
   </nav>
@@ -155,45 +174,58 @@ td.r,th.r{text-align:right}
 
 <main>
   <div id="msg"></div>
-  <div class="filters" id="filters">
-    <span class="lbl">Days <span class="hi">(दिन)</span></span>
-    <div class="chips" id="range">
-      <button type="button" data-r="today">Today (आज)</button><button type="button" data-r="yday">Yesterday (कल)</button><button type="button" data-r="7">7 days (7 दिन)</button><button type="button" data-r="30">30 days (30 दिन)</button><button type="button" data-r="month">This month (इस महीने)</button><button type="button" data-r="all">All (सभी)</button>
-    </div>
-    <input type="date" id="dFrom" aria-label="From date"> <input type="date" id="dTo" aria-label="To date">
-    <select id="fBy" aria-label="Entered by"><option value="">Everyone (सभी एंट्री करने वाले)</option></select>
-    <input type="search" id="fq" placeholder="Search vehicle, driver, centre (खोजें)" aria-label="Search">
+  <div class="panel filters" id="filters">
+    <label class="f" id="fRangeWrap">Days (दिन)
+      <select id="fRange">
+        <option value="today">Today (आज)</option>
+        <option value="yday">Yesterday (कल)</option>
+        <option value="7">Last 7 days (7 दिन)</option>
+        <option value="30">Last 30 days (30 दिन)</option>
+        <option value="month">This month (इस महीने)</option>
+        <option value="all">All days (सभी दिन)</option>
+        <option value="custom">Choose dates (तारीख चुनें)</option>
+      </select></label>
+    <label class="f" id="fFromWrap" hidden>From date (से)<input type="date" id="dFrom"></label>
+    <label class="f" id="fToWrap" hidden>To date (तक)<input type="date" id="dTo"></label>
+    <label class="f">District (जिला)<select id="fDist"></select></label>
+    <label class="f">Society (समिति / उपार्जन केन्द्र)<select id="fSoc"></select></label>
+    <label class="f">Entered By (एंट्री करने वाला)<select id="fBy"></select></label>
+    <label class="f grow">Search (खोजें)<input type="search" id="fq" placeholder="Vehicle, driver, gate pass…"></label>
+    <button class="hbtn" type="button" id="fClear" hidden>✕ Clear filters (हटाएँ)</button>
   </div>
 
   <section class="view" id="v-dash">
+    <div class="card wide" id="longest"></div>
     <div class="tiles" id="tiles"></div>
     <div class="card wide">
-      <h3>Day-wise <span class="hi">(दिन के हिसाब से)</span></h3>
+      <div class="row between">
+        <h3>Day-wise <span class="hi">(दिन के हिसाब से)</span></h3>
+        <div class="chips" id="metric"><button type="button" data-m="trips">Trips (ट्रिप)</button><button type="button" data-m="mt">MT</button><button type="button" data-m="bag">Bags (बोरी)</button></div>
+      </div>
       <p class="note" id="dayNote"></p>
-      <div class="filters" style="margin:0 0 6px"><div class="chips" id="metric"><button type="button" data-m="trips">Trips (ट्रिप)</button><button type="button" data-m="mt">MT</button><button type="button" data-m="bag">Bags (बोरी)</button></div></div>
       <div class="chart" id="dayChart"></div>
       <button class="linkbtn" type="button" id="dayTableBtn">Show table (टेबल देखें)</button>
-      <div class="tview tw" id="dayTable" hidden></div>
+      <div class="tw" id="dayTable" hidden style="margin-top:10px"></div>
     </div>
     <div class="grid2" id="ranks"></div>
   </section>
 
   <section class="view" id="v-open">
-    <p class="count" id="openCount"></p>
+    <div class="panel row between"><span class="count" id="openCount"></span><span id="openBlink"></span></div>
     <div class="tw tall"><table><thead id="openHead"></thead><tbody id="openBody"></tbody></table></div>
   </section>
 
   <section class="view" id="v-all">
-    <div class="filters" style="margin-bottom:10px"><span class="count" id="allCount"></span><button class="hbtn" type="button" id="csvAll">⬇ Download CSV</button></div>
+    <div class="panel row between"><span class="count" id="allCount"></span><button class="hbtn" type="button" id="csvAll">⬇ Download CSV</button></div>
     <div class="tw tall"><table><thead id="allHead"></thead><tbody id="allBody"></tbody></table></div>
     <button class="more" type="button" id="allMore" hidden></button>
   </section>
 
   <section class="view" id="v-report">
-    <div class="filters" style="margin-bottom:10px">
+    <div class="panel row">
       <span class="lbl">Group by <span class="hi">(किस हिसाब से)</span></span>
       <div class="chips" id="group">
-        <button type="button" data-g="veh">Vehicle (गाड़ी)</button><button type="button" data-g="dname">Driver (ड्राइवर)</button><button type="button" data-g="from">Procurement Centre (उपार्जन केन्द्र)</button><button type="button" data-g="to">Storage Centre (संग्रहण केन्द्र)</button><button type="button" data-g="loc">District (जिला)</button><button type="button" data-g="by">Entered By (एंट्री करने वाला)</button><button type="button" data-g="hamal">Hamal Toli (हमाल टोली)</button><button type="button" data-g="date">Day (दिन)</button>
+        <button type="button" data-g="from">Society (समिति)</button><button type="button" data-g="loc">District (जिला)</button><button type="button" data-g="to">Warehouse (गोदाम)</button><button type="button" data-g="veh">Vehicle (गाड़ी)</button><button type="button" data-g="dname">Driver (ड्राइवर)</button><button type="button" data-g="by">Entered By (एंट्री करने वाला)</button><button type="button" data-g="hamal">Hamal Toli (हमाल टोली)</button><button type="button" data-g="date">Day (दिन)</button>
       </div>
       <button class="hbtn" type="button" id="csvRep">⬇ Download CSV</button>
     </div>
@@ -245,17 +277,22 @@ var COL_NAMES = {
   sr: ['Sr No.', 'क्रमांक'], veh: ['Vehicle No.', 'गाड़ी नंबर'], trip: ['Trip No.', 'ट्रिप नंबर'], by: ['Entered By', 'एंट्री करने वाला'],
   dname: ['Driver Name', 'ड्राइवर'], did: ['Driver ID', 'ड्राइवर आईडी'], dph: ['Driver Phone', 'ड्राइवर फोन'],
   gpno: ['Gate Pass No.', 'गेट पास नं.'], gpdate: ['Gate Pass Date', 'गेट पास दिनांक'], qty: ['Quantity', 'मात्रा'], bag: ['Bags', 'बोरी'], mt: ['Qty in MT', 'मात्रा MT'],
-  loc: ['District', 'जिला'], from: ['From - Procurement Centre', 'उपार्जन केन्द्र'], to: ['To - Storage Centre', 'संग्रहण केन्द्र'], hamal: ['Hamal Toli', 'हमाल टोली'],
+  loc: ['District', 'जिला'], from: ['Society - From', 'समिति / उपार्जन केन्द्र'], to: ['Warehouse - To', 'गोदाम / संग्रहण केन्द्र'], hamal: ['Hamal Toli', 'हमाल टोली'],
   sdate: ['Start Date', 'शुरू तारीख'], stime: ['Start Time', 'शुरू समय'], edate: ['End Date', 'खत्म तारीख'], etime: ['End Time', 'खत्म समय'],
   tstat: ['Trip Status', 'ट्रिप स्थिति'], vstat: ['Vehicle Status', 'गाड़ी स्थिति'], hpay: ['Hamali Payment', 'हमाली भुगतान']
 };
 var TO_KR = /^T\.?O\.? ?(क्र|KR|NO|NUM)/;
-var GROUP_NAMES = { veh: 'Vehicle (गाड़ी)', dname: 'Driver (ड्राइवर)', from: 'Procurement Centre (उपार्जन केन्द्र)', to: 'Storage Centre (संग्रहण केन्द्र)', loc: 'District (जिला)', by: 'Entered By (एंट्री करने वाला)', hamal: 'Hamal Toli (हमाल टोली)', date: 'Day (दिन)' };
+var GROUP_NAMES = { from: 'Society (समिति)', loc: 'District (जिला)', to: 'Warehouse (गोदाम)', veh: 'Vehicle (गाड़ी)', dname: 'Driver (ड्राइवर)', by: 'Entered By (एंट्री करने वाला)', hamal: 'Hamal Toli (हमाल टोली)', date: 'Day (दिन)' };
 
 var PIN = LS.get('dd_admin_pin', '') || (function () { try { return sessionStorage.getItem('dd_admin_pin') || ''; } catch (e) { return ''; } })();
 var DATA = LS.get('dd_admin_data', null);
 var C = {}, ROWS = [], OPEN = [];
-var S = { tab: 'dash', range: '7', from: '', to: '', by: '', q: '', metric: 'trips', group: 'veh', sortKey: 'trips', sortDir: -1, page: 200 };
+var S = { tab: 'dash', range: 'today', from: '', to: '', dist: '', soc: '', by: '', q: '', metric: 'trips', group: 'from', sortKey: 'trips', sortDir: -1, page: 200, blinkH: 24 };
+var VIEW = LS.get('dd_admin_view', {});
+if (VIEW.range) S.range = VIEW.range;
+if (VIEW.blinkH) S.blinkH = VIEW.blinkH;
+if (VIEW.range === 'custom') { S.from = VIEW.from || ''; S.to = VIEW.to || ''; }
+function saveView() { LS.set('dd_admin_view', { range: S.range, from: S.from, to: S.to, blinkH: S.blinkH }); }
 var loading = false;
 var GATE_BTN = 'Open <span class="hi">(खोलें)</span>';
 $('#gateBtn').innerHTML = GATE_BTN;
@@ -320,10 +357,14 @@ function build() {
     var o = { r: r[0], v: r.slice(1) };
     Object.keys(COLS).forEach(function (k) { o[k] = g(r, k); });
     o.veh = normVeh(o.veh);
+    o.dist = norm(o.loc); o.soc = norm(o.from); o.gp = norm(o.gpno);
     o.date = toIso(o.sdate) || toIso(o.gpdate);
     o.cancel = CANCEL_RE.test(o.tstat);
     o.done = !!o.edate || DONE_RE.test(o.tstat);
-    o.nqty = num(o.qty); o.nmt = num(o.mt); o.nbag = num(o.bag);
+    o.nqty = num(o.qty);
+    // Bags = Quantity x 2.5, MT = Quantity / 10 (used when the sheet cell is empty or 0)
+    o.nbag = o.bag !== '' && (num(o.bag) || !o.nqty) ? num(o.bag) : o.nqty * 2.5;
+    o.nmt = o.mt !== '' && (num(o.mt) || !o.nqty) ? num(o.mt) : o.nqty / 10;
     o.hpend = !!o.veh && !o.cancel && !PAID_RE.test(o.hpay);
     var sd = toIso(o.sdate);
     if (sd) {
@@ -333,13 +374,21 @@ function build() {
     return o;
   });
   OPEN = ROWS.filter(function (o) { return !o.done; });
-  // enter-by list
-  var bys = {};
-  ROWS.forEach(function (o) { if (o.by) bys[o.by] = 1; });
-  var sel = $('#fBy'), cur = sel.value;
-  sel.innerHTML = '<option value="">Everyone (सभी एंट्री करने वाले)</option>' + Object.keys(bys).sort().map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('');
-  sel.value = cur;
-  if (DATA.sheetUrl) { $('#sheetLink').href = DATA.sheetUrl; $('#sheetLink').hidden = false; }
+  fillFilters();
+}
+function uniq(list) { var m = {}; list.forEach(function (v) { if (v) m[v] = 1; }); return Object.keys(m).sort(); }
+function fillFilters() {
+  var opts = function (first, vals, cur) { return '<option value="">' + first + '</option>' + vals.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join(''); };
+  var dists = uniq(ROWS.map(function (o) { return o.dist; }));
+  if (S.dist && dists.indexOf(S.dist) < 0) S.dist = '';
+  $('#fDist').innerHTML = opts('All districts (सभी जिले)', dists, S.dist);
+  // societies of the chosen district only
+  var socs = uniq(ROWS.filter(function (o) { return !S.dist || o.dist === S.dist; }).map(function (o) { return o.soc; }));
+  if (S.soc && socs.indexOf(S.soc) < 0) S.soc = '';
+  $('#fSoc').innerHTML = opts('All societies (सभी समितियाँ)', socs, S.soc);
+  var bys = uniq(ROWS.map(function (o) { return o.by; }));
+  if (S.by && bys.indexOf(S.by) < 0) S.by = '';
+  $('#fBy').innerHTML = opts('Everyone (सभी)', bys, S.by);
 }
 // column header in English (Hindi); unknown columns keep the sheet's own name
 function colHead(i) {
@@ -362,45 +411,63 @@ function rangeBounds() {
     default: return ['', ''];
   }
 }
-function filtered(skipDate) {
-  var b = rangeBounds(), q = norm(S.q);
-  return ROWS.filter(function (o) {
-    if (!skipDate && (b[0] || b[1])) {
-      if (!o.date) return false;
-      if (b[0] && o.date < b[0]) return false;
-      if (b[1] && o.date > b[1]) return false;
-    }
-    if (S.by && o.by !== S.by) return false;
-    if (q && o.v.join(' ').toUpperCase().indexOf(q) < 0) return false;
-    return true;
-  });
+function keep(o) {
+  if (S.dist && o.dist !== S.dist) return false;
+  if (S.soc && o.soc !== S.soc) return false;
+  if (S.by && o.by !== S.by) return false;
+  if (S.q && o.v.join(' ').toUpperCase().indexOf(norm(S.q)) < 0) return false;
+  return true;
 }
+function inRange(o, b) {
+  if (!b[0] && !b[1]) return true;
+  if (!o.date) return false;
+  if (b[0] && o.date < b[0]) return false;
+  if (b[1] && o.date > b[1]) return false;
+  return true;
+}
+function filtered() { var b = rangeBounds(); return ROWS.filter(function (o) { return keep(o) && inRange(o, b); }); }
+function openList() { return OPEN.filter(keep).sort(function (a, b) { return (b.hrs || 0) - (a.hrs || 0); }); }
+function isLate(o) { return o.hrs != null && o.hrs > S.blinkH; }
 function rangeText() {
   var b = rangeBounds();
-  if (!b[0] && !b[1]) return 'all days (सभी दिन)';
+  if (S.range === 'today') return 'Today · ' + fmtD(b[0]);
+  if (S.range === 'yday') return 'Yesterday · ' + fmtD(b[0]);
+  if (!b[0] && !b[1]) return 'All days';
   if (b[0] === b[1]) return fmtD(b[0]);
   return (b[0] ? fmtD(b[0]) : 'start') + ' to ' + (b[1] ? fmtD(b[1]) : 'today');
+}
+function filterText() {
+  var p = [];
+  if (S.dist) p.push(S.dist);
+  if (S.soc) p.push(S.soc);
+  if (S.by) p.push(S.by);
+  if (S.q) p.push('"' + S.q + '"');
+  return p.length ? ' · ' + p.join(' · ') : '';
+}
+function blinkCtl() {
+  return '<label class="blinkctl">🔴 Blink if running more than <span class="hi">(इससे ज़्यादा देर पर ब्लिंक)</span> <select data-blink aria-label="Blink after hours">' +
+    [6, 12, 24, 48].map(function (h) { return '<option value="' + h + '"' + (h === S.blinkH ? ' selected' : '') + '>' + h + ' hrs</option>'; }).join('') + '</select></label>';
 }
 
 /* ---------- render ---------- */
 function renderAll() {
   if (!DATA) return;
   var t = new Date(DATA.time || Date.now());
-  $('#asof').textContent = 'Updated: ' + pad(t.getDate()) + '-' + pad(t.getMonth() + 1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · ' + ROWS.length + ' trips in sheet';
-  var late = OPEN.filter(function (o) { return o.hrs != null && o.hrs > 24; }).length;
-  var tdy = ROWS.filter(function (o) { return o.date === todayIso(); });
-  $('#stats').innerHTML = '<span>Today\'s trips' + hi('आज की ट्रिप') + ' <b class="num">' + tdy.length + '</b></span><span>Running now' + hi('अभी चालू') + ' <b class="num">' + OPEN.length + '</b></span>' +
-    (late ? '<span>Over 24 hrs' + hi('24 घंटे से ज़्यादा') + ' <b class="num late">' + late + '</b></span>' : '') +
-    '<span>Today\'s MT' + hi('आज का MT') + ' <b class="num">' + nfmt(tdy.reduce(function (s, o) { return s + o.nmt; }, 0)) + '</b></span>';
+  $('#asof').textContent = 'Updated (अपडेट): ' + pad(t.getDate()) + '-' + pad(t.getMonth() + 1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes());
+  var op = openList();
+  $('#openN').textContent = op.length || '';
+  $('#openDot').hidden = !op.some(isLate);
   document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === S.tab)); });
   document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + S.tab); });
-  document.querySelectorAll('#range button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-r') === S.range)); });
   document.querySelectorAll('#metric button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-m') === S.metric)); });
   document.querySelectorAll('#group button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-g') === S.group)); });
+  // running trips do not depend on the day filter
   var b = rangeBounds();
+  $('#fRange').value = S.range;
   $('#dFrom').value = b[0]; $('#dTo').value = b[1];
-  $('#range').parentNode.querySelectorAll('#range, #dFrom, #dTo').forEach(function (el) { el.style.display = S.tab === 'open' ? 'none' : ''; });
-  $('#filters').querySelector('.lbl').style.display = S.tab === 'open' ? 'none' : '';
+  $('#fRangeWrap').hidden = S.tab === 'open';
+  $('#fFromWrap').hidden = $('#fToWrap').hidden = S.tab === 'open' || S.range !== 'custom';
+  $('#fClear').hidden = !(S.dist || S.soc || S.by || S.q);
   if (S.tab === 'dash') renderDash();
   if (S.tab === 'open') renderOpen();
   if (S.tab === 'all') renderAllTrips();
@@ -408,30 +475,46 @@ function renderAll() {
 }
 
 function sum(list, k) { return list.reduce(function (s, o) { return s + o[k]; }, 0); }
+function renderLongest(op) {
+  var top = op.slice(0, 5);
+  var head = '<div class="row between"><h3>⏱ Longest running trips <span class="hi">(सबसे देर से चल रही ट्रिप)</span></h3>' + (op.length ? blinkCtl() : '') + '</div>';
+  if (!op.length) { $('#longest').innerHTML = head + '<p class="note" style="margin:6px 0 0">No trips running right now (अभी कोई ट्रिप नहीं चल रही) 🌾</p>'; return; }
+  $('#longest').innerHTML = head + '<div class="lr-list">' + top.map(function (o) {
+    return '<div class="lr' + (isLate(o) ? ' blink' : '') + '"><span class="lr-t num">' + esc(hrsText(o.hrs) || '-') + '</span>' +
+      '<span><b>' + esc(o.veh) + '</b> <span class="co">' + esc(o.trip) + '</span></span>' +
+      '<span class="lr-r">' + esc(o.from || '?') + ' → ' + esc(o.to || '?') + (o.loc ? ' · ' + esc(o.loc) : '') + '</span>' +
+      '<span class="lr-d">' + (o.dname ? '👤 ' + esc(o.dname) : '') + (o.dph ? ' · <a href="tel:' + esc(o.dph) + '">' + esc(o.dph) + '</a>' : '') + '</span></div>';
+  }).join('') + '</div>' +
+    (op.length > 5 ? '<button class="linkbtn" type="button" data-goto="open">See all ' + op.length + ' running trips (सभी चालू ट्रिप देखें) →</button>' : '');
+}
 function renderDash() {
-  var L = filtered(false);
+  var L = filtered(), op = openList(), late = op.filter(isLate).length;
+  renderLongest(op);
   var done = L.filter(function (o) { return o.done && !o.cancel; }).length;
-  var run = L.filter(function (o) { return !o.done; }).length;
+  var gp = uniq(L.map(function (o) { return o.gp; })).length;
   var tiles = [
     ['Trips', 'ट्रिप', L.length, rangeText()],
-    ['Completed', 'पूरी हुई', done, L.length ? Math.round(done * 100 / L.length) + '% of trips' : ''],
-    ['Running', 'चालू', run, 'of these trips'],
-    ['Total MT', 'कुल MT', nfmt(sum(L, 'nmt')), 'QTY IN MT'],
-    ['Total Bags', 'कुल बोरी', nfmt(sum(L, 'nbag')), 'BAG'],
-    ['Total QTY', 'कुल मात्रा', nfmt(sum(L, 'nqty')), 'QTY.'],
-    ['Hamali Pending', 'हमाली बाकी', L.filter(function (o) { return o.hpend; }).length, 'trips with payment pending']
+    ['Gate Passes', 'गेट पास', gp, 'total gate pass numbers'],
+    ['Quantity', 'मात्रा', nfmt(sum(L, 'nqty')), 'total QTY.'],
+    ['Bags', 'बोरी', nfmt(sum(L, 'nbag')), 'Quantity × 2.5'],
+    ['MT', 'मीट्रिक टन', nfmt(sum(L, 'nmt')), 'Quantity ÷ 10'],
+    ['Running now', 'अभी चालू', op.length, late ? late + ' running over ' + S.blinkH + ' hrs' : 'vehicles on the road', late ? 'bad' : '', 'open'],
+    ['Completed', 'पूरी हुई', done, L.length ? Math.round(done * 100 / L.length) + '% of trips' : 'of trips'],
+    ['Hamali Pending', 'हमाली बाकी', L.filter(function (o) { return o.hpend; }).length, 'payment not done yet']
   ];
-  $('#tiles').innerHTML = tiles.map(function (t) { return '<div class="tile"><div class="l">' + esc(t[0]) + hi(t[1]) + '</div><div class="v">' + esc(t[2]) + '</div><div class="s">' + esc(t[3]) + '</div></div>'; }).join('');
-  renderDayChart(L);
-  var cards = [['from', 'From - Procurement Centre', 'उपार्जन केन्द्र'], ['to', 'To - Storage Centre', 'संग्रहण केन्द्र'], ['loc', 'District', 'जिला'], ['by', 'Entered By', 'एंट्री किसने की'], ['veh', 'Vehicle', 'गाड़ी'], ['hamal', 'Hamal Toli', 'हमाल टोली']];
+  $('#tiles').innerHTML = tiles.map(function (t) {
+    return '<div class="tile' + (t[4] ? ' ' + t[4] : '') + '"' + (t[5] ? ' data-goto="' + t[5] + '" role="button" tabindex="0"' : '') + '><div class="l">' + esc(t[0]) + hi(t[1]) + '</div><div class="v num">' + esc(t[2]) + '</div><div class="s">' + esc(t[3]) + '</div></div>';
+  }).join('');
+  renderDayChart();
+  var cards = [['from', 'Society-wise', 'समिति के हिसाब से'], ['loc', 'District-wise', 'जिले के हिसाब से'], ['to', 'Warehouse-wise', 'गोदाम के हिसाब से'], ['by', 'Entered By', 'एंट्री किसने की']];
   $('#ranks').innerHTML = cards.filter(function (c) { return C[c[0]] >= 0; }).map(function (c) {
     var g = groupBy(L, c[0]).sort(function (a, b) { return mval(b) - mval(a); });
     var top = g.slice(0, 8), max = top.length ? Math.max.apply(null, top.map(mval)) || 1 : 1;
     var rows = top.map(function (x) {
-      var tip = x.name + ': ' + x.trips + ' trips · ' + nfmt(x.mt) + ' MT · ' + nfmt(x.bag) + ' bags · ' + x.run + ' running';
-      return '<div class="rk" tabindex="0" data-tip="' + esc(tip) + '"><span class="nm">' + esc(x.name) + '</span><span class="tr"><span class="fl" style="display:block;width:' + (mval(x) / max * 100).toFixed(1) + '%"></span></span><span class="vv num">' + esc(nfmt(mval(x))) + '</span></div>';
+      var tip = x.name + ': ' + x.trips + ' trips · ' + x.gp + ' gate passes · ' + nfmt(x.mt) + ' MT · ' + nfmt(x.bag) + ' bags · ' + x.run + ' running';
+      return '<div class="rk" tabindex="0" data-tip="' + esc(tip) + '"><span class="nm">' + esc(x.name) + '</span><span class="tr"><span class="fl" style="width:' + (mval(x) / max * 100).toFixed(1) + '%"></span></span><span class="vv num">' + esc(nfmt(mval(x))) + '</span></div>';
     }).join('');
-    return '<div class="card"><h3>' + esc(c[1]) + hi(c[2]) + '</h3><p class="note">' + metricName() + ' · ' + esc(rangeText()) + ' · ' + g.length + ' names</p><div class="rank">' + (rows || '<div class="empty">No data (कोई डेटा नहीं)</div>') + '</div>' +
+    return '<div class="card"><h3>' + esc(c[1]) + hi(c[2]) + '</h3><p class="note">' + metricName() + ' · ' + esc(rangeText()) + '</p><div class="rank">' + (rows || '<div class="empty">No data (कोई डेटा नहीं)</div>') + '</div>' +
       (g.length > 8 ? '<button class="linkbtn" type="button" data-report="' + c[0] + '">See all ' + g.length + ' in Report (रिपोर्ट में देखें) →</button>' : '') + '</div>';
   }).join('');
 }
@@ -444,12 +527,13 @@ function groupBy(list, key) {
     var name = key === 'date' ? o.date : String(o[key] || '').replace(/\s+/g, ' ').trim();
     if (key !== 'date' && key !== 'veh') name = name.toUpperCase();
     if (!name) name = '(blank)';
-    var x = m[name] || (m[name] = { name: name, trips: 0, done: 0, run: 0, cancel: 0, qty: 0, mt: 0, bag: 0, hpend: 0, last: '' });
+    var x = m[name] || (m[name] = { name: name, trips: 0, done: 0, run: 0, cancel: 0, qty: 0, mt: 0, bag: 0, hpend: 0, last: '', gps: {} });
     x.trips++; if (o.cancel) x.cancel++; else if (o.done) x.done++; else x.run++;
     x.qty += o.nqty; x.mt += o.nmt; x.bag += o.nbag; if (o.hpend) x.hpend++;
+    if (o.gp) x.gps[o.gp] = 1;
     if (o.date > x.last) x.last = o.date;
   });
-  return Object.keys(m).map(function (k) { return m[k]; });
+  return Object.keys(m).map(function (k) { var x = m[k]; x.gp = Object.keys(x.gps).length; return x; });
 }
 
 // clean axis: 0, 2, 4, 6 ... (never half a trip or half a bag)
@@ -462,19 +546,22 @@ function niceTicks(v, whole) {
   for (var t = 0; t <= top + step / 2; t += step) out.push(Math.round(t * 1000) / 1000);
   return out;
 }
-function renderDayChart(L) {
-  var b = rangeBounds(), end = b[1] || todayIso(), start = b[0];
+function renderDayChart() {
+  // a single day (Today / Yesterday) is shown inside its last 7 days
+  var b = rangeBounds(), end = b[1] || todayIso(), start = b[0], week = false;
+  if (start && start === end) { start = addDays(end, -6); week = true; }
+  var L = ROWS.filter(function (o) { return keep(o) && o.date && (!start || o.date >= start) && o.date <= end; });
   if (!start) {
-    var ds = L.map(function (o) { return o.date; }).filter(Boolean).sort();
+    var ds = L.map(function (o) { return o.date; }).sort();
     start = ds.length ? ds[0] : end;
   }
   var days = [];
   for (var d = start; d <= end && days.length < 400; d = addDays(d, 1)) days.push(d);
   if (days.length > 62) days = days.slice(-62);
   var byDay = {};
-  groupBy(L.filter(function (o) { return o.date; }), 'date').forEach(function (x) { byDay[x.name] = x; });
+  groupBy(L, 'date').forEach(function (x) { byDay[x.name] = x; });
   var vals = days.map(function (d) { var x = byDay[d]; return x ? mval(x) : 0; });
-  $('#dayNote').textContent = metricName() + ' per day · ' + (days.length > 1 ? fmtD(days[0]) + ' to ' + fmtD(days[days.length - 1]) : fmtD(days[0] || ''));
+  $('#dayNote').textContent = metricName() + ' per day · ' + (days.length > 1 ? fmtD(days[0]) + ' to ' + fmtD(days[days.length - 1]) : fmtD(days[0] || '')) + (week ? ' (last 7 days)' : '') + filterText();
   var boxW = Math.max(320, ($('#dayChart').clientWidth || 600) - 2);
   var W = Math.max(boxW, days.length * 30), H = 220, padL = 48, padR = 10, padT = 18, padB = 28;
   var pw = W - padL - padR, ph = H - padT - padB, band = pw / Math.max(1, days.length), bw = Math.min(24, band * 0.62);
@@ -490,7 +577,7 @@ function renderDayChart(L) {
   var every = Math.ceil(days.length / Math.max(1, Math.floor(pw / 46)));
   days.forEach(function (d, i) {
     var v = vals[i], x = padL + band * i + (band - bw) / 2, top = y(v), h = padT + ph - top, x0 = byDay[d];
-    var tip = fmtD(d) + ': ' + (x0 ? x0.trips + ' trips · ' + nfmt(x0.mt) + ' MT · ' + nfmt(x0.bag) + ' bags' : 'no trips');
+    var tip = fmtD(d) + ': ' + (x0 ? x0.trips + ' trips · ' + x0.gp + ' gate passes · ' + nfmt(x0.mt) + ' MT · ' + nfmt(x0.bag) + ' bags' : 'no trips');
     svg += '<g tabindex="0" data-tip="' + esc(tip) + '"><rect class="hit" x="' + (padL + band * i) + '" y="' + padT + '" width="' + band + '" height="' + ph + '"/>';
     if (v > 0) {
       var r = Math.min(4, bw / 2, h);
@@ -502,35 +589,35 @@ function renderDayChart(L) {
   });
   svg += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + ph) + '" y2="' + (padT + ph) + '" stroke="var(--muted)" stroke-width="1"/></svg>';
   $('#dayChart').innerHTML = svg;
-  $('#dayTable').innerHTML = '<table><thead><tr><th>Day' + hi('दिन') + '</th><th class="r">Trips</th><th class="r">Completed' + hi('पूरी') + '</th><th class="r">MT</th><th class="r">Bags' + hi('बोरी') + '</th></tr></thead><tbody>' +
-    days.slice().reverse().map(function (d) { var x = byDay[d] || { trips: 0, done: 0, mt: 0, bag: 0 }; return '<tr><td>' + fmtD(d) + '</td><td class="r num">' + x.trips + '</td><td class="r num">' + x.done + '</td><td class="r num">' + nfmt(x.mt) + '</td><td class="r num">' + nfmt(x.bag) + '</td></tr>'; }).join('') + '</tbody></table>';
+  $('#dayTable').innerHTML = '<table><thead><tr><th>Day' + hi('दिन') + '</th><th class="r">Trips</th><th class="r">Gate Passes' + hi('गेट पास') + '</th><th class="r">MT</th><th class="r">Bags' + hi('बोरी') + '</th></tr></thead><tbody>' +
+    days.slice().reverse().map(function (d) { var x = byDay[d] || { trips: 0, gp: 0, mt: 0, bag: 0 }; return '<tr><td>' + fmtD(d) + '</td><td class="r num">' + x.trips + '</td><td class="r num">' + x.gp + '</td><td class="r num">' + nfmt(x.mt) + '</td><td class="r num">' + nfmt(x.bag) + '</td></tr>'; }).join('') + '</tbody></table>';
 }
 
 function statusPill(o) {
   if (o.cancel) return '<span class="pill">✕ ' + esc(optLabel(o.tstat || 'Cancelled')) + '</span>';
   if (o.done) return '<span class="pill good">✔ ' + esc(optLabel(o.tstat || 'Completed')) + '</span>';
-  if (o.hrs != null && o.hrs > 24) return '<span class="pill bad">⚠ ' + esc(optLabel(o.tstat || 'Running')) + '</span>';
+  if (isLate(o)) return '<span class="pill bad">⚠ ' + esc(optLabel(o.tstat || 'Running')) + '</span>';
   return '<span class="pill warn">● ' + esc(optLabel(o.tstat || 'Running')) + '</span>';
 }
 function hrsText(h) { if (h == null) return ''; if (h < 1) return Math.max(0, Math.round(h * 60)) + ' min'; if (h < 48) return Math.floor(h) + ' hrs'; return Math.floor(h / 24) + ' days ' + Math.floor(h % 24) + ' hrs'; }
 
 function renderOpen() {
-  var q = norm(S.q);
-  var L = OPEN.filter(function (o) { return (!S.by || o.by === S.by) && (!q || o.v.join(' ').toUpperCase().indexOf(q) >= 0); });
-  L.sort(function (a, b) { return (b.hrs || 0) - (a.hrs || 0); });
-  var late = L.filter(function (o) { return o.hrs > 24; }).length;
-  $('#openCount').textContent = L.length + ' vehicles on the road / trip not completed (रास्ते में)' + (late ? ' · ' + late + ' over 24 hrs (24 घंटे से ज़्यादा)' : '') + '. Oldest on top.';
+  var L = openList(), late = L.filter(isLate).length;
+  $('#openCount').innerHTML = '<b>' + L.length + '</b> vehicles running now <span class="hi">(अभी चालू गाड़ियाँ)</span>' + esc(filterText()) +
+    (late ? ' · <b style="color:var(--bad)">' + late + ' blinking</b> (over ' + S.blinkH + ' hrs)' : '') + ' · oldest on top';
+  $('#openBlink').innerHTML = blinkCtl();
   var H = function (en, h, cls) { return '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(en) + hi(h) + '</th>'; };
-  $('#openHead').innerHTML = '<tr>' + H('Vehicle', 'गाड़ी') + H('Trip No.', 'ट्रिप') + H('Status', 'स्थिति') + H('Running For', 'कब से') + H('From', 'कहाँ से') + H('To', 'कहाँ तक') + H('District', 'जिला') + H('Driver', 'ड्राइवर') + H('Phone', 'फोन') + H('Started', 'शुरू') + H('MT', '', 'r') + H('Entered By', 'एंट्री') + '</tr>';
+  var hasV = C.vstat >= 0;
+  $('#openHead').innerHTML = '<tr>' + H('Running For', 'कब से') + H('Vehicle', 'गाड़ी') + H('Trip No.', 'ट्रिप') + H('Society - From', 'समिति') + H('Warehouse - To', 'गोदाम') + H('District', 'जिला') + H('Driver', 'ड्राइवर') + H('Phone', 'फोन') + H('Started', 'शुरू') + (hasV ? H('Vehicle Status', 'गाड़ी स्थिति') : '') + H('Entered By', 'एंट्री') + '</tr>';
   $('#openBody').innerHTML = L.length ? L.map(function (o) {
-    return '<tr><td><b>' + esc(o.veh) + '</b></td><td>' + esc(o.trip) + '</td><td>' + statusPill(o) + '</td><td class="num"' + (o.hrs > 24 ? ' style="color:var(--bad);font-weight:600"' : '') + '>' + hrsText(o.hrs) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td>' + esc(o.loc) + '</td><td>' + esc(o.dname) + '</td><td>' + (o.dph ? '<a href="tel:' + esc(o.dph) + '">' + esc(o.dph) + '</a>' : '') + '</td><td class="num">' + esc(fmtD(toIso(o.sdate))) + ' ' + esc(o.stime) + '</td><td class="r num">' + (o.nmt ? nfmt(o.nmt) : '') + '</td><td>' + esc(o.by) + '</td></tr>';
-  }).join('') : '<tr><td colspan="12" class="empty">No running trips (कोई चालू ट्रिप नहीं) 🌾</td></tr>';
+    return '<tr' + (isLate(o) ? ' class="blink"' : '') + '><td class="num age">' + esc(hrsText(o.hrs)) + '</td><td><b>' + esc(o.veh) + '</b></td><td>' + esc(o.trip) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td>' + esc(o.loc) + '</td><td>' + esc(o.dname) + '</td><td>' + (o.dph ? '<a href="tel:' + esc(o.dph) + '">' + esc(o.dph) + '</a>' : '') + '</td><td class="num">' + esc(fmtD(toIso(o.sdate))) + ' ' + esc(o.stime) + '</td>' + (hasV ? '<td>' + esc(o.vstat ? optLabel(o.vstat) : '') + '</td>' : '') + '<td>' + esc(o.by) + '</td></tr>';
+  }).join('') : '<tr><td colspan="11" class="empty">No running trips (कोई चालू ट्रिप नहीं) 🌾</td></tr>';
 }
 
-function allList() { return filtered(false).slice().sort(function (a, b) { return b.r - a.r; }); }
+function allList() { return filtered().sort(function (a, b) { return b.r - a.r; }); }
 function renderAllTrips() {
   var L = allList();
-  $('#allCount').textContent = L.length + ' trips · ' + rangeText() + ' · newest on top';
+  $('#allCount').innerHTML = '<b>' + L.length + '</b> trips · ' + esc(rangeText() + filterText()) + ' · newest on top';
   $('#allHead').innerHTML = '<tr><th>Row</th>' + DATA.headers.map(function (h, i) { return '<th>' + colHead(i) + '</th>'; }).join('') + '</tr>';
   var dateCols = DATA.keys.map(function (k) { return /DATE|दिनांक|तारीख/.test(k); });
   $('#allBody').innerHTML = L.length ? L.slice(0, S.page).map(function (o) {
@@ -538,19 +625,20 @@ function renderAllTrips() {
       if (i === C.tstat) return '<td>' + statusPill(o) + '</td>';
       return '<td>' + esc(dateCols[i] ? fmtD(v) : v) + '</td>';
     }).join('') + '</tr>';
-  }).join('') : '<tr><td colspan="' + (DATA.headers.length + 1) + '" class="empty">No trips for these days (इन दिनों की कोई ट्रिप नहीं)</td></tr>';
+  }).join('') : '<tr><td colspan="' + (DATA.headers.length + 1) + '" class="empty">No trips for these filters (इन फ़िल्टर में कोई ट्रिप नहीं)</td></tr>';
   $('#allMore').hidden = L.length <= S.page;
   $('#allMore').textContent = 'Show more (और दिखाएँ) - ' + (L.length - S.page) + ' left';
 }
 
-var REP_COLS = [['name', 'Name'], ['trips', 'Trips'], ['done', 'Completed (पूरी)'], ['run', 'Running (चालू)'], ['cancel', 'Cancelled (रद्द)'], ['qty', 'QTY'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
+var REP_COLS = [['name', 'Name'], ['trips', 'Trips'], ['gp', 'Gate Passes (गेट पास)'], ['qty', 'Quantity (मात्रा)'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['run', 'Running (चालू)'], ['done', 'Completed (पूरी)'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
 function repList() {
-  var g = groupBy(filtered(false), S.group);
+  var g = groupBy(filtered(), S.group);
   var k = S.sortKey, d = S.sortDir;
   if (S.group === 'date' && k === 'trips' && d === -1 && !S.userSorted) { k = 'name'; }
   g.sort(function (a, b) { var x = a[k], y = b[k]; if (typeof x === 'string') return d * x.localeCompare(y); return d * (x - y) || a.name.localeCompare(b.name); });
   return g;
 }
+function repRow(x) { return [S.group === 'date' ? fmtD(x.name) : x.name, x.trips, x.gp, x.qty, x.bag, x.mt, x.run, x.done, x.hpend, fmtD(x.last)]; }
 function renderReport() {
   var g = repList();
   $('#repHead').innerHTML = '<tr>' + REP_COLS.map(function (c, i) {
@@ -558,11 +646,12 @@ function renderReport() {
     var arrow = S.sortKey === c[0] ? (S.sortDir < 0 ? ' ▼' : ' ▲') : '';
     return '<th data-sort="' + c[0] + '"' + (i ? ' class="r"' : '') + '>' + esc(label) + arrow + '</th>';
   }).join('') + '</tr>';
-  var tot = { trips: 0, done: 0, run: 0, cancel: 0, qty: 0, bag: 0, mt: 0, hpend: 0 };
+  var tot = { trips: 0, gp: 0, qty: 0, bag: 0, mt: 0, run: 0, done: 0, hpend: 0 };
   g.forEach(function (x) { Object.keys(tot).forEach(function (k) { tot[k] += x[k]; }); });
-  $('#repBody').innerHTML = g.length ? g.map(function (x) {
-    return '<tr><td><b>' + esc(S.group === 'date' ? fmtD(x.name) : x.name) + '</b></td><td class="r num">' + x.trips + '</td><td class="r num">' + x.done + '</td><td class="r num">' + x.run + '</td><td class="r num">' + x.cancel + '</td><td class="r num">' + nfmt(x.qty) + '</td><td class="r num">' + nfmt(x.bag) + '</td><td class="r num">' + nfmt(x.mt) + '</td><td class="r num">' + x.hpend + '</td><td class="r num">' + esc(fmtD(x.last)) + '</td></tr>';
-  }).join('') + '<tr style="font-weight:600"><td>Total (कुल) · ' + g.length + '</td><td class="r num">' + tot.trips + '</td><td class="r num">' + tot.done + '</td><td class="r num">' + tot.run + '</td><td class="r num">' + tot.cancel + '</td><td class="r num">' + nfmt(tot.qty) + '</td><td class="r num">' + nfmt(tot.bag) + '</td><td class="r num">' + nfmt(tot.mt) + '</td><td class="r num">' + tot.hpend + '</td><td></td></tr>'
+  tot.gp = uniq(filtered().map(function (o) { return o.gp; })).length;
+  var cell = function (v, i) { return i === 0 ? '<td><b>' + esc(v) + '</b></td>' : '<td class="r num">' + esc(typeof v === 'number' ? nfmt(v) : v) + '</td>'; };
+  $('#repBody').innerHTML = g.length ? g.map(function (x) { return '<tr>' + repRow(x).map(cell).join('') + '</tr>'; }).join('') +
+    '<tr style="font-weight:600"><td>Total (कुल) · ' + g.length + '</td><td class="r num">' + tot.trips + '</td><td class="r num">' + tot.gp + '</td><td class="r num">' + nfmt(tot.qty) + '</td><td class="r num">' + nfmt(tot.bag) + '</td><td class="r num">' + nfmt(tot.mt) + '</td><td class="r num">' + tot.run + '</td><td class="r num">' + tot.done + '</td><td class="r num">' + tot.hpend + '</td><td></td></tr>'
     : '<tr><td colspan="10" class="empty">No data (कोई डेटा नहीं)</td></tr>';
 }
 
@@ -576,16 +665,23 @@ function csv(rows, name) {
 }
 
 /* ---------- events ---------- */
-$('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.tab = b.getAttribute('data-tab'); renderAll(); });
-$('#range').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.range = b.getAttribute('data-r'); S.page = 200; renderAll(); });
-$('#dFrom').addEventListener('change', function () { S.range = 'custom'; S.from = this.value; S.to = $('#dTo').value; renderAll(); });
-$('#dTo').addEventListener('change', function () { S.range = 'custom'; S.to = this.value; S.from = $('#dFrom').value; renderAll(); });
-$('#fBy').addEventListener('change', function () { S.by = this.value; renderAll(); });
+function goTab(t) { S.tab = t; renderAll(); window.scrollTo(0, 0); }
+$('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) goTab(b.getAttribute('data-tab')); });
+document.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) goTab(g.getAttribute('data-goto')); });
+document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.tile[data-goto]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTab(g.getAttribute('data-goto')); } });
+document.addEventListener('change', function (e) { if (e.target.matches('[data-blink]')) { S.blinkH = +e.target.value; saveView(); renderAll(); } });
+$('#fRange').addEventListener('change', function () { S.range = this.value; S.page = 200; if (S.range === 'custom') { var b = [$('#dFrom').value, $('#dTo').value]; S.from = b[0] || addDays(todayIso(), -6); S.to = b[1] || todayIso(); } saveView(); renderAll(); });
+$('#dFrom').addEventListener('change', function () { S.range = 'custom'; S.from = this.value; S.to = $('#dTo').value; saveView(); renderAll(); });
+$('#dTo').addEventListener('change', function () { S.range = 'custom'; S.to = this.value; S.from = $('#dFrom').value; saveView(); renderAll(); });
+$('#fDist').addEventListener('change', function () { S.dist = this.value; S.page = 200; fillFilters(); renderAll(); });
+$('#fSoc').addEventListener('change', function () { S.soc = this.value; S.page = 200; renderAll(); });
+$('#fBy').addEventListener('change', function () { S.by = this.value; S.page = 200; renderAll(); });
 var qT = 0;
-$('#fq').addEventListener('input', function () { var v = this.value; clearTimeout(qT); qT = setTimeout(function () { S.q = v; S.page = 200; renderAll(); }, 200); });
+$('#fq').addEventListener('input', function () { var v = this.value; clearTimeout(qT); qT = setTimeout(function () { S.q = v.trim(); S.page = 200; renderAll(); }, 250); });
+$('#fClear').addEventListener('click', function () { S.dist = S.soc = S.by = S.q = ''; $('#fq').value = ''; fillFilters(); renderAll(); });
 $('#metric').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.metric = b.getAttribute('data-m'); renderAll(); });
 $('#group').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.group = b.getAttribute('data-g'); S.sortKey = 'trips'; S.sortDir = -1; S.userSorted = false; renderAll(); });
-$('#ranks').addEventListener('click', function (e) { var b = e.target.closest('[data-report]'); if (!b) return; S.group = b.getAttribute('data-report'); S.tab = 'report'; S.sortKey = 'trips'; S.sortDir = -1; renderAll(); window.scrollTo(0, 0); });
+$('#ranks').addEventListener('click', function (e) { var b = e.target.closest('[data-report]'); if (!b) return; S.group = b.getAttribute('data-report'); S.sortKey = 'trips'; S.sortDir = -1; goTab('report'); });
 $('#repHead').addEventListener('click', function (e) { var th = e.target.closest('[data-sort]'); if (!th) return; var k = th.getAttribute('data-sort'); if (S.sortKey === k) S.sortDir = -S.sortDir; else { S.sortKey = k; S.sortDir = k === 'name' ? 1 : -1; } S.userSorted = true; renderReport(); });
 $('#allMore').addEventListener('click', function () { S.page += 300; renderAllTrips(); });
 $('#dayTableBtn').addEventListener('click', function () { var t = $('#dayTable'); t.hidden = !t.hidden; this.textContent = t.hidden ? 'Show table (टेबल देखें)' : 'Hide table (टेबल छुपाएँ)'; });
@@ -595,7 +691,7 @@ $('#csvAll').addEventListener('click', function () {
 });
 $('#csvRep').addEventListener('click', function () {
   var g = repList();
-  csv([REP_COLS.map(function (c, i) { return i ? c[1] : GROUP_NAMES[S.group]; })].concat(g.map(function (x) { return [S.group === 'date' ? fmtD(x.name) : x.name, x.trips, x.done, x.run, x.cancel, x.qty, x.bag, x.mt, x.hpend, fmtD(x.last)]; })), 'dhan-dispatch-report-' + S.group);
+  csv([REP_COLS.map(function (c, i) { return i ? c[1] : GROUP_NAMES[S.group]; })].concat(g.map(repRow)), 'dhan-dispatch-report-' + S.group);
 });
 $('#refresh').addEventListener('click', function () { load(true); });
 $('#logout').addEventListener('click', function () { PIN = ''; LS.del('dd_admin_pin'); LS.del('dd_admin_data'); DATA = null; showGate(''); });
@@ -626,7 +722,7 @@ else if (PIN) { load(true); }
 else showGate('');
 setInterval(function () { if (PIN && document.visibilityState === 'visible') load(false); }, 120000);
 var rzT = 0;
-window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { if (DATA && S.tab === 'dash') renderDash(); }, 200); });
+window.addEventListener('resize', function () { clearTimeout(rzT); rzT = setTimeout(function () { if (DATA && S.tab === 'dash') renderDayChart(); }, 200); });
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) navigator.serviceWorker.register('sw.js').catch(function () {});
 })();
 </script>
