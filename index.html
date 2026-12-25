@@ -412,8 +412,10 @@ function fillLists() {
   FIELDS.forEach(function (f) {
     if (f.formula || f.sp.auto || f.sp.type || f.sp.role === 'veh' || f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'by') return;
     var seen = {}, vals = [];
-    (META.suggest[f.i] || []).concat(localVals(f.k)).forEach(function (v) { var u = String(v).toUpperCase(); if (v && !seen[u]) { seen[u] = 1; vals.push(v); } });
-    dl('dl' + f.i, vals.slice(0, 400));
+    // From (society): the full society list from the society sheet comes first
+    var soc = f.sp.role === 'from' && INIT && INIT.societies ? INIT.societies : [];
+    soc.concat(META.suggest[f.i] || [], localVals(f.k)).forEach(function (v) { var u = String(v).toUpperCase(); if (v && !seen[u]) { seen[u] = 1; vals.push(v); } });
+    dl('dl' + f.i, vals.slice(0, soc.length ? 6000 : 400));
   });
   host.innerHTML = html;
   FIELDS.forEach(fillSelect);
@@ -563,7 +565,7 @@ function openLocal(e) {
   showUnload(false);
   restore(e.data);
   calcQty();
-  if (F.trip) F.trip.el.value = e.tripNo || '';
+  if (F.trip) F.trip.el.value = e.tripNo || e.pre || '';
   showMode('Edit entry - not in sheet yet (अभी शीट में नहीं गई): ' + (e.veh || ''));
   setSaveLabel('new');
   setTab('new');
@@ -581,7 +583,7 @@ function bindFieldEvents() {
   if (F.unqty) F.unqty.el.addEventListener('input', calcUnload);
   if (F.veh) {
     F.veh.el.addEventListener('input', showTripNo);
-    F.veh.el.addEventListener('change', function () { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(true); });
+    F.veh.el.addEventListener('change', function () { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(true); showTripNo(); });
     F.veh.el.addEventListener('blur', function () { if (F.veh.el.value) { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(false); } });
   }
   if (F.dname) F.dname.el.addEventListener('change', function () { var d = findDriver('name', getVal(F.dname)); if (d) fillDriver(d, true, 'name'); });
@@ -658,29 +660,33 @@ function saveDraftSoon() {
 }
 
 /* ---------- trip number shown as soon as the vehicle number is typed ---------- */
-// The server gives this phone the next trip number in advance (kept on the phone until a trip is saved),
-// so the number shows at once even on a slow net. No other phone gets the same number.
-var RESV = LS.get('dd_resv', ''), resvBusy = false, resvNA = false, resvFail = 0;
-function getResv() {
-  RESV = LS.get('dd_resv', '');
-  if (!API || resvBusy || resvNA || RESV || !F.trip || F.trip.formula || Date.now() - resvFail < 20000) return;   // no net: wait 20 sec before asking again
-  resvBusy = true;
-  showTripNo();
-  call('POST', '', { action: 'reserve' }, 30000).then(function (r) {
-    resvBusy = false;
-    if (r && r.ok && r.tripNo) { RESV = r.tripNo; LS.set('dd_resv', RESV); LS.set('dd_resv_era', Number(r.resetAt) || 0); }
-    else if (r && !r.network) resvNA = true;   // older server code: number comes after saving
-    else resvFail = Date.now();
-    showTripNo();
-  });
+// Every vehicle has its own trip count: CG08BE0911 -> BE090001, BE090002 ... (series + first 2 digits + 4-digit count).
+// The phone works it out from the last trip of that vehicle it knows (no net needed); the sheet gives the final number.
+LS.del('dd_resv'); LS.del('dd_resv_era');   // old way (one number for all vehicles) - not used now
+function tripPrefix(v) {
+  var m = normVeh(v).match(/^[A-Z]{2}\d{1,2}([A-Z]{1,3})(\d{1,4})$/);
+  return m ? m[1] + ('0000' + m[2]).slice(-4).slice(0, 2) : '';
+}
+function nextTripFor(v, skip) {
+  var nv = normVeh(v), pre = tripPrefix(nv);
+  if (!pre || !INIT || !INIT.tripSeq) return '';
+  // full number only (4 digits) or a known vehicle - not while it is half typed
+  if (!/\d{4}$/.test(nv) && ((INIT.vehicles || []).indexOf(nv) < 0)) return '';
+  var re = new RegExp('^' + pre + '(\\d{4,})$'), max = Number(INIT.tripSeq[pre]) || 0;
+  var see = function (t) { var m = String(t || '').trim().match(re); if (m) max = Math.max(max, Number(m[1])); };
+  (INIT.open || []).forEach(function (r) { if (F.trip) see(r[F.trip.i + 1]); });
+  (INIT.deleted || []).forEach(see);
+  ENTRIES.forEach(function (e) { if (e !== skip) see(e.tripNo || e.pre); });
+  var n = String(max + 1);
+  while (n.length < 4) n = '0' + n;
+  return pre + n;
 }
 function showTripNo() {
   if (MODE.kind !== 'new' || !F.trip || F.trip.formula) return;
   var v = F.veh ? getVal(F.veh) : '';
-  F.trip.el.value = v && RESV ? RESV : '';
-  F.trip.help.innerHTML = !v || resvNA ? '' : RESV ? '<span class="g">✔ Trip number for this trip (इस ट्रिप का नंबर)</span>'
-    : resvBusy ? '⏳ Getting trip number… (ट्रिप नंबर आ रहा है)' : '<span class="w">No net - number comes when the trip reaches the sheet (नेट नहीं, शीट में पहुँचने पर नंबर आएगा)</span>';
-  if (v && !RESV && !resvBusy) getResv();
+  var t = v ? nextTripFor(v) : '';
+  F.trip.el.value = t;
+  F.trip.help.innerHTML = t ? '<span class="g">✔ Trip number for this vehicle (इस गाड़ी की ट्रिप का नंबर)</span>' : '';
 }
 
 /* ---------- trips deleted by the admin go away from this phone too ---------- */
@@ -707,8 +713,6 @@ function checkReset(at) {
   // an entry is old if it was made before this phone knew of the reset AND before the reset time
   var old = ENTRIES.filter(function (e) { return !e.sending && (e.era || 0) < at && (e.at || 0) < at; });
   if (old.length) { ENTRIES = ENTRIES.filter(function (e) { return old.indexOf(e) < 0; }); saveEntries(); }
-  if (LS.get('dd_resv_era', 0) < at) { RESV = ''; LS.del('dd_resv'); }
-  resvNA = false; resvFail = 0;
   if (MODE.kind !== 'new') openNew(false); else showTripNo();
   toast('Fresh start - old entries cleared from this phone (नई शुरुआत, पुरानी एंट्री साफ़)', 'good');
 }
@@ -731,15 +735,13 @@ $('#form').addEventListener('submit', function (ev) {
 
   if (MODE.kind === 'new') {
     Object.keys(data).forEach(function (k) { if (data[k] === '') delete data[k]; });
-    // trip number given in advance by the server (not used by another tab of this phone)
-    var tno = F.trip && !F.trip.formula && RESV && LS.get('dd_resv', '') === RESV ? RESV : '';
-    if (tno) { RESV = ''; LS.del('dd_resv'); }
-    ENTRIES.push({ id: uid(), kind: 'add', data: data, veh: veh, tripNo: tno, by: by, at: Date.now(), era: LS.get('dd_reset_seen', 0), status: 'pending', tries: 0, ver: 1 });
+    // expected trip number of this vehicle (pre); the sheet sends the final one back (tripNo)
+    var pre = F.trip && !F.trip.formula ? nextTripFor(veh) : '';
+    ENTRIES.push({ id: uid(), kind: 'add', data: data, veh: veh, tripNo: '', pre: pre, by: by, at: Date.now(), era: LS.get('dd_reset_seen', 0), status: 'pending', tries: 0, ver: 1 });
     saveEntries();
     LS.del('dd_draft');
-    toast('✔ Saved on phone (फोन में सेव) - ' + veh + (tno ? ' · Trip ' + tno : '') + '. Sending to sheet…', 'good');
+    toast('✔ Saved on phone (फोन में सेव) - ' + veh + (pre ? ' · Trip ' + pre : '') + '. Sending to sheet…', 'good');
     openNew(false);
-    getResv();
     window.scrollTo(0, 0);
   } else if (MODE.kind === 'local') {
     var e = ENTRIES.filter(function (x) { return x.id === MODE.id; })[0];
@@ -835,7 +837,6 @@ function flush(force) {
         e.tripNo = res.tripNo || e.tripNo; e.row = res.row || e.row; e.err = ''; e.tries = 0; e.next = 0;
         if ((e.ver || 1) !== ver) e.status = 'pending';
         else { e.status = 'sent'; e.sentAt = Date.now(); onSent(e); }
-        if (!RESV) { resvFail = 0; getResv(); }   // net is back: get the next trip number at once
       } else if (res && res.deleted) {
         // admin deleted this trip: nothing to send, remove it from this phone
         ENTRIES = ENTRIES.filter(function (x) { return x !== e && !(x.tripNo && x.tripNo === e.tripNo && !x.sending); });
@@ -891,7 +892,7 @@ var lastInit = 0, refreshT = 0, initBusy = null;
 function refreshInit(manual, lite) {
   if (!API) { if (manual) toast('Setup pending - add the URL in config.js (सेटअप बाकी)', 'bad'); return Promise.resolve(); }
   if (initBusy) return initBusy;   // one request at a time (saves data on slow net)
-  var useLite = lite && INIT && INIT.drivers && (Date.now() - (INIT.fullAt || 0) < 6 * 3600000);
+  var useLite = lite && INIT && INIT.drivers && (Date.now() - (INIT.fullAt || 0) < 6 * 3600000) && (INIT.societies || !INIT.tripSeq);   // new server but no society list yet: get the full list once
   initBusy = call('GET', 'action=init' + (useLite ? '&lite=1' : '') + '&t=' + Date.now(), null, 40000).then(function (r) {
     initBusy = null;
     if (!r || !r.ok) { if (manual) toast((r && r.error) || 'List did not load (लिस्ट नहीं आई)', 'bad'); return; }
@@ -909,13 +910,12 @@ function refreshInit(manual, lite) {
     } else {
       fillLists();
     }
-    resvFail = 0;   // the server answered, so the net works
     checkReset(INIT.resetAt);
     dropDeleted(INIT.deleted);
     if (F.veh && getVal(F.veh)) vehHelp(false);
+    showTripNo();
     renderAll();
     if (manual) toast('✔ List updated (लिस्ट अपडेट हो गई)');
-    getResv();
   });
   return initBusy;
 }
@@ -936,7 +936,7 @@ function openRows() {
     var d = e.data || {};
     if (F.tstat && DONE_RE.test(d[F.tstat.k] || '')) return;
     if (F.edate && d[F.edate.k]) return;
-    out.push({ key: 'l' + e.id, local: e, veh: e.veh, trip: e.tripNo || '', drv: F.dname ? d[F.dname.k] || '' : '', from: F.from ? d[F.from.k] || '' : '', to: F.to ? d[F.to.k] || '' : '', sd: F.sdate ? d[F.sdate.k] || '' : '', st: F.stime ? d[F.stime.k] || '' : '', stat: F.tstat ? d[F.tstat.k] || '' : '' });
+    out.push({ key: 'l' + e.id, local: e, veh: e.veh, trip: e.tripNo || e.pre || '', drv: F.dname ? d[F.dname.k] || '' : '', from: F.from ? d[F.from.k] || '' : '', to: F.to ? d[F.to.k] || '' : '', sd: F.sdate ? d[F.sdate.k] || '' : '', st: F.stime ? d[F.stime.k] || '' : '', stat: F.tstat ? d[F.tstat.k] || '' : '' });
   });
   return out;
 }
@@ -1001,7 +1001,8 @@ function renderMine() {
     if (e.status !== 'sent' && !e.sending) acts += '<button type="button" data-retry="' + e.id + '">⇪ Send now (अभी भेजें)</button>';
     if (e.status === 'error') acts += '<button type="button" data-del="' + e.id + '">🗑 Delete (हटाएँ)</button>';
     if (e.status === 'sent' && e.kind === 'add' && e.tripNo) acts += '<button type="button" data-upd="' + e.id + '">✎ Update (अपडेट)</button>';
-    return '<div class="item"><div class="h"><span class="veh">' + esc(e.veh || '-') + '</span>' + (e.tripNo ? '<span class="tno">' + esc(e.tripNo) + '</span>' : '') + '<span class="st ' + st + '">' + label[st] + '</span></div>' +
+    var tno = e.tripNo || (e.kind === 'add' ? e.pre : '');
+    return '<div class="item"><div class="h"><span class="veh">' + esc(e.veh || '-') + '</span>' + (tno ? '<span class="tno">' + esc(tno) + '</span>' : '') + '<span class="st ' + st + '">' + label[st] + '</span></div>' +
       '<div class="sub">' + (e.kind === 'add' ? 'New trip (नई ट्रिप)' : 'Update (अपडेट): ' + esc(Object.keys(info).map(function (k) { return headerOf(k) + ' = ' + info[k]; }).join(', '))) +
       (e.kind === 'add' && F.from && F.to ? ' · ' + esc(info[F.from.k] || '?') + ' → ' + esc(info[F.to.k] || '?') : '') + '</div>' +
       '<div class="meta">🕒 ' + when + (e.by ? ' · ' + esc(e.by) : '') + (e.row && e.status === 'sent' ? ' · sheet row ' + e.row : '') + '</div>' +

@@ -85,9 +85,10 @@ Play Store ki zaroorat nahi. App icon se seedha khulega, aur net na ho tab bhi k
 
 **New Trip (gaadi load hokar nikli):**
 1. Vehicle No likho ya list se chuno. Driver ka naam, ID, phone apne aap aa jaata hai.
-   **Trip Number** bhi turant aa jaata hai (jaise DT00012). Ye number server pehle se is phone ko de deta hai, isliye
-   dheeme net par bhi turant dikhta hai, aur kisi doosre phone ko wahi number nahi milta. Net bilkul na ho to number
-   trip sheet me pahunchne par aata hai.
+   **Trip Number** bhi turant aa jaata hai. Har gaadi ki apni ginti hoti hai: gaadi CG08BE0911 ki pehli trip **BE090001**,
+   agli **BE090002** ... (series + number ke pehle 2 ank + 4 ank ki ginti). Phone ye number pichhli trip se khud nikaal
+   leta hai, isliye bina net ke bhi dikhta hai. Pakka number sheet deti hai: usi gaadi ki doosri entry beech me kisi aur
+   phone se ho gayi ho to sheet agla number deti hai, aur phone wahi dikha deta hai.
    Ek gaadi par 2 driver mile to neeche chip dikhengi, sahi wala tap karo.
 2. Enter By me apna naam chuno (agli baar yaad rehta hai).
 3. Gate pass, Quantity, jila, kahan se, kahan tak, hamal toli bharo. Quantity daalte hi **Bags (Quantity × 2.5)** aur
@@ -163,7 +164,7 @@ Isse kya hota hai:
   tareekh). Copy na ban paaye to kuch nahi hatta. Purana data chahiye to wahi copy kholo.
 - DISPATCH SHEET ki saari entry saaf. Row 1 ki heading, rang aur dropdown waise hi rehte hain.
 - DELETE tab aur APP LOG khaali (heading rehti hai). Attendance aur CALLING SHEET ko ye nahi chhoota.
-- Trip number phir **DT00001** se, Sr No. 1 se.
+- Trip number phir har gaadi ke liye **0001** se (jaise BE090001), Sr No. 1 se.
 - Har phone agli baar app khulte hi apni purani "My Entries" list aur purana trip number saaf kar deta hai.
 
 ## Speed
@@ -181,7 +182,14 @@ Isse kya hota hai:
   form me Quantity se apne aap bhar jaate hain (sirf dikhane ke liye), baaki formula box me "Auto from sheet formula" likha dikhega.
 - **Double entry nahi hogi**: net beech me toot jaye aur entry dobara jaye, to bhi sheet me ek hi
   row banti hai. Iske liye sheet me ek chhupa hua tab `APP LOG` apne aap banta hai. Use mat mitana.
-- **Trip Number**: DT00001, DT00002 ... apne aap. Sr No. bhi apne aap.
+- **Trip Number**: har gaadi ka alag, apne aap: CG08BE0911 -> BE090001, BE090002 ... Ek number kabhi dobara nahi milta
+  (trip delete ho jaye tab bhi nahi). Purani DT00001 jaisi trips waisi hi rehti hain. Gaadi number ajeeb ho (jaise
+  CG08BE0911 jaisa na ho) to DT wala number milta hai. Do gaadiyon ka code same bane (jaise BE0911 aur BE0955 dono BE09)
+  to dono ki ginti ek saath chalti hai, number phir bhi kabhi double nahi hota. Sr No. bhi apne aap.
+- **Society (उपार्जन केन्द्र) suggestion**: "From" box me society ke naam society wali sheet
+  (`SOCIETY_ID`, tab GID `SOCIETY_GID`, column **SOSAYATI NAME**) se aate hain. List 30 minute yaad rehti hai;
+  naya naam turant chahiye to Apps Script me `clearCache` Run karo. Wo sheet aapke Google account me khulni chahiye.
+
 - **Dropdown**: sheet me TRIP STATUS, VEHICLE STATUS ya HAMALI PAYMENT STATUS par dropdown
   (data validation) laga ho to app wahi options dikhata hai.
 - Naya column sheet me jodoge to app me uska box apne aap aa jayega (pehli row me naam hona chahiye).
