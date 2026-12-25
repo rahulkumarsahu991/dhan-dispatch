@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191f51">
+<meta name="theme-color" content="#2b5a1c">
 <meta name="robots" content="noindex,nofollow">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -12,65 +12,70 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
-/* Service app jaisa panel: upar header + stats + tabs, neeche cards aur tables. */
-:root{color-scheme:light;--bg:#eef1e6;--surface:#ffffff;--ink:#1a1f1a;--muted:#5d665a;--line:#d7dccd;--accent:#b45309;--navy:#191f51;--bar:#2f7d32;--bar-soft:#e3efdc;--chip:#24301f;--chip-ink:#f3f5ef;--good:#1e7a2a;--warn:#9a6500;--bad:#b3261e;
---display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI","Nirmala UI",system-ui,sans-serif;--hdr-fade:rgba(255,255,255,0)}
-@media (prefers-color-scheme:dark){:root:where(:not([data-theme="light"])){color-scheme:dark;--bg:#131713;--surface:#1c211c;--ink:#e8ece6;--muted:#9da79a;--line:#313a31;--accent:#f08a1c;--bar:#6dbb5c;--bar-soft:#253125;--chip:#e8ece6;--chip-ink:#131713;--good:#6dbb5c;--warn:#e2b24a;--bad:#f2857d;--hdr-fade:rgba(28,33,28,.72)}}
+/* Paddy theme - same background and colours as the entry page (index.html) */
+:root{color-scheme:light;--leaf-dark:#2b5a1c;--leaf:#3f7f2a;--grain:#e0b43a;--grain-2:#f3d27a;--surface:rgba(255,251,236,.96);--solid:#fffbec;--field:#fffdf5;--ink:#1f2a17;--muted:#5c6648;--line:#e2d6aa;--bar:#3f7f2a;--bar-soft:#ece3c2;--good:#2e7d32;--warn:#8a5d08;--bad:#b3261e;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow","Segoe UI","Nirmala UI",system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body)}
+body{background:#e9eccd;color:var(--ink);font:400 15px/1.45 var(--body);min-height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg.svg) center bottom/cover no-repeat,linear-gradient(#fff1cf,#dcecc0)}
 button,input,select{font:inherit;color:inherit}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+:focus-visible{outline:3px solid var(--grain);outline-offset:2px}
 [hidden]{display:none!important}
 .num{font-variant-numeric:tabular-nums}
+.hi{font-weight:500;font-size:.86em;opacity:.85;text-transform:none;letter-spacing:0}
 
-#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:var(--bg) url(bg.svg) center bottom/cover no-repeat}
-#gate form{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:26px 22px;width:100%;max-width:340px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(30,50,20,.18)}
-#gate h2{margin:0;font:700 26px var(--display);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
-#gate h2 img{width:34px;height:34px;border-radius:8px}
+#gate{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:url(bg.svg) center bottom/cover no-repeat,linear-gradient(#fff1cf,#dcecc0)}
+#gate form{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 22px;width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 40px rgba(30,50,20,.18)}
+#gate h2{margin:0;font:700 26px var(--display);letter-spacing:.03em;text-transform:uppercase;display:flex;align-items:center;gap:10px;color:var(--leaf-dark)}
+#gate h2 img{width:44px;height:44px;border-radius:9px}
 #gate p{margin:0;color:var(--muted);font-size:14px}
-#gate input[type=password]{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:14px;font-size:22px;letter-spacing:.4em;text-align:center;width:100%}
+#gate p.co{margin:-8px 0 0;font-size:13px}
+#gate input[type=password]{background:var(--field);border:1.5px solid #d3c99c;border-radius:10px;padding:14px;font-size:22px;letter-spacing:.4em;text-align:center;width:100%}
 #gate label{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
-#gate button{background:var(--bar);color:#fff;border:0;border-radius:6px;padding:13px;font:600 18px var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+#gate button{background:linear-gradient(#4a8f30,var(--leaf-dark));color:#fff;border:0;border-bottom:3px solid var(--grain);border-radius:10px;padding:13px;font:600 18px var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 #gate .err{color:var(--bad);font-size:14px;min-height:1.2em}
 
-header{padding:16px 20px 0;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line);background:linear-gradient(90deg,var(--surface) 55%,var(--hdr-fade) 85%),url(bg.svg) right 35%/760px auto no-repeat,var(--surface)}
+header{padding:14px 20px 0;display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,var(--leaf-dark),#3a7224);color:#fff;border-bottom:3px solid var(--grain)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px}
-.top img{width:44px;height:44px;border-radius:9px}
+.top img{width:44px;height:44px;border-radius:9px;box-shadow:0 0 0 2px rgba(243,210,122,.6)}
 .ttl{display:flex;flex-direction:column;gap:3px}
 .co{font-size:12.5px;color:var(--muted)}
-#gate p.co{margin:-8px 0 0;font-size:13px}
-#gate h2 img{width:44px;height:44px}
-h1{font:700 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0}
-.asof{color:var(--muted);font-size:13px}
+header .co{color:var(--grain-2)}
+h1{font:700 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;margin:0;color:#fff}
+.asof{color:rgba(255,255,255,.82);font-size:13px}
 .top .sp{flex:1}
-.hbtn{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer;font-size:14px;text-decoration:none;color:var(--ink)}
-.stats{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:var(--muted)}
-.stats b{color:var(--ink);font-weight:600}
+.hbtn{background:var(--field);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;font-size:14px;text-decoration:none;color:var(--ink)}
+header .hbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
+header .hbtn:hover{background:rgba(255,255,255,.22)}
+.stats{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14px;color:rgba(255,255,255,.85)}
+.stats b{color:#fff;font-weight:600}
+.stats .late{background:var(--bad);color:#fff;border-radius:6px;padding:0 6px}
 nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;font:600 16px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--muted);cursor:pointer;white-space:nowrap}
-nav button:hover{color:var(--ink)}
-nav button[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--accent)}
+nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;font:600 16px var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.72);cursor:pointer;white-space:nowrap}
+nav button:hover{color:#fff}
+nav button[aria-selected="true"]{color:#fff;border-bottom-color:var(--grain)}
 
 main{padding:16px 20px 60px}
 .view{display:none}.view.on{display:block}
 .filters{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-bottom:14px}
+#filters,.view>.filters,.view>.count{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 12px;box-shadow:0 1px 6px rgba(60,80,30,.07)}
 .chips{display:flex;gap:6px;flex-wrap:wrap}
-.chips button{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
-.chips button[aria-pressed="true"]{background:var(--chip);color:var(--chip-ink);border-color:var(--chip)}
-.filters input,.filters select{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:14px}
+.chips button{background:var(--field);border:1px solid #d3c99c;border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--leaf);color:#fff;border-color:var(--leaf)}
+.filters input,.filters select{background:var(--field);border:1px solid #d3c99c;border-radius:8px;padding:6px 10px;font-size:14px}
 .filters input[type=search]{min-width:200px;flex:1;max-width:320px}
 .filters .lbl{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
 
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:10px;margin-bottom:16px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:12px 14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-bottom:16px}
+.tile{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--grain);border-radius:10px;padding:11px 14px;box-shadow:0 1px 6px rgba(60,80,30,.07)}
 .tile .l{font-size:13px;color:var(--muted)}
-.tile .v{font-size:clamp(21px,2.3vw,28px);font-weight:600;line-height:1.15;overflow-wrap:anywhere}
+.tile .v{font-size:clamp(21px,2.3vw,28px);font-weight:600;line-height:1.15;overflow-wrap:anywhere;color:var(--leaf-dark)}
 .tile .s{font-size:12px;color:var(--muted)}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
-.card{background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:14px 16px;min-width:0}
-.card h3{font:600 17px var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;box-shadow:0 1px 6px rgba(60,80,30,.07)}
+.card h3{font:600 17px var(--display);letter-spacing:.05em;text-transform:uppercase;margin:0 0 2px;color:var(--leaf-dark)}
 .card .note{font-size:13px;color:var(--muted);margin:0 0 10px}
 .card.wide{margin-bottom:14px}
 .chart{width:100%;overflow-x:auto}
@@ -88,17 +93,17 @@ main{padding:16px 20px 60px}
 .rk .fl{height:10px;background:var(--bar);border-radius:0 4px 4px 0;min-width:2px}
 .rk .vv{font-weight:600;min-width:42px;text-align:right}
 .rk:hover .fl{opacity:.8}
-.linkbtn{background:none;border:0;color:var(--accent);cursor:pointer;padding:6px 0 0;font-size:13px;font-weight:600}
+.linkbtn{background:none;border:0;color:var(--leaf-dark);cursor:pointer;padding:6px 0 0;font-size:13px;font-weight:600;text-decoration:underline}
 .tview{margin-top:10px}
 
-.tw{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:6px}
+.tw{overflow-x:auto;background:var(--solid);border:1px solid var(--line);border-radius:12px}
 table{border-collapse:collapse;width:100%;font-size:14px}
-th{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;text-align:left;color:var(--muted);padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;position:sticky;top:0;background:var(--surface)}
+th{font:600 13px var(--display);letter-spacing:.07em;text-transform:uppercase;text-align:left;color:var(--leaf-dark);padding:9px 12px;border-bottom:2px solid var(--line);white-space:nowrap;position:sticky;top:0;background:#f7efd2}
 th[data-sort]{cursor:pointer}
 th[data-sort]:hover{color:var(--ink)}
 td{padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 tr:last-child td{border-bottom:0}
-tbody tr:hover{background:var(--bg)}
+tbody tr:hover{background:#f6eed2}
 td.r,th.r{text-align:right}
 .tall{max-height:72vh;overflow:auto}
 .pill{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12px;border:1px solid var(--line);white-space:nowrap}
@@ -106,67 +111,68 @@ td.r,th.r{text-align:right}
 .pill.warn{color:var(--warn);border-color:currentColor}
 .pill.bad{color:var(--bad);border-color:currentColor}
 .count{color:var(--muted);font-size:14px}
-.more{margin-top:12px;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 16px;cursor:pointer}
+.view>.count{margin:0 0 12px}
+.more{margin-top:12px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer}
 .empty{color:var(--muted);padding:26px 0;text-align:center}
-.msg{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:4px;padding:8px 12px;margin:0 0 14px;font-size:14px}
+.msg{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--grain);border-radius:6px;padding:8px 12px;margin:0 0 14px;font-size:14px}
 .msg.bad{border-left-color:var(--bad)}
-#tip{position:fixed;z-index:60;pointer-events:none;background:var(--ink);color:var(--bg);font-size:13px;padding:6px 9px;border-radius:5px;max-width:280px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
+#tip{position:fixed;z-index:60;pointer-events:none;background:#24361a;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 @media (max-width:640px){header{padding:12px 12px 0}main{padding:12px 12px 50px}nav button{padding:10px 11px;font-size:15px}.grid2{grid-template-columns:1fr}.tile .v{font-size:24px}}
 </style>
 </head>
 <body>
 <div id="gate" hidden>
   <form id="gateForm" novalidate>
-    <h2><img src="logo-96.png" alt="Daman Group">Dhan Dispatch admin</h2>
+    <h2><img src="logo-96.png" alt="Daman Group">Dhan Dispatch Admin</h2>
     <p class="co">Daman Group · Daman Mandeep Roadline Pvt Ltd</p>
-    <p>Admin panel kholne ke liye PIN daalo.</p>
+    <p>Enter PIN to open the admin panel <span class="hi">(एडमिन पैनल खोलने के लिए PIN डालें)</span></p>
     <input id="gatePin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="PIN" maxlength="20">
-    <label><input type="checkbox" id="gateKeep" checked> Is computer par yaad rakho</label>
+    <label><input type="checkbox" id="gateKeep" checked> Remember on this computer <span class="hi">(याद रखें)</span></label>
     <div class="err" id="gateErr" role="status"></div>
-    <button type="submit" id="gateBtn">Kholo</button>
+    <button type="submit" id="gateBtn"></button>
   </form>
 </div>
 
 <header>
   <div class="top">
     <img src="logo-96.png" alt="Daman Group">
-    <div class="ttl"><h1>Dhan Dispatch · Admin</h1><span class="co">Daman Group · Daman Mandeep Roadline</span></div>
+    <div class="ttl"><h1>Dhan Dispatch · Admin</h1><span class="co">Daman Group · Paddy Transport (धान परिवहन)</span></div>
     <span class="asof" id="asof"></span>
     <span class="sp"></span>
     <button class="hbtn" id="refresh" type="button">↻ Refresh</button>
     <a class="hbtn" id="sheetLink" href="#" target="_blank" rel="noopener" hidden>Google Sheet</a>
-    <a class="hbtn" href="index.html">Entry app</a>
+    <a class="hbtn" href="index.html">Entry App <span class="hi">(एंट्री)</span></a>
     <button class="hbtn" id="logout" type="button">Logout</button>
   </div>
   <div class="stats" id="stats"></div>
   <nav role="tablist" id="tabs">
-    <button role="tab" data-tab="dash">Dashboard</button>
-    <button role="tab" data-tab="open">Chalti gaadi</button>
-    <button role="tab" data-tab="all">Sab trips</button>
-    <button role="tab" data-tab="report">Report</button>
+    <button role="tab" data-tab="dash">Dashboard <span class="hi">(डैशबोर्ड)</span></button>
+    <button role="tab" data-tab="open">Running Vehicles <span class="hi">(चालू गाड़ी)</span></button>
+    <button role="tab" data-tab="all">All Trips <span class="hi">(सभी ट्रिप)</span></button>
+    <button role="tab" data-tab="report">Report <span class="hi">(रिपोर्ट)</span></button>
   </nav>
 </header>
 
 <main>
   <div id="msg"></div>
   <div class="filters" id="filters">
-    <span class="lbl">Din</span>
+    <span class="lbl">Days <span class="hi">(दिन)</span></span>
     <div class="chips" id="range">
-      <button type="button" data-r="today">Aaj</button><button type="button" data-r="yday">Kal</button><button type="button" data-r="7">7 din</button><button type="button" data-r="30">30 din</button><button type="button" data-r="month">Is mahine</button><button type="button" data-r="all">Sab</button>
+      <button type="button" data-r="today">Today (आज)</button><button type="button" data-r="yday">Yesterday (कल)</button><button type="button" data-r="7">7 days (7 दिन)</button><button type="button" data-r="30">30 days (30 दिन)</button><button type="button" data-r="month">This month (इस महीने)</button><button type="button" data-r="all">All (सभी)</button>
     </div>
-    <input type="date" id="dFrom" aria-label="Kab se"> <input type="date" id="dTo" aria-label="Kab tak">
-    <select id="fBy" aria-label="Enter by"><option value="">Sab entry karne wale</option></select>
-    <input type="search" id="fq" placeholder="Gaadi, driver, kendra dhoondo" aria-label="Dhoondo">
+    <input type="date" id="dFrom" aria-label="From date"> <input type="date" id="dTo" aria-label="To date">
+    <select id="fBy" aria-label="Entered by"><option value="">Everyone (सभी एंट्री करने वाले)</option></select>
+    <input type="search" id="fq" placeholder="Search vehicle, driver, centre (खोजें)" aria-label="Search">
   </div>
 
   <section class="view" id="v-dash">
     <div class="tiles" id="tiles"></div>
     <div class="card wide">
-      <h3>Din wise</h3>
+      <h3>Day-wise <span class="hi">(दिन के हिसाब से)</span></h3>
       <p class="note" id="dayNote"></p>
-      <div class="filters" style="margin:0 0 6px"><div class="chips" id="metric"><button type="button" data-m="trips">Trips</button><button type="button" data-m="mt">MT</button><button type="button" data-m="bag">Bag</button></div></div>
+      <div class="filters" style="margin:0 0 6px"><div class="chips" id="metric"><button type="button" data-m="trips">Trips (ट्रिप)</button><button type="button" data-m="mt">MT</button><button type="button" data-m="bag">Bags (बोरी)</button></div></div>
       <div class="chart" id="dayChart"></div>
-      <button class="linkbtn" type="button" id="dayTableBtn">Table dekho</button>
+      <button class="linkbtn" type="button" id="dayTableBtn">Show table (टेबल देखें)</button>
       <div class="tview tw" id="dayTable" hidden></div>
     </div>
     <div class="grid2" id="ranks"></div>
@@ -178,18 +184,18 @@ td.r,th.r{text-align:right}
   </section>
 
   <section class="view" id="v-all">
-    <div class="filters" style="margin-bottom:10px"><span class="count" id="allCount"></span><button class="hbtn" type="button" id="csvAll">⬇ CSV download</button></div>
+    <div class="filters" style="margin-bottom:10px"><span class="count" id="allCount"></span><button class="hbtn" type="button" id="csvAll">⬇ Download CSV</button></div>
     <div class="tw tall"><table><thead id="allHead"></thead><tbody id="allBody"></tbody></table></div>
-    <button class="more" type="button" id="allMore" hidden>Aur dikhao</button>
+    <button class="more" type="button" id="allMore" hidden></button>
   </section>
 
   <section class="view" id="v-report">
     <div class="filters" style="margin-bottom:10px">
-      <span class="lbl">Kis hisaab se</span>
+      <span class="lbl">Group by <span class="hi">(किस हिसाब से)</span></span>
       <div class="chips" id="group">
-        <button type="button" data-g="veh">Gaadi</button><button type="button" data-g="dname">Driver</button><button type="button" data-g="from">Uparjan kendra</button><button type="button" data-g="to">Sangrahan kendra</button><button type="button" data-g="loc">Jila</button><button type="button" data-g="by">Enter by</button><button type="button" data-g="hamal">Hamal toli</button><button type="button" data-g="date">Din</button>
+        <button type="button" data-g="veh">Vehicle (गाड़ी)</button><button type="button" data-g="dname">Driver (ड्राइवर)</button><button type="button" data-g="from">Procurement Centre (उपार्जन केन्द्र)</button><button type="button" data-g="to">Storage Centre (संग्रहण केन्द्र)</button><button type="button" data-g="loc">District (जिला)</button><button type="button" data-g="by">Entered By (एंट्री करने वाला)</button><button type="button" data-g="hamal">Hamal Toli (हमाल टोली)</button><button type="button" data-g="date">Day (दिन)</button>
       </div>
-      <button class="hbtn" type="button" id="csvRep">⬇ CSV download</button>
+      <button class="hbtn" type="button" id="csvRep">⬇ Download CSV</button>
     </div>
     <div class="tw tall"><table><thead id="repHead"></thead><tbody id="repBody"></tbody></table></div>
   </section>
@@ -208,6 +214,7 @@ var LS = {
   del: function (k) { try { localStorage.removeItem(k); sessionStorage.removeItem(k); } catch (e) {} }
 };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var hi = function (h) { return h ? ' <span class="hi">(' + esc(h) + ')</span>' : ''; };
 var norm = function (h) { return String(h == null ? '' : h).replace(/\s+/g, ' ').trim().toUpperCase(); };
 var normVeh = function (v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
 var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -218,6 +225,11 @@ var nfmt = function (n) { return nf.format(Math.round(n * 100) / 100); };
 var DONE_RE = /COMPLET|CANCEL|DONE|CLOSE|FINISH|UNLOADED|पूर्ण|खत्म|रद्द/i;
 var CANCEL_RE = /CANCEL|रद्द/i;
 var PAID_RE = /^\s*(PAID|DONE|CLEAR(ED)?|COMPLETED?|OK)\s*$|भुगतान\s*हो/i;
+var OPT_HI = { RUNNING: 'चालू', COMPLETED: 'पूरी', CANCELLED: 'रद्द', REACHED: 'पहुँची', PENDING: 'बाकी', PAID: 'भुगतान हो गया', LOADING: 'लोडिंग', LOADED: 'माल भरा', UNLOADING: 'माल उतर रहा', EMPTY: 'खाली', HALTED: 'रुकी', BREAKDOWN: 'खराब' };
+var optLabel = function (v) { var h = OPT_HI[String(v).toUpperCase()]; return h ? v + ' (' + h + ')' : v; };
+// older server messages -> English (Hindi)
+var SRV_MSG = [[/^PIN galat hai$/i, 'Wrong PIN (PIN गलत है)'], [/Bahut baar galat PIN/i, 'Too many wrong PINs - try again after 10 minutes (10 मिनट बाद कोशिश करें)']];
+var srvMsg = function (t) { t = String(t || ''); for (var i = 0; i < SRV_MSG.length; i++) if (SRV_MSG[i][0].test(t)) return SRV_MSG[i][1]; return t; };
 
 var COLS = {
   sr: /^SR\.? ?NO/, veh: /^VEHICLE ?(NO|NUMBER)/, trip: /^TRIP ?(NUMBER|NO)/, by: /^ENTER(ED)? ?BY/,
@@ -228,28 +240,40 @@ var COLS = {
   sdate: /^TRIP ?START ?DATE/, stime: /^TRIP ?START ?TIME/, edate: /^TRIP ?END ?DATE/, etime: /^TRIP ?END ?TIME/,
   tstat: /^TRIP ?STATUS/, vstat: /^VEHICLE ?STATUS/, hpay: /^HAMALI ?PAYMENT/
 };
-var GROUP_NAMES = { veh: 'Gaadi', dname: 'Driver', from: 'Uparjan kendra', to: 'Sangrahan kendra', loc: 'Jila', by: 'Enter by', hamal: 'Hamal toli', date: 'Din' };
+// English (Hindi) name shown for each sheet column
+var COL_NAMES = {
+  sr: ['Sr No.', 'क्रमांक'], veh: ['Vehicle No.', 'गाड़ी नंबर'], trip: ['Trip No.', 'ट्रिप नंबर'], by: ['Entered By', 'एंट्री करने वाला'],
+  dname: ['Driver Name', 'ड्राइवर'], did: ['Driver ID', 'ड्राइवर आईडी'], dph: ['Driver Phone', 'ड्राइवर फोन'],
+  gpno: ['Gate Pass No.', 'गेट पास नं.'], gpdate: ['Gate Pass Date', 'गेट पास दिनांक'], qty: ['Quantity', 'मात्रा'], bag: ['Bags', 'बोरी'], mt: ['Qty in MT', 'मात्रा MT'],
+  loc: ['District', 'जिला'], from: ['From - Procurement Centre', 'उपार्जन केन्द्र'], to: ['To - Storage Centre', 'संग्रहण केन्द्र'], hamal: ['Hamal Toli', 'हमाल टोली'],
+  sdate: ['Start Date', 'शुरू तारीख'], stime: ['Start Time', 'शुरू समय'], edate: ['End Date', 'खत्म तारीख'], etime: ['End Time', 'खत्म समय'],
+  tstat: ['Trip Status', 'ट्रिप स्थिति'], vstat: ['Vehicle Status', 'गाड़ी स्थिति'], hpay: ['Hamali Payment', 'हमाली भुगतान']
+};
+var TO_KR = /^T\.?O\.? ?(क्र|KR|NO|NUM)/;
+var GROUP_NAMES = { veh: 'Vehicle (गाड़ी)', dname: 'Driver (ड्राइवर)', from: 'Procurement Centre (उपार्जन केन्द्र)', to: 'Storage Centre (संग्रहण केन्द्र)', loc: 'District (जिला)', by: 'Entered By (एंट्री करने वाला)', hamal: 'Hamal Toli (हमाल टोली)', date: 'Day (दिन)' };
 
 var PIN = LS.get('dd_admin_pin', '') || (function () { try { return sessionStorage.getItem('dd_admin_pin') || ''; } catch (e) { return ''; } })();
 var DATA = LS.get('dd_admin_data', null);
 var C = {}, ROWS = [], OPEN = [];
 var S = { tab: 'dash', range: '7', from: '', to: '', by: '', q: '', metric: 'trips', group: 'veh', sortKey: 'trips', sortDir: -1, page: 200 };
 var loading = false;
+var GATE_BTN = 'Open <span class="hi">(खोलें)</span>';
+$('#gateBtn').innerHTML = GATE_BTN;
 
 /* ---------- data ---------- */
 function call(body) {
-  if (!API) return Promise.resolve({ ok: false, error: 'Setup baaki: config.js me Apps Script ka URL daalo' });
+  if (!API) return Promise.resolve({ ok: false, error: 'Setup pending: add the Apps Script URL in config.js (सेटअप बाकी)' });
   var ctl = window.AbortController ? new AbortController() : null;
   var timer = setTimeout(function () { if (ctl) ctl.abort(); }, 60000);
   return fetch(API, { method: 'POST', body: JSON.stringify(body), headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', cache: 'no-store', signal: ctl ? ctl.signal : undefined })
     .then(function (r) { return r.text(); })
-    .then(function (t) { clearTimeout(timer); try { return JSON.parse(t); } catch (e) { return { ok: false, error: 'Server se sahi jawab nahi aaya - Apps Script deploy check karo' }; } })
-    .catch(function (e) { clearTimeout(timer); return { ok: false, net: true, error: e && e.name === 'AbortError' ? 'Net bahut slow hai (time out)' : 'Net nahi mila' }; });
+    .then(function (t) { clearTimeout(timer); try { return JSON.parse(t); } catch (e) { return { ok: false, error: 'Wrong reply from server - check the Apps Script deployment (सर्वर से सही जवाब नहीं आया)' }; } })
+    .catch(function (e) { clearTimeout(timer); return { ok: false, net: true, error: e && e.name === 'AbortError' ? 'Internet very slow - timed out (नेट बहुत धीमा है)' : 'No internet (नेट नहीं मिला)' }; });
 }
 function load(manual) {
   if (loading) return Promise.resolve();
   loading = true;
-  $('#refresh').textContent = '↻ Aa raha hai…';
+  $('#refresh').textContent = '↻ Loading… (आ रहा है)';
   return call({ action: 'admin', pin: PIN }).then(function (r) {
     loading = false;
     $('#refresh').textContent = '↻ Refresh';
@@ -261,9 +285,10 @@ function load(manual) {
       $('#gate').hidden = true;
       return;
     }
-    if (r.badPin) { PIN = ''; LS.del('dd_admin_pin'); showGate(r.error); return; }
-    setMsg('⚠ ' + (r.error || 'Data nahi aaya') + (DATA ? ' - purana data dikha rahe hain.' : ''), true);
-    if (manual && !DATA) showGate(r.error);
+    var err = srvMsg(r.error);
+    if (r.badPin) { PIN = ''; LS.del('dd_admin_pin'); showGate(err); return; }
+    setMsg('⚠ ' + (err || 'Data did not load (डेटा नहीं आया)') + (DATA ? ' - showing old data (पुराना डेटा).' : ''), true);
+    if (manual && !DATA) showGate(err);
   });
 }
 function setMsg(t, bad) { $('#msg').innerHTML = t ? '<div class="msg' + (bad ? ' bad' : '') + '">' + esc(t) + '</div>' : ''; }
@@ -312,9 +337,15 @@ function build() {
   var bys = {};
   ROWS.forEach(function (o) { if (o.by) bys[o.by] = 1; });
   var sel = $('#fBy'), cur = sel.value;
-  sel.innerHTML = '<option value="">Sab entry karne wale</option>' + Object.keys(bys).sort().map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('');
+  sel.innerHTML = '<option value="">Everyone (सभी एंट्री करने वाले)</option>' + Object.keys(bys).sort().map(function (b) { return '<option>' + esc(b) + '</option>'; }).join('');
   sel.value = cur;
   if (DATA.sheetUrl) { $('#sheetLink').href = DATA.sheetUrl; $('#sheetLink').hidden = false; }
+}
+// column header in English (Hindi); unknown columns keep the sheet's own name
+function colHead(i) {
+  for (var k in C) if (C[k] === i && COL_NAMES[k]) return esc(COL_NAMES[k][0]) + hi(COL_NAMES[k][1]);
+  if (TO_KR.test(DATA.keys[i] || '')) return 'TO No.' + hi('टीओ क्रमांक');
+  return esc(DATA.headers[i]);
 }
 
 function todayIso() { return (DATA && DATA.today) || iso(new Date()); }
@@ -346,21 +377,21 @@ function filtered(skipDate) {
 }
 function rangeText() {
   var b = rangeBounds();
-  if (!b[0] && !b[1]) return 'sab din';
+  if (!b[0] && !b[1]) return 'all days (सभी दिन)';
   if (b[0] === b[1]) return fmtD(b[0]);
-  return (b[0] ? fmtD(b[0]) : 'shuru') + ' se ' + (b[1] ? fmtD(b[1]) : 'aaj') + ' tak';
+  return (b[0] ? fmtD(b[0]) : 'start') + ' to ' + (b[1] ? fmtD(b[1]) : 'today');
 }
 
 /* ---------- render ---------- */
 function renderAll() {
   if (!DATA) return;
   var t = new Date(DATA.time || Date.now());
-  $('#asof').textContent = 'Update: ' + pad(t.getDate()) + '-' + pad(t.getMonth() + 1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · ' + ROWS.length + ' trips sheet me';
+  $('#asof').textContent = 'Updated: ' + pad(t.getDate()) + '-' + pad(t.getMonth() + 1) + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()) + ' · ' + ROWS.length + ' trips in sheet';
   var late = OPEN.filter(function (o) { return o.hrs != null && o.hrs > 24; }).length;
   var tdy = ROWS.filter(function (o) { return o.date === todayIso(); });
-  $('#stats').innerHTML = '<span>Aaj ki trips <b class="num">' + tdy.length + '</b></span><span>Abhi chalti gaadi <b class="num">' + OPEN.length + '</b></span>' +
-    (late ? '<span>24 ghante se zyada <b class="num" style="color:var(--bad)">' + late + '</b></span>' : '') +
-    '<span>Aaj ka MT <b class="num">' + nfmt(tdy.reduce(function (s, o) { return s + o.nmt; }, 0)) + '</b></span>';
+  $('#stats').innerHTML = '<span>Today\'s trips' + hi('आज की ट्रिप') + ' <b class="num">' + tdy.length + '</b></span><span>Running now' + hi('अभी चालू') + ' <b class="num">' + OPEN.length + '</b></span>' +
+    (late ? '<span>Over 24 hrs' + hi('24 घंटे से ज़्यादा') + ' <b class="num late">' + late + '</b></span>' : '') +
+    '<span>Today\'s MT' + hi('आज का MT') + ' <b class="num">' + nfmt(tdy.reduce(function (s, o) { return s + o.nmt; }, 0)) + '</b></span>';
   document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === S.tab)); });
   document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + S.tab); });
   document.querySelectorAll('#range button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-r') === S.range)); });
@@ -382,29 +413,29 @@ function renderDash() {
   var done = L.filter(function (o) { return o.done && !o.cancel; }).length;
   var run = L.filter(function (o) { return !o.done; }).length;
   var tiles = [
-    ['Trips', L.length, rangeText()],
-    ['Poori hui', done, L.length ? Math.round(done * 100 / L.length) + '% trips' : ''],
-    ['Abhi chal rahi', run, 'in trips me se'],
-    ['Kul MT', nfmt(sum(L, 'nmt')), 'QTY IN MT'],
-    ['Kul bag', nfmt(sum(L, 'nbag')), 'bori'],
-    ['Kul QTY', nfmt(sum(L, 'nqty')), 'QTY.'],
-    ['Hamali baaki', L.filter(function (o) { return o.hpend; }).length, 'trips ka payment baaki']
+    ['Trips', 'ट्रिप', L.length, rangeText()],
+    ['Completed', 'पूरी हुई', done, L.length ? Math.round(done * 100 / L.length) + '% of trips' : ''],
+    ['Running', 'चालू', run, 'of these trips'],
+    ['Total MT', 'कुल MT', nfmt(sum(L, 'nmt')), 'QTY IN MT'],
+    ['Total Bags', 'कुल बोरी', nfmt(sum(L, 'nbag')), 'BAG'],
+    ['Total QTY', 'कुल मात्रा', nfmt(sum(L, 'nqty')), 'QTY.'],
+    ['Hamali Pending', 'हमाली बाकी', L.filter(function (o) { return o.hpend; }).length, 'trips with payment pending']
   ];
-  $('#tiles').innerHTML = tiles.map(function (t) { return '<div class="tile"><div class="l">' + t[0] + '</div><div class="v">' + esc(t[1]) + '</div><div class="s">' + esc(t[2]) + '</div></div>'; }).join('');
+  $('#tiles').innerHTML = tiles.map(function (t) { return '<div class="tile"><div class="l">' + esc(t[0]) + hi(t[1]) + '</div><div class="v">' + esc(t[2]) + '</div><div class="s">' + esc(t[3]) + '</div></div>'; }).join('');
   renderDayChart(L);
-  var cards = [['from', 'Uparjan kendra (kahan se)'], ['to', 'Sangrahan kendra (kahan tak)'], ['loc', 'Jila'], ['by', 'Entry kisne ki'], ['veh', 'Gaadi'], ['hamal', 'Hamal toli']];
+  var cards = [['from', 'From - Procurement Centre', 'उपार्जन केन्द्र'], ['to', 'To - Storage Centre', 'संग्रहण केन्द्र'], ['loc', 'District', 'जिला'], ['by', 'Entered By', 'एंट्री किसने की'], ['veh', 'Vehicle', 'गाड़ी'], ['hamal', 'Hamal Toli', 'हमाल टोली']];
   $('#ranks').innerHTML = cards.filter(function (c) { return C[c[0]] >= 0; }).map(function (c) {
     var g = groupBy(L, c[0]).sort(function (a, b) { return mval(b) - mval(a); });
     var top = g.slice(0, 8), max = top.length ? Math.max.apply(null, top.map(mval)) || 1 : 1;
     var rows = top.map(function (x) {
-      var tip = x.name + ': ' + x.trips + ' trips · ' + nfmt(x.mt) + ' MT · ' + nfmt(x.bag) + ' bag · ' + x.run + ' chal rahi';
+      var tip = x.name + ': ' + x.trips + ' trips · ' + nfmt(x.mt) + ' MT · ' + nfmt(x.bag) + ' bags · ' + x.run + ' running';
       return '<div class="rk" tabindex="0" data-tip="' + esc(tip) + '"><span class="nm">' + esc(x.name) + '</span><span class="tr"><span class="fl" style="display:block;width:' + (mval(x) / max * 100).toFixed(1) + '%"></span></span><span class="vv num">' + esc(nfmt(mval(x))) + '</span></div>';
     }).join('');
-    return '<div class="card"><h3>' + c[1] + '</h3><p class="note">' + metricName() + ' · ' + rangeText() + ' · ' + g.length + ' naam</p><div class="rank">' + (rows || '<div class="empty">Koi data nahi</div>') + '</div>' +
-      (g.length > 8 ? '<button class="linkbtn" type="button" data-report="' + c[0] + '">Sab ' + g.length + ' Report me dekho →</button>' : '') + '</div>';
+    return '<div class="card"><h3>' + esc(c[1]) + hi(c[2]) + '</h3><p class="note">' + metricName() + ' · ' + esc(rangeText()) + ' · ' + g.length + ' names</p><div class="rank">' + (rows || '<div class="empty">No data (कोई डेटा नहीं)</div>') + '</div>' +
+      (g.length > 8 ? '<button class="linkbtn" type="button" data-report="' + c[0] + '">See all ' + g.length + ' in Report (रिपोर्ट में देखें) →</button>' : '') + '</div>';
   }).join('');
 }
-function metricName() { return S.metric === 'mt' ? 'MT' : S.metric === 'bag' ? 'Bag' : 'Trips'; }
+function metricName() { return S.metric === 'mt' ? 'MT' : S.metric === 'bag' ? 'Bags' : 'Trips'; }
 function mval(x) { return S.metric === 'mt' ? x.mt : S.metric === 'bag' ? x.bag : x.trips; }
 
 function groupBy(list, key) {
@@ -412,7 +443,7 @@ function groupBy(list, key) {
   list.forEach(function (o) {
     var name = key === 'date' ? o.date : String(o[key] || '').replace(/\s+/g, ' ').trim();
     if (key !== 'date' && key !== 'veh') name = name.toUpperCase();
-    if (!name) name = '(khali)';
+    if (!name) name = '(blank)';
     var x = m[name] || (m[name] = { name: name, trips: 0, done: 0, run: 0, cancel: 0, qty: 0, mt: 0, bag: 0, hpend: 0, last: '' });
     x.trips++; if (o.cancel) x.cancel++; else if (o.done) x.done++; else x.run++;
     x.qty += o.nqty; x.mt += o.nmt; x.bag += o.nbag; if (o.hpend) x.hpend++;
@@ -421,7 +452,7 @@ function groupBy(list, key) {
   return Object.keys(m).map(function (k) { return m[k]; });
 }
 
-// saaf axis: 0, 2, 4, 6 ... (trips/bag ke liye kabhi aadha number nahi)
+// clean axis: 0, 2, 4, 6 ... (never half a trip or half a bag)
 function niceTicks(v, whole) {
   if (!(v > 0)) v = 1;
   var raw = v / 4, p = Math.pow(10, Math.floor(Math.log10(raw))), n = raw / p;
@@ -443,14 +474,14 @@ function renderDayChart(L) {
   var byDay = {};
   groupBy(L.filter(function (o) { return o.date; }), 'date').forEach(function (x) { byDay[x.name] = x; });
   var vals = days.map(function (d) { var x = byDay[d]; return x ? mval(x) : 0; });
-  $('#dayNote').textContent = metricName() + ' har din · ' + (days.length > 1 ? fmtD(days[0]) + ' se ' + fmtD(days[days.length - 1]) : fmtD(days[0] || ''));
+  $('#dayNote').textContent = metricName() + ' per day · ' + (days.length > 1 ? fmtD(days[0]) + ' to ' + fmtD(days[days.length - 1]) : fmtD(days[0] || ''));
   var boxW = Math.max(320, ($('#dayChart').clientWidth || 600) - 2);
   var W = Math.max(boxW, days.length * 30), H = 220, padL = 48, padR = 10, padT = 18, padB = 28;
   var pw = W - padL - padR, ph = H - padT - padB, band = pw / Math.max(1, days.length), bw = Math.min(24, band * 0.62);
   var ticks = niceTicks(Math.max.apply(null, vals.concat([0])), S.metric === 'trips');
   var max = ticks[ticks.length - 1] || 1;
   var y = function (v) { return padT + ph - (v / max) * ph; };
-  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(metricName() + ' har din') + '">';
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="' + esc(metricName() + ' per day') + '">';
   ticks.forEach(function (v) {
     var yy = y(v);
     svg += '<line class="grid" x1="' + padL + '" x2="' + (W - padR) + '" y1="' + yy + '" y2="' + yy + '"/><text x="' + (padL - 6) + '" y="' + (yy + 4) + '" text-anchor="end">' + nfmt(v) + '</text>';
@@ -459,7 +490,7 @@ function renderDayChart(L) {
   var every = Math.ceil(days.length / Math.max(1, Math.floor(pw / 46)));
   days.forEach(function (d, i) {
     var v = vals[i], x = padL + band * i + (band - bw) / 2, top = y(v), h = padT + ph - top, x0 = byDay[d];
-    var tip = fmtD(d) + ': ' + (x0 ? x0.trips + ' trips · ' + nfmt(x0.mt) + ' MT · ' + nfmt(x0.bag) + ' bag' : 'koi trip nahi');
+    var tip = fmtD(d) + ': ' + (x0 ? x0.trips + ' trips · ' + nfmt(x0.mt) + ' MT · ' + nfmt(x0.bag) + ' bags' : 'no trips');
     svg += '<g tabindex="0" data-tip="' + esc(tip) + '"><rect class="hit" x="' + (padL + band * i) + '" y="' + padT + '" width="' + band + '" height="' + ph + '"/>';
     if (v > 0) {
       var r = Math.min(4, bw / 2, h);
@@ -471,47 +502,48 @@ function renderDayChart(L) {
   });
   svg += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + (padT + ph) + '" y2="' + (padT + ph) + '" stroke="var(--muted)" stroke-width="1"/></svg>';
   $('#dayChart').innerHTML = svg;
-  $('#dayTable').innerHTML = '<table><thead><tr><th>Din</th><th class="r">Trips</th><th class="r">Poori</th><th class="r">MT</th><th class="r">Bag</th></tr></thead><tbody>' +
+  $('#dayTable').innerHTML = '<table><thead><tr><th>Day' + hi('दिन') + '</th><th class="r">Trips</th><th class="r">Completed' + hi('पूरी') + '</th><th class="r">MT</th><th class="r">Bags' + hi('बोरी') + '</th></tr></thead><tbody>' +
     days.slice().reverse().map(function (d) { var x = byDay[d] || { trips: 0, done: 0, mt: 0, bag: 0 }; return '<tr><td>' + fmtD(d) + '</td><td class="r num">' + x.trips + '</td><td class="r num">' + x.done + '</td><td class="r num">' + nfmt(x.mt) + '</td><td class="r num">' + nfmt(x.bag) + '</td></tr>'; }).join('') + '</tbody></table>';
 }
 
 function statusPill(o) {
-  if (o.cancel) return '<span class="pill">✕ ' + esc(o.tstat || 'Cancel') + '</span>';
-  if (o.done) return '<span class="pill good">✔ ' + esc(o.tstat || 'Poori') + '</span>';
-  if (o.hrs != null && o.hrs > 24) return '<span class="pill bad">⚠ ' + esc(o.tstat || 'Chal rahi') + '</span>';
-  return '<span class="pill warn">● ' + esc(o.tstat || 'Chal rahi') + '</span>';
+  if (o.cancel) return '<span class="pill">✕ ' + esc(optLabel(o.tstat || 'Cancelled')) + '</span>';
+  if (o.done) return '<span class="pill good">✔ ' + esc(optLabel(o.tstat || 'Completed')) + '</span>';
+  if (o.hrs != null && o.hrs > 24) return '<span class="pill bad">⚠ ' + esc(optLabel(o.tstat || 'Running')) + '</span>';
+  return '<span class="pill warn">● ' + esc(optLabel(o.tstat || 'Running')) + '</span>';
 }
-function hrsText(h) { if (h == null) return ''; if (h < 1) return Math.max(0, Math.round(h * 60)) + ' min'; if (h < 48) return Math.floor(h) + ' ghante'; return Math.floor(h / 24) + ' din ' + Math.floor(h % 24) + ' ghante'; }
+function hrsText(h) { if (h == null) return ''; if (h < 1) return Math.max(0, Math.round(h * 60)) + ' min'; if (h < 48) return Math.floor(h) + ' hrs'; return Math.floor(h / 24) + ' days ' + Math.floor(h % 24) + ' hrs'; }
 
 function renderOpen() {
   var q = norm(S.q);
   var L = OPEN.filter(function (o) { return (!S.by || o.by === S.by) && (!q || o.v.join(' ').toUpperCase().indexOf(q) >= 0); });
   L.sort(function (a, b) { return (b.hrs || 0) - (a.hrs || 0); });
   var late = L.filter(function (o) { return o.hrs > 24; }).length;
-  $('#openCount').textContent = L.length + ' gaadi abhi raste me / trip poori nahi hui' + (late ? ' · ' + late + ' gaadi 24 ghante se zyada' : '') + '. Sabse purani upar.';
-  $('#openHead').innerHTML = '<tr><th>Gaadi</th><th>Trip no.</th><th>Status</th><th>Kab se</th><th>Kahan se</th><th>Kahan tak</th><th>Jila</th><th>Driver</th><th>Phone</th><th>Shuru</th><th class="r">MT</th><th>Entry by</th></tr>';
+  $('#openCount').textContent = L.length + ' vehicles on the road / trip not completed (रास्ते में)' + (late ? ' · ' + late + ' over 24 hrs (24 घंटे से ज़्यादा)' : '') + '. Oldest on top.';
+  var H = function (en, h, cls) { return '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(en) + hi(h) + '</th>'; };
+  $('#openHead').innerHTML = '<tr>' + H('Vehicle', 'गाड़ी') + H('Trip No.', 'ट्रिप') + H('Status', 'स्थिति') + H('Running For', 'कब से') + H('From', 'कहाँ से') + H('To', 'कहाँ तक') + H('District', 'जिला') + H('Driver', 'ड्राइवर') + H('Phone', 'फोन') + H('Started', 'शुरू') + H('MT', '', 'r') + H('Entered By', 'एंट्री') + '</tr>';
   $('#openBody').innerHTML = L.length ? L.map(function (o) {
     return '<tr><td><b>' + esc(o.veh) + '</b></td><td>' + esc(o.trip) + '</td><td>' + statusPill(o) + '</td><td class="num"' + (o.hrs > 24 ? ' style="color:var(--bad);font-weight:600"' : '') + '>' + hrsText(o.hrs) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td>' + esc(o.loc) + '</td><td>' + esc(o.dname) + '</td><td>' + (o.dph ? '<a href="tel:' + esc(o.dph) + '">' + esc(o.dph) + '</a>' : '') + '</td><td class="num">' + esc(fmtD(toIso(o.sdate))) + ' ' + esc(o.stime) + '</td><td class="r num">' + (o.nmt ? nfmt(o.nmt) : '') + '</td><td>' + esc(o.by) + '</td></tr>';
-  }).join('') : '<tr><td colspan="12" class="empty">Koi chalti trip nahi 🌾</td></tr>';
+  }).join('') : '<tr><td colspan="12" class="empty">No running trips (कोई चालू ट्रिप नहीं) 🌾</td></tr>';
 }
 
 function allList() { return filtered(false).slice().sort(function (a, b) { return b.r - a.r; }); }
 function renderAllTrips() {
   var L = allList();
-  $('#allCount').textContent = L.length + ' trips · ' + rangeText() + ' · Sabse nayi upar';
-  $('#allHead').innerHTML = '<tr><th>Row</th>' + DATA.headers.map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('') + '</tr>';
+  $('#allCount').textContent = L.length + ' trips · ' + rangeText() + ' · newest on top';
+  $('#allHead').innerHTML = '<tr><th>Row</th>' + DATA.headers.map(function (h, i) { return '<th>' + colHead(i) + '</th>'; }).join('') + '</tr>';
   var dateCols = DATA.keys.map(function (k) { return /DATE|दिनांक|तारीख/.test(k); });
   $('#allBody').innerHTML = L.length ? L.slice(0, S.page).map(function (o) {
     return '<tr><td class="num">' + o.r + '</td>' + o.v.map(function (v, i) {
       if (i === C.tstat) return '<td>' + statusPill(o) + '</td>';
       return '<td>' + esc(dateCols[i] ? fmtD(v) : v) + '</td>';
     }).join('') + '</tr>';
-  }).join('') : '<tr><td colspan="' + (DATA.headers.length + 1) + '" class="empty">Is din ki koi trip nahi</td></tr>';
+  }).join('') : '<tr><td colspan="' + (DATA.headers.length + 1) + '" class="empty">No trips for these days (इन दिनों की कोई ट्रिप नहीं)</td></tr>';
   $('#allMore').hidden = L.length <= S.page;
-  $('#allMore').textContent = 'Aur dikhao (' + (L.length - S.page) + ' baaki)';
+  $('#allMore').textContent = 'Show more (और दिखाएँ) - ' + (L.length - S.page) + ' left';
 }
 
-var REP_COLS = [['name', 'Naam'], ['trips', 'Trips'], ['done', 'Poori'], ['run', 'Chal rahi'], ['cancel', 'Cancel'], ['qty', 'QTY'], ['bag', 'Bag'], ['mt', 'MT'], ['hpend', 'Hamali baaki'], ['last', 'Aakhri trip']];
+var REP_COLS = [['name', 'Name'], ['trips', 'Trips'], ['done', 'Completed (पूरी)'], ['run', 'Running (चालू)'], ['cancel', 'Cancelled (रद्द)'], ['qty', 'QTY'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
 function repList() {
   var g = groupBy(filtered(false), S.group);
   var k = S.sortKey, d = S.sortDir;
@@ -530,8 +562,8 @@ function renderReport() {
   g.forEach(function (x) { Object.keys(tot).forEach(function (k) { tot[k] += x[k]; }); });
   $('#repBody').innerHTML = g.length ? g.map(function (x) {
     return '<tr><td><b>' + esc(S.group === 'date' ? fmtD(x.name) : x.name) + '</b></td><td class="r num">' + x.trips + '</td><td class="r num">' + x.done + '</td><td class="r num">' + x.run + '</td><td class="r num">' + x.cancel + '</td><td class="r num">' + nfmt(x.qty) + '</td><td class="r num">' + nfmt(x.bag) + '</td><td class="r num">' + nfmt(x.mt) + '</td><td class="r num">' + x.hpend + '</td><td class="r num">' + esc(fmtD(x.last)) + '</td></tr>';
-  }).join('') + '<tr style="font-weight:600"><td>Kul (' + g.length + ')</td><td class="r num">' + tot.trips + '</td><td class="r num">' + tot.done + '</td><td class="r num">' + tot.run + '</td><td class="r num">' + tot.cancel + '</td><td class="r num">' + nfmt(tot.qty) + '</td><td class="r num">' + nfmt(tot.bag) + '</td><td class="r num">' + nfmt(tot.mt) + '</td><td class="r num">' + tot.hpend + '</td><td></td></tr>'
-    : '<tr><td colspan="10" class="empty">Koi data nahi</td></tr>';
+  }).join('') + '<tr style="font-weight:600"><td>Total (कुल) · ' + g.length + '</td><td class="r num">' + tot.trips + '</td><td class="r num">' + tot.done + '</td><td class="r num">' + tot.run + '</td><td class="r num">' + tot.cancel + '</td><td class="r num">' + nfmt(tot.qty) + '</td><td class="r num">' + nfmt(tot.bag) + '</td><td class="r num">' + nfmt(tot.mt) + '</td><td class="r num">' + tot.hpend + '</td><td></td></tr>'
+    : '<tr><td colspan="10" class="empty">No data (कोई डेटा नहीं)</td></tr>';
 }
 
 function csv(rows, name) {
@@ -556,7 +588,7 @@ $('#group').addEventListener('click', function (e) { var b = e.target.closest('b
 $('#ranks').addEventListener('click', function (e) { var b = e.target.closest('[data-report]'); if (!b) return; S.group = b.getAttribute('data-report'); S.tab = 'report'; S.sortKey = 'trips'; S.sortDir = -1; renderAll(); window.scrollTo(0, 0); });
 $('#repHead').addEventListener('click', function (e) { var th = e.target.closest('[data-sort]'); if (!th) return; var k = th.getAttribute('data-sort'); if (S.sortKey === k) S.sortDir = -S.sortDir; else { S.sortKey = k; S.sortDir = k === 'name' ? 1 : -1; } S.userSorted = true; renderReport(); });
 $('#allMore').addEventListener('click', function () { S.page += 300; renderAllTrips(); });
-$('#dayTableBtn').addEventListener('click', function () { var t = $('#dayTable'); t.hidden = !t.hidden; this.textContent = t.hidden ? 'Table dekho' : 'Table chhupao'; });
+$('#dayTableBtn').addEventListener('click', function () { var t = $('#dayTable'); t.hidden = !t.hidden; this.textContent = t.hidden ? 'Show table (टेबल देखें)' : 'Hide table (टेबल छुपाएँ)'; });
 $('#csvAll').addEventListener('click', function () {
   var L = allList();
   csv([['Row'].concat(DATA.headers)].concat(L.map(function (o) { return [o.r].concat(o.v); })), 'dhan-dispatch-trips');
@@ -576,16 +608,16 @@ document.addEventListener('focusin', function (e) { var el = e.target.closest &&
 document.addEventListener('focusout', function () { tip.hidden = true; });
 
 // PIN gate
-function showGate(err) { $('#gate').hidden = false; $('#gateErr').textContent = err || (API ? '' : 'Setup baaki: config.js me Apps Script ka URL daalo'); $('#gatePin').value = ''; setTimeout(function () { $('#gatePin').focus(); }, 50); }
+function showGate(err) { $('#gate').hidden = false; $('#gateErr').textContent = err || (API ? '' : 'Setup pending: add the Apps Script URL in config.js (सेटअप बाकी)'); $('#gatePin').value = ''; setTimeout(function () { $('#gatePin').focus(); }, 50); }
 $('#gateForm').addEventListener('submit', function (e) {
   e.preventDefault();
   var p = $('#gatePin').value.trim();
-  if (!p) { $('#gateErr').textContent = 'PIN daalo'; return; }
+  if (!p) { $('#gateErr').textContent = 'Enter PIN (PIN डालें)'; return; }
   PIN = p;
   if ($('#gateKeep').checked) LS.set('dd_admin_pin', p); else { try { sessionStorage.setItem('dd_admin_pin', p); } catch (x) {} }
-  $('#gateBtn').textContent = 'Khul raha hai…';
+  $('#gateBtn').innerHTML = 'Opening… <span class="hi">(खुल रहा है)</span>';
   $('#gateErr').textContent = '';
-  load(true).then(function () { $('#gateBtn').textContent = 'Kholo'; });
+  load(true).then(function () { $('#gateBtn').innerHTML = GATE_BTN; });
 });
 
 /* ---------- start ---------- */

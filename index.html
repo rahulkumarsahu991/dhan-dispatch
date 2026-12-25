@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#191f51">
+<meta name="theme-color" content="#2b5a1c">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Dhan Dispatch">
@@ -14,34 +14,37 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Dhan Dispatch - Daman Group</title>
 <style>
-:root{--navy:#191f51;--orange:#f08a1c;--green:#2f6b2a;--green2:#3f8a33;--leaf:#6ea83d;--gold:#d9a520;--gold2:#f2c94c;--earth:#7a5a2b;--ink:#1f2a1a;--muted:#5f6b55;--line:#d6dcc4;--card:rgba(255,253,246,.96);--field:#fff;--bad:#b3261e;--warn:#9a6500;--ok:#2e7d32;
+/* Paddy theme - same colours in index.html and admin.html */
+:root{--leaf-dark:#2b5a1c;--leaf:#3f7f2a;--leaf-2:#5a9a35;--grain:#e0b43a;--grain-2:#f3d27a;--grain-ink:#8a5d08;--straw:rgba(255,251,236,.96);--husk:#e2d6aa;--ink:#1f2a17;--muted:#5c6648;--field:#fffdf5;--bad:#b3261e;--warn:#8a5d08;--ok:#2e7d32;
 --font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Nirmala UI",sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font:400 15px/1.45 var(--font);color:var(--ink);background:#e6efd3;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body{font:400 15px/1.45 var(--font);color:var(--ink);background:#e9eccd;min-height:100vh;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg.svg) center bottom/cover no-repeat,linear-gradient(#fff1cf,#dcecc0)}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+:focus-visible{outline:3px solid var(--grain);outline-offset:2px}
 [hidden]{display:none!important}
+small.hi,.hi{font-weight:500;font-size:.86em;opacity:.85}
 
-.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-bottom:3px solid var(--orange);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
+.top{position:sticky;top:0;z-index:20;background:linear-gradient(135deg,var(--leaf-dark),#3a7224);color:#fff;border-bottom:3px solid var(--grain);padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
 .brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
 .brand>div{min-width:0}
-.brand img{width:42px;height:42px;border-radius:9px;flex:none;box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.brand img{width:42px;height:42px;border-radius:9px;flex:none;box-shadow:0 0 0 2px rgba(243,210,122,.6)}
 .brand b{display:block;font-size:18px;letter-spacing:.06em;color:#fff;line-height:1.1}
-.brand small{display:block;color:#ffc27a;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.net{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
-.pill{border-radius:999px;padding:4px 10px;border:1px solid currentColor;background:#fff}
+.brand b,.nw{white-space:nowrap}
+.brand small{display:block;color:var(--grain-2);font-size:12px;line-height:1.25}
+.pill{flex:none;border-radius:10px;padding:3px 9px;border:1px solid currentColor;background:#fffdf5;font-size:12px;font-weight:700;white-space:nowrap;text-align:center;line-height:1.15}
+.pill .hi{display:block;font-size:10.5px}
 .pill.ok{color:var(--ok)}.pill.slow{color:var(--warn)}.pill.off{color:var(--bad)}
-.pill.q{color:#fff;background:var(--warn);border-color:var(--warn)}
 
 main{max-width:880px;margin:0 auto;padding:12px 12px 130px}
-.tabs{display:flex;gap:6px;background:rgba(255,255,255,.82);border:1px solid #e1dabd;border-radius:14px;padding:5px;margin-bottom:12px}
-.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:10px 6px;font-weight:700;font-size:14.5px;color:var(--muted)}
-.tabs button[aria-selected="true"]{background:var(--navy);color:#fff;box-shadow:0 2px 6px rgba(25,31,81,.35)}
-.tabs .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--orange);color:#2b1600;font-size:12px;padding:0 6px;margin-left:3px}
+.tabs{display:flex;gap:6px;background:rgba(255,251,236,.9);border:1px solid var(--husk);border-radius:14px;padding:5px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:8px 4px;font-weight:700;font-size:14px;line-height:1.25;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--leaf);color:#fff;box-shadow:0 2px 6px rgba(43,90,28,.35)}
+.tabs .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--grain);color:#2b1e00;font-size:12px;padding:0 6px;margin-left:3px}
 .tabs .n:empty{display:none}
+.tabs .hi{display:block;font-size:11.5px}
 
 .banner{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid}
 .banner.warn{background:#fff6dd;border-color:#ecd08a;color:#5c4300}
@@ -49,84 +52,84 @@ main{max-width:880px;margin:0 auto;padding:12px 12px 130px}
 .banner.bad{background:#fdecea;border-color:#f0b7b2;color:#7c1d16}
 .banner button{margin-left:auto;border:1px solid currentColor;background:#fff;border-radius:8px;padding:5px 12px;font-weight:600;font-size:13px}
 
-.modebar{background:var(--gold2);color:#2b2205;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.modebar b{font-size:16px}
+.modebar{background:var(--grain-2);color:#2b2205;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modebar b{font-size:15px}
 .modebar .sp{flex:1}
 .modebar button{border:0;border-radius:9px;padding:8px 12px;font-weight:700;background:#fff}
-.modebar .done{background:var(--green);color:#fff}
+.modebar .done{background:var(--leaf);color:#fff}
 
-fieldset.sec{border:1px solid #e4dcc0;background:var(--card);border-radius:16px;margin:0 0 12px;padding:6px 14px 14px;box-shadow:0 2px 12px rgba(60,80,30,.08);min-width:0}
-legend{font-weight:800;color:var(--green);font-size:15.5px;padding:0 6px;background:var(--card);border-radius:8px}
-legend small{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:4px}
+fieldset.sec{border:1px solid var(--husk);background:var(--straw);border-radius:16px;margin:0 0 12px;padding:6px 14px 14px;box-shadow:0 2px 12px rgba(60,80,30,.08);min-width:0}
+legend{font-weight:800;color:var(--leaf-dark);font-size:15.5px;padding:0 6px;background:var(--straw);border-radius:8px}
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
 @media (min-width:640px){.grid{grid-template-columns:1fr 1fr}.fld.wide{grid-column:1/-1}}
 .fld{display:flex;flex-direction:column;gap:4px;min-width:0}
-.fld label{font-weight:700;font-size:13.5px;color:#34412b;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
-.fld label small{font-weight:500;color:var(--muted);font-size:12px}
+.fld label{font-weight:700;font-size:13.5px;color:#33401f}
+.fld label .hi{color:var(--muted)}
 .req{color:var(--bad);font-style:normal}
-.fld input,.fld select{width:100%;height:48px;border:1.5px solid #cbd5b5;border-radius:11px;background:var(--field);padding:0 12px;font-size:16px;min-width:0;-webkit-appearance:none;appearance:none}
-.fld select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232f6b2a' stroke-width='2' fill='none'/%3E%3C/svg%3E") right 12px center no-repeat;padding-right:32px}
-.fld input:focus,.fld select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(63,138,51,.18);outline:0}
-.fld input.auto{background:#f1f3e8;border-style:dashed;color:#55604b}
+.fld input,.fld select{width:100%;height:48px;border:1.5px solid #d3c99c;border-radius:11px;background:var(--field);padding:0 12px;font-size:16px;min-width:0;-webkit-appearance:none;appearance:none}
+.fld select{background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232b5a1c' stroke-width='2' fill='none'/%3E%3C/svg%3E") right 12px center no-repeat;padding-right:32px}
+.fld input:focus,.fld select:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(224,180,58,.35);outline:0}
+.fld input.auto{background:#f4eed6;border-style:dashed;color:#5c6648}
 .fld input.bad,.fld select.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,38,30,.15)}
 .fld .other{margin-top:6px}
 .row2{display:flex;gap:6px}
 .row2 input{flex:1}
-.now{flex:none;border:1.5px solid #cbd5b5;background:#f6f8ef;border-radius:11px;padding:0 12px;font-weight:700;font-size:13px;color:var(--green)}
-.help{font-size:13px;color:var(--muted);min-height:0}
+.now{flex:none;border:1.5px solid #d3c99c;background:#fbf3d6;border-radius:11px;padding:0 10px;font-weight:700;font-size:12.5px;color:var(--leaf-dark);line-height:1.2}
+.help{font-size:13px;color:var(--muted)}
 .help:empty{display:none}
 .help .w{color:var(--warn);font-weight:600}
 .help .g{color:var(--ok);font-weight:600}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
-.chips button{border:1px solid #c9d3b0;background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
-.chips button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
-.link{border:0;background:none;color:var(--green);font-weight:700;text-decoration:underline;padding:0;font-size:13px}
+.chips button{border:1px solid #d3c99c;background:#fffdf5;border-radius:999px;padding:5px 11px;font-size:13px}
+.chips button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
+.link{border:0;background:none;color:var(--leaf-dark);font-weight:700;text-decoration:underline;padding:0;font-size:13px}
 
-.savebar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,250,235,0),rgba(255,250,235,.95) 35%)}
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(250,244,220,0),rgba(250,244,220,.96) 35%)}
 .savebar .in{max-width:880px;margin:0 auto;display:flex;gap:8px}
-.save{flex:1;height:56px;border:0;border-radius:14px;background:linear-gradient(#3f8a33,#2f6b2a);color:#fff;font-size:18px;font-weight:800;letter-spacing:.05em;box-shadow:0 4px 14px rgba(47,107,42,.4)}
+.save{flex:1;height:56px;border:0;border-radius:14px;background:linear-gradient(#4a8f30,var(--leaf-dark));color:#fff;font-size:17px;font-weight:800;letter-spacing:.04em;box-shadow:0 4px 14px rgba(43,90,28,.4);border-bottom:3px solid var(--grain)}
+.save .hi{font-weight:600;letter-spacing:0}
 .save:active{transform:translateY(1px)}
-.clear{flex:none;height:56px;border:1.5px solid #cbd5b5;border-radius:14px;background:#fff;padding:0 14px;font-weight:700;color:var(--muted)}
+.clear{flex:none;height:56px;border:1.5px solid #d3c99c;border-radius:14px;background:#fffdf5;padding:0 12px;font-weight:700;color:var(--muted);line-height:1.2}
 
 .toolbar{display:flex;gap:8px;margin-bottom:10px}
-.toolbar input{flex:1;height:46px;border:1.5px solid #cbd5b5;border-radius:11px;padding:0 12px;font-size:16px;background:#fff;min-width:0}
-.toolbar button{border:1.5px solid #cbd5b5;border-radius:11px;background:#fff;padding:0 14px;font-weight:700;color:var(--green)}
+.toolbar input{flex:1;height:46px;border:1.5px solid #d3c99c;border-radius:11px;padding:0 12px;font-size:16px;background:var(--field);min-width:0}
+.toolbar button{border:1.5px solid #d3c99c;border-radius:11px;background:var(--field);padding:0 14px;font-weight:700;color:var(--leaf-dark);min-height:46px}
 .list{display:flex;flex-direction:column;gap:9px}
-.item{background:var(--card);border:1px solid #e4dcc0;border-radius:14px;padding:11px 13px;box-shadow:0 1px 6px rgba(60,80,30,.07);display:flex;flex-direction:column;gap:4px;text-align:left;width:100%}
+.item{background:var(--straw);border:1px solid var(--husk);border-radius:14px;padding:11px 13px;box-shadow:0 1px 6px rgba(60,80,30,.07);display:flex;flex-direction:column;gap:4px;text-align:left;width:100%}
 button.item{cursor:pointer}
 .item .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .item .veh{font-weight:800;font-size:17px;letter-spacing:.04em}
-.item .tno{font-size:12.5px;font-weight:700;color:var(--green);background:#e8f2dc;border-radius:6px;padding:1px 7px}
+.item .tno{font-size:12.5px;font-weight:700;color:var(--leaf-dark);background:#efe6c4;border-radius:6px;padding:1px 7px}
 .item .sub{font-size:13.5px;color:#3c4733}
 .item .meta{font-size:12.5px;color:var(--muted)}
 .item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
-.item .acts button{border:1px solid #c9d3b0;background:#fff;border-radius:9px;padding:6px 12px;font-weight:600;font-size:13px}
+.item .acts button{border:1px solid #d3c99c;background:#fffdf5;border-radius:9px;padding:6px 12px;font-weight:600;font-size:13px}
 .st{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
 .st.pending{background:#fff1cc;color:#7a5200}.st.sending{background:#e3eefc;color:#1f4f8f}.st.sent{background:#e3f3e1;color:#1e6a22}.st.error{background:#fde2df;color:#8c1d15}
 .late{color:var(--bad);font-weight:700}
-.empty{background:var(--card);border-radius:14px;padding:22px;text-align:center;color:var(--muted);border:1px dashed #d4ccaa}
+.empty{background:var(--straw);border-radius:14px;padding:22px;text-align:center;color:var(--muted);border:1px dashed #d4ccaa}
 
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;width:min(94vw,520px);pointer-events:none}
-.t{background:#22301c;color:#fff;border-radius:12px;padding:10px 14px;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:tin .2s ease-out}
-.t.good{background:#1e6a22}.t.bad{background:#8c1d15}.t.warn{background:#7a5200}
+.t{background:#24361a;color:#fff;border-radius:12px;padding:10px 14px;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:tin .2s ease-out}
+.t.good{background:#2b5a1c}.t.bad{background:#8c1d15}.t.warn{background:#7a5200}
 @keyframes tin{from{opacity:0;transform:translateY(8px)}}
-.foot{text-align:center;font-size:13px;color:#3c4733;margin:18px auto 0;background:rgba(255,250,235,.9);border-radius:12px;padding:8px 12px;max-width:560px}
+.foot{text-align:center;font-size:13px;color:#3c4733;margin:18px auto 0;background:rgba(255,251,236,.92);border-radius:12px;padding:8px 12px;max-width:600px}
 .foot.note{text-align:left;margin:0 0 10px;max-width:none}
-.foot a{color:var(--green);font-weight:700}
+.foot a{color:var(--leaf-dark);font-weight:700}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="logo-96.png" alt="Daman Group" width="42" height="42"><div><b>DHAN DISPATCH</b><small>Daman Group · धान परिवहन</small></div></div>
-  <div class="net"><span class="pill q" id="qPill" hidden></span><span class="pill ok" id="netPill">● Online</span></div>
+  <div class="brand"><img src="logo-96.png" alt="Daman Group" width="42" height="42"><div><b>DHAN DISPATCH</b><small>Daman Group · <span class="nw">Paddy Transport (धान परिवहन)</span></small></div></div>
+  <span class="pill ok" id="netPill">● Online <span class="hi">(ऑनलाइन)</span></span>
 </header>
 
 <main>
   <nav class="tabs" role="tablist">
-    <button role="tab" data-tab="new" aria-selected="true">➕ Nayi Trip</button>
-    <button role="tab" data-tab="open" aria-selected="false">🚚 Chalti <span class="n" id="openN"></span></button>
-    <button role="tab" data-tab="mine" aria-selected="false">📋 Meri Entry <span class="n" id="mineN"></span></button>
+    <button role="tab" data-tab="new" aria-selected="true">➕ New Trip <small class="hi">(नई ट्रिप)</small></button>
+    <button role="tab" data-tab="open" aria-selected="false">🚚 Running <small class="hi">(चालू)</small> <span class="n" id="openN"></span></button>
+    <button role="tab" data-tab="mine" aria-selected="false">📋 My Entries <small class="hi">(मेरी एंट्री)</small> <span class="n" id="mineN"></span></button>
   </nav>
 
   <div id="banners"></div>
@@ -134,30 +137,30 @@ button.item{cursor:pointer}
   <section id="v-new">
     <div class="modebar" id="modebar" hidden>
       <b id="modeTitle"></b><span class="sp"></span>
-      <button type="button" class="done" id="finishTrip">✔ Trip Poori Hui</button>
-      <button type="button" id="cancelEdit">✕ Wapas</button>
+      <button type="button" class="done" id="finishTrip">✔ Trip Completed <small class="hi">(ट्रिप पूरी)</small></button>
+      <button type="button" id="cancelEdit">✕ Back <small class="hi">(वापस)</small></button>
     </div>
     <form id="form" novalidate autocomplete="off">
       <div id="fields"></div>
       <div class="savebar"><div class="in">
-        <button type="button" class="clear" id="clearBtn">Saaf</button>
-        <button type="submit" class="save" id="saveBtn">✔ SAVE KARO</button>
+        <button type="button" class="clear" id="clearBtn">Clear<br><small class="hi">(साफ़)</small></button>
+        <button type="submit" class="save" id="saveBtn"></button>
       </div></div>
     </form>
   </section>
 
   <section id="v-open" hidden>
-    <div class="toolbar"><input type="search" id="openSearch" placeholder="Gaadi / trip / driver dhoondo" aria-label="Dhoondo"><button type="button" id="openRefresh">↻ Refresh</button></div>
-    <p class="foot note">Jo trip abhi poori nahi hui. Trip par tap karo aur end time / status bharo.</p>
+    <div class="toolbar"><input type="search" id="openSearch" placeholder="Search vehicle / trip / driver (खोजें)" aria-label="Search"><button type="button" id="openRefresh">↻ Refresh</button></div>
+    <p class="foot note">Trips not completed yet <span class="hi">(जो ट्रिप अभी पूरी नहीं हुई)</span>. Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>.</p>
     <div class="list" id="openList"></div>
   </section>
 
   <section id="v-mine" hidden>
-    <div class="toolbar"><button type="button" id="sendNow" style="flex:1">⇪ Baaki entry abhi bhejo</button></div>
+    <div class="toolbar"><button type="button" id="sendNow" style="flex:1">⇪ Send pending entries now <small class="hi">(बाकी एंट्री अभी भेजें)</small></button></div>
     <div class="list" id="mineList"></div>
   </section>
 
-  <p class="foot">Net na ho to bhi entry phone me save rehti hai aur net aate hi apne aap sheet me chali jaati hai.<br><a href="admin.html">Admin panel →</a> <span id="installWrap" hidden>· <button class="link" id="installBtn" type="button">📲 App install karo</button></span><br><b>Daman Group</b> · Daman Mandeep Roadline Pvt Ltd, Rajnandgaon</p>
+  <p class="foot">Even without internet, entries stay saved on the phone and go to the sheet automatically when internet returns <span class="hi">(नेट न हो तो भी एंट्री फोन में सेव रहती है)</span>.<br><a href="admin.html">Admin Panel <span class="hi">(एडमिन)</span> →</a> <span id="installWrap" hidden>· <button class="link" id="installBtn" type="button">📲 Install App <span class="hi">(ऐप इंस्टॉल करें)</span></button></span><br><b>Daman Group</b> · Daman Mandeep Roadline Pvt Ltd, Rajnandgaon</p>
 </main>
 <div id="lists" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -174,6 +177,7 @@ var LS = {
   del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
 };
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var hi = function (h) { return h ? ' <span class="hi">(' + esc(h) + ')</span>' : ''; };
 var norm = function (h) { return String(h == null ? '' : h).replace(/\s+/g, ' ').trim().toUpperCase(); };
 var normVeh = function (v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
 var DONE_RE = /COMPLET|CANCEL|DONE|CLOSE|FINISH|UNLOADED|पूर्ण|खत्म|रद्द/i;
@@ -181,45 +185,47 @@ var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 var today = function () { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 var nowTime = function () { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 
-// Sheet ke columns (agar server se list na aaye to yahi use honge)
+// Sheet columns (used until the server sends the real list)
 var DEFAULT_HEADERS = ['Sr No.', 'Vehicle No', 'Trip Number (Auto)', 'Driver(Auto)', 'Driver ID', 'Enter By', 'Driver Phone(Auto)', 'गेट पास न.', 'TO क्र.', 'QTY.', 'BAG', 'गेट पास दिनांक', 'LOCTION (JILA)', 'उपार्जन केन्द्र (FROM)', 'संग्रहण केन्द्र (TO)', 'HAMAL TOLI NAME', 'Trip Start Date', 'Trip Start Time', 'Trip End Date', 'Trip End Time', 'TRIP STATUS', 'VEHICLE STATUS', 'QTY IN MT', 'HAMALI PAYMENT STATUS'];
 
-// Har column ka box kaisa ho (naam se pehchaan)
+// Box type and English (Hindi) label for each known sheet column
 var SPECS = [
-  [/^SR\.? ?NO/, { sec: 0, role: 'sr', auto: 1, hint: 'क्रमांक' }],
-  [/^VEHICLE ?(NO|NUMBER)/, { sec: 0, role: 'veh', req: 1, caps: 1, hint: 'गाड़ी नंबर' }],
-  [/^TRIP ?(NUMBER|NO)/, { sec: 0, role: 'trip', auto: 1, hint: 'ट्रिप नंबर' }],
-  [/^ENTER(ED)? ?BY/, { sec: 0, role: 'by', req: 1, hint: 'एंट्री करने वाला' }],
-  [/^DRIVER ?(\(AUTO\)|NAME|NAME ?\(AUTO\))?$/, { sec: 0, role: 'dname', caps: 1, hint: 'ड्राइवर का नाम' }],
-  [/^DRIVER ?ID/, { sec: 0, role: 'did', caps: 1, hint: 'ड्राइवर आईडी' }],
-  [/^DRIVER ?(PHONE|MOBILE|NUMBER)/, { sec: 0, role: 'dph', type: 'tel', hint: 'ड्राइवर फोन' }],
-  [/गेट ?पास ?न|GATE ?PASS ?(NO|NUM)/, { sec: 1, caps: 1, hint: 'Gate pass no.' }],
-  [/^T\.?O\.? ?(क्र|KR|NO|NUM)/, { sec: 1, caps: 1, hint: 'T.O. number' }],
-  [/गेट ?पास ?(दिनांक|तारीख)|GATE ?PASS ?DATE/, { sec: 1, type: 'date', hint: 'Gate pass date' }],
-  [/^QTY\.?$|^QUANTITY$|^मात्रा$/, { sec: 1, type: 'num', role: 'qty', hint: 'मात्रा' }],
-  [/^BAGS?\.?$|^बोरी/, { sec: 1, type: 'int', hint: 'बोरी' }],
-  [/QTY ?IN ?MT|^MT$/, { sec: 1, type: 'num', role: 'mt', hint: 'मात्रा (MT)' }],
-  [/^LOC?A?TION|JILA|जिला/, { sec: 2, caps: 1, hint: 'जिला' }],
-  [/\(FROM\)|^FROM\b/, { sec: 2, caps: 1, role: 'from', hint: 'उपार्जन केन्द्र - कहाँ से' }],
-  [/\(TO\)|^TO$/, { sec: 2, caps: 1, role: 'to', hint: 'संग्रहण केन्द्र / वेयरहाउस - कहाँ तक' }],
-  [/^HAMALI ?PAYMENT/, { sec: 3, type: 'sel', role: 'hpay', opts: ['PENDING', 'PAID'], hint: 'हमाली भुगतान' }],
-  [/HAMAL ?TOLI/, { sec: 2, caps: 1, hint: 'हमाल टोली' }],
-  [/^TRIP ?START ?DATE/, { sec: 3, type: 'date', role: 'sdate', hint: 'ट्रिप शुरू तारीख' }],
-  [/^TRIP ?START ?TIME/, { sec: 3, type: 'time', role: 'stime', hint: 'ट्रिप शुरू समय' }],
-  [/^TRIP ?END ?DATE/, { sec: 3, type: 'date', role: 'edate', hint: 'ट्रिप खत्म तारीख' }],
-  [/^TRIP ?END ?TIME/, { sec: 3, type: 'time', role: 'etime', hint: 'ट्रिप खत्म समय' }],
-  [/^TRIP ?STATUS/, { sec: 3, type: 'sel', role: 'tstat', opts: ['RUNNING', 'COMPLETED', 'CANCELLED'], hint: 'ट्रिप की स्थिति' }],
-  [/^VEHICLE ?STATUS/, { sec: 3, type: 'sel', role: 'vstat', opts: ['LOADING', 'LOADED', 'RUNNING', 'UNLOADING', 'EMPTY', 'HALTED', 'BREAKDOWN'], hint: 'गाड़ी की स्थिति' }],
+  [/^SR\.? ?NO/, { sec: 0, role: 'sr', auto: 1, en: 'Sr No.', hi: 'क्रमांक' }],
+  [/^VEHICLE ?(NO|NUMBER)/, { sec: 0, role: 'veh', req: 1, caps: 1, en: 'Vehicle No.', hi: 'गाड़ी नंबर' }],
+  [/^TRIP ?(NUMBER|NO)/, { sec: 0, role: 'trip', auto: 1, en: 'Trip Number', hi: 'ट्रिप नंबर' }],
+  [/^ENTER(ED)? ?BY/, { sec: 0, role: 'by', req: 1, en: 'Entered By', hi: 'एंट्री करने वाला' }],
+  [/^DRIVER ?(\(AUTO\)|NAME|NAME ?\(AUTO\))?$/, { sec: 0, role: 'dname', caps: 1, en: 'Driver Name', hi: 'ड्राइवर का नाम' }],
+  [/^DRIVER ?ID/, { sec: 0, role: 'did', caps: 1, en: 'Driver ID', hi: 'ड्राइवर आईडी' }],
+  [/^DRIVER ?(PHONE|MOBILE|NUMBER)/, { sec: 0, role: 'dph', type: 'tel', en: 'Driver Phone', hi: 'ड्राइवर फोन' }],
+  [/गेट ?पास ?न|GATE ?PASS ?(NO|NUM)/, { sec: 1, caps: 1, en: 'Gate Pass No.', hi: 'गेट पास नं.' }],
+  [/^T\.?O\.? ?(क्र|KR|NO|NUM)/, { sec: 1, caps: 1, en: 'TO No.', hi: 'टीओ क्रमांक' }],
+  [/गेट ?पास ?(दिनांक|तारीख)|GATE ?PASS ?DATE/, { sec: 1, type: 'date', en: 'Gate Pass Date', hi: 'गेट पास दिनांक' }],
+  [/^QTY\.?$|^QUANTITY$|^मात्रा$/, { sec: 1, type: 'num', role: 'qty', en: 'Quantity', hi: 'मात्रा' }],
+  [/^BAGS?\.?$|^बोरी/, { sec: 1, type: 'int', en: 'Bags', hi: 'बोरी' }],
+  [/QTY ?IN ?MT|^MT$/, { sec: 1, type: 'num', role: 'mt', en: 'Quantity in MT', hi: 'मात्रा MT में' }],
+  [/^LOC?A?TION|JILA|जिला/, { sec: 2, caps: 1, en: 'Location / District', hi: 'जिला' }],
+  [/\(FROM\)|^FROM\b/, { sec: 2, caps: 1, role: 'from', en: 'From - Procurement Centre', hi: 'उपार्जन केन्द्र' }],
+  [/\(TO\)|^TO$/, { sec: 2, caps: 1, role: 'to', en: 'To - Storage Centre / Warehouse', hi: 'संग्रहण केन्द्र' }],
+  [/^HAMALI ?PAYMENT/, { sec: 3, type: 'sel', role: 'hpay', opts: ['PENDING', 'PAID'], en: 'Hamali Payment Status', hi: 'हमाली भुगतान' }],
+  [/HAMAL ?TOLI/, { sec: 2, caps: 1, en: 'Hamal Toli Name', hi: 'हमाल टोली का नाम' }],
+  [/^TRIP ?START ?DATE/, { sec: 3, type: 'date', role: 'sdate', en: 'Trip Start Date', hi: 'ट्रिप शुरू तारीख' }],
+  [/^TRIP ?START ?TIME/, { sec: 3, type: 'time', role: 'stime', en: 'Trip Start Time', hi: 'ट्रिप शुरू समय' }],
+  [/^TRIP ?END ?DATE/, { sec: 3, type: 'date', role: 'edate', en: 'Trip End Date', hi: 'ट्रिप खत्म तारीख' }],
+  [/^TRIP ?END ?TIME/, { sec: 3, type: 'time', role: 'etime', en: 'Trip End Time', hi: 'ट्रिप खत्म समय' }],
+  [/^TRIP ?STATUS/, { sec: 3, type: 'sel', role: 'tstat', opts: ['RUNNING', 'COMPLETED', 'CANCELLED'], en: 'Trip Status', hi: 'ट्रिप स्थिति' }],
+  [/^VEHICLE ?STATUS/, { sec: 3, type: 'sel', role: 'vstat', opts: ['LOADING', 'LOADED', 'RUNNING', 'UNLOADING', 'EMPTY', 'HALTED', 'BREAKDOWN'], en: 'Vehicle Status', hi: 'गाड़ी स्थिति' }],
   [/DATE|दिनांक|तारीख/, { sec: 4, type: 'date' }],
   [/TIME|समय/, { sec: 4, type: 'time' }]
 ];
 var SECS = [
-  ['🚛', 'Gaadi aur Driver', 'गाड़ी और ड्राइवर'],
-  ['📄', 'Gate Pass aur Maal', 'गेट पास और माल'],
-  ['📍', 'Kahan se → Kahan tak', 'कहाँ से → कहाँ तक'],
-  ['⏱️', 'Trip Time aur Status', 'समय और स्थिति'],
-  ['➕', 'Baaki Jankari', 'बाकी जानकारी']
+  ['🚛', 'Vehicle & Driver', 'गाड़ी और ड्राइवर'],
+  ['📄', 'Gate Pass & Load', 'गेट पास और माल'],
+  ['📍', 'From → To', 'कहाँ से → कहाँ तक'],
+  ['⏱️', 'Trip Time & Status', 'समय और स्थिति'],
+  ['➕', 'Other Details', 'बाकी जानकारी']
 ];
+// Hindi shown next to dropdown values (the value saved in the sheet stays the same)
+var OPT_HI = { RUNNING: 'चालू', COMPLETED: 'पूरी', CANCELLED: 'रद्द', REACHED: 'पहुँची', PENDING: 'बाकी', PAID: 'भुगतान हो गया', LOADING: 'लोडिंग', LOADED: 'माल भरा', UNLOADING: 'माल उतर रहा', EMPTY: 'खाली', HALTED: 'रुकी', BREAKDOWN: 'खराब' };
 function specFor(k) {
   for (var i = 0; i < SPECS.length; i++) if (SPECS[i][0].test(k)) return SPECS[i][1];
   return { sec: 4 };
@@ -239,15 +245,16 @@ function metaFrom(init) {
 }
 META = metaFrom(INIT);
 function saveEntries() {
-  // purani bheji hui entries hatao (sirf aakhri 150 rakho), baaki kabhi mat hatao
+  // keep only the last 150 sent entries; never drop unsent ones
   var sent = ENTRIES.filter(function (e) { return e.status === 'sent'; });
   if (sent.length > 150) {
     var drop = sent.slice(0, sent.length - 150).map(function (e) { return e.id; });
     ENTRIES = ENTRIES.filter(function (e) { return drop.indexOf(e.id) < 0; });
   }
-  if (!LS.set('dd_entries', ENTRIES)) toast('Phone ki memory full hai - purani entry hatao', 'bad');
+  if (!LS.set('dd_entries', ENTRIES)) toast('Phone memory is full - delete old entries (फोन मेमोरी भरी है)', 'bad');
 }
 function uid() { return Date.now().toString(36) + '-' + DEV + '-' + Math.random().toString(36).slice(2, 7); }
+function labelOf(f) { return f.sp.en || f.h; }
 
 /* ---------- form ---------- */
 function renderForm() {
@@ -264,7 +271,7 @@ function renderForm() {
     if (!g.length) return;
     var fs = document.createElement('fieldset');
     fs.className = 'sec';
-    fs.innerHTML = '<legend>' + SECS[s][0] + ' ' + SECS[s][1] + ' <small>' + SECS[s][2] + '</small></legend><div class="grid"></div>';
+    fs.innerHTML = '<legend>' + SECS[s][0] + ' ' + SECS[s][1] + hi(SECS[s][2]) + '</legend><div class="grid"></div>';
     var grid = fs.querySelector('.grid');
     g.forEach(function (f) { grid.appendChild(fieldEl(f)); FIELDS.push(f); if (f.sp.role && !F[f.sp.role]) F[f.sp.role] = f; });
     box.appendChild(fs);
@@ -276,12 +283,12 @@ function renderForm() {
 function fieldEl(f) {
   var id = 'c' + f.i, sp = f.sp, w = document.createElement('div'), ctl;
   w.className = 'fld';
-  var lab = '<label for="' + id + '">' + esc(f.h) + (sp.req ? ' <i class="req">*</i>' : '') + (sp.hint ? ' <small>' + esc(sp.hint) + '</small>' : '') + '</label>';
-  if (f.formula) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Sheet ke formula se apne aap">';
-  else if (sp.auto) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Save hone par apne aap banega">';
-  else if (sp.role === 'by') ctl = '<select id="' + id + '"></select><input id="' + id + 'x" class="other" placeholder="Apna naam likho" hidden>';
+  var lab = '<label for="' + id + '">' + esc(labelOf(f)) + hi(sp.hi) + (sp.req ? ' <i class="req">*</i>' : '') + '</label>';
+  if (f.formula) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Auto from sheet formula (अपने आप)">';
+  else if (sp.auto) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Auto when saved (सेव होने पर अपने आप)">';
+  else if (sp.role === 'by') ctl = '<select id="' + id + '"></select><input id="' + id + 'x" class="other" placeholder="Type your name (अपना नाम लिखें)" hidden>';
   else if (sp.type === 'sel') ctl = '<select id="' + id + '"></select>';
-  else if (sp.type === 'date' || sp.type === 'time') ctl = '<div class="row2"><input id="' + id + '" type="' + sp.type + '"><button type="button" class="now" data-now="' + id + '">' + (sp.type === 'date' ? 'Aaj' : 'Abhi') + '</button></div>';
+  else if (sp.type === 'date' || sp.type === 'time') ctl = '<div class="row2"><input id="' + id + '" type="' + sp.type + '"><button type="button" class="now" data-now="' + id + '">' + (sp.type === 'date' ? 'Today<br>(आज)' : 'Now<br>(अभी)') + '</button></div>';
   else if (sp.type === 'num' || sp.type === 'int') ctl = '<input id="' + id + '" type="text" inputmode="' + (sp.type === 'int' ? 'numeric' : 'decimal') + '" autocomplete="off">';
   else if (sp.type === 'tel') ctl = '<input id="' + id + '" type="tel" inputmode="tel" autocomplete="off" maxlength="15">';
   else {
@@ -297,19 +304,20 @@ function fieldEl(f) {
 }
 
 function opt(v, label) { var o = document.createElement('option'); o.value = v; o.textContent = label == null ? v : label; return o; }
+function optLabel(v) { var h = OPT_HI[String(v).toUpperCase()]; return h ? v + ' (' + h + ')' : v; }
 function fillSelect(f) {
   if (f.formula || f.sp.auto) return;
   var cur = f.el.value;
   f.el.innerHTML = '';
   if (f.sp.role === 'by') {
     var names = (INIT && INIT.callers) || [];
-    f.el.appendChild(opt('', '- Naam chuno -'));
+    f.el.appendChild(opt('', '- Select name (नाम चुनें) -'));
     names.forEach(function (n) { f.el.appendChild(opt(n)); });
-    f.el.appendChild(opt('__other', '✎ Doosra naam likho…'));
+    f.el.appendChild(opt('__other', '✎ Type another name (दूसरा नाम लिखें)…'));
   } else if (f.sp.type === 'sel') {
     var list = META.options[f.i] || f.sp.opts || [];
-    f.el.appendChild(opt('', '- Chuno -'));
-    list.forEach(function (n) { f.el.appendChild(opt(n)); });
+    f.el.appendChild(opt('', '- Select (चुनें) -'));
+    list.forEach(function (n) { f.el.appendChild(opt(n, optLabel(n))); });
   }
   if (cur) setVal(f, cur);
 }
@@ -324,7 +332,7 @@ function fillLists() {
   var drv = (INIT && INIT.drivers) || [];
   dl('dl-drv', drv.map(function (d) { return d[1]; }), drv.map(function (d) { return d[0] + ' · ' + d[2]; }));
   dl('dl-did', drv.map(function (d) { return d[0]; }), drv.map(function (d) { return d[1]; }));
-  // purani entries + sheet se suggestions
+  // suggestions from the sheet + this phone's earlier entries
   FIELDS.forEach(function (f) {
     if (f.formula || f.sp.auto || f.sp.type || f.sp.role === 'veh' || f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'by') return;
     var seen = {}, vals = [];
@@ -360,13 +368,13 @@ function setVal(f, v) {
       return;
     }
     var m = Array.prototype.filter.call(f.el.options, function (o) { return o.value.toUpperCase() === v.toUpperCase(); })[0];
-    if (!m && v) { m = opt(v); f.el.appendChild(m); }
+    if (!m && v) { m = opt(v, optLabel(v)); f.el.appendChild(m); }
     f.el.value = m ? m.value : '';
     return;
   }
   f.el.value = v;
 }
-// sheet ki value ko box ke format me badlo
+// sheet value -> box format
 function toInput(f, raw) {
   var s = String(raw == null ? '' : raw).trim(), m;
   if (!s) return '';
@@ -405,11 +413,14 @@ function clearForm() {
   FIELDS.forEach(function (f) { if (f.el.tagName === 'SELECT') setVal(f, ''); else f.el.value = ''; f.el.classList.remove('bad'); f.help.innerHTML = ''; f.autoFilled = false; });
   setDefaults();
 }
+function setSaveLabel(kind) {
+  $('#saveBtn').innerHTML = kind === 'update' ? '✔ UPDATE <span class="hi">(अपडेट करें)</span>' : '✔ SAVE <span class="hi">(सेव करें)</span>';
+}
 
 function openNew(keepDraft) {
   MODE = { kind: 'new' };
   $('#modebar').hidden = true;
-  $('#saveBtn').textContent = '✔ SAVE KARO';
+  setSaveLabel('new');
   clearForm();
   if (keepDraft) {
     var d = LS.get('dd_draft', null);
@@ -429,8 +440,8 @@ function openUpdate(row, fromLocal) {
     setVal(f, toInput(f, vals[f.k]));
     MODE.orig[f.k] = getVal(f);
   });
-  showMode('Trip update: ' + (trip || ('row ' + row[0])) + ' · ' + veh);
-  $('#saveBtn').textContent = '✔ UPDATE KARO';
+  showMode('Update trip (ट्रिप अपडेट): ' + (trip || ('row ' + row[0])) + ' · ' + veh);
+  setSaveLabel('update');
   setTab('new');
   window.scrollTo(0, 0);
 }
@@ -439,8 +450,8 @@ function openLocal(e) {
   clearForm();
   restore(e.data);
   if (F.trip) F.trip.el.value = '';
-  showMode('Entry badlo (abhi sheet me nahi gayi): ' + (e.veh || ''));
-  $('#saveBtn').textContent = '✔ SAVE KARO';
+  showMode('Edit entry - not in sheet yet (अभी शीट में नहीं गई): ' + (e.veh || ''));
+  setSaveLabel('new');
   setTab('new');
   window.scrollTo(0, 0);
 }
@@ -464,7 +475,7 @@ document.addEventListener('click', function (ev) {
   if (b) { var inp = document.getElementById(b.getAttribute('data-now')); inp.value = inp.type === 'date' ? today() : nowTime(); inp.dispatchEvent(new Event('input')); }
 });
 
-/* ---------- driver auto ---------- */
+/* ---------- driver auto-fill ---------- */
 function driverChoices(v) {
   var out = [];
   if (!INIT || !v) return out;
@@ -480,7 +491,7 @@ function whenText(w) {
   if (w === 'calling') return 'calling sheet';
   if (!w) return '';
   var t = today().replace(/-/g, '');
-  return w === t ? 'aaj' : w.slice(6, 8) + '-' + w.slice(4, 6);
+  return w === t ? 'today (आज)' : w.slice(6, 8) + '-' + w.slice(4, 6);
 }
 function findDriver(by, val) {
   if (!INIT || !INIT.drivers || !val) return null;
@@ -499,22 +510,21 @@ function vehHelp(changed) {
   var v = getVal(f), h = '';
   if (!v) { f.help.innerHTML = ''; return; }
   var known = INIT && INIT.vehicles && INIT.vehicles.indexOf(v) >= 0;
-  if (INIT && INIT.vehicles && INIT.vehicles.length) h += known ? '<span class="g">✔ Gaadi list me hai</span>' : '<span class="w">⚠ Ye gaadi list me nahi hai - number check karo</span>';
+  if (INIT && INIT.vehicles && INIT.vehicles.length) h += known ? '<span class="g">✔ Vehicle found in list (गाड़ी लिस्ट में है)</span>' : '<span class="w">⚠ Vehicle not in list - check the number (गाड़ी लिस्ट में नहीं है)</span>';
   var ch = driverChoices(v);
   if (ch.length) {
     var driverEmpty = !F.dname || !getVal(F.dname) || F.dname.autoFilled;
     if (changed && driverEmpty) fillDriver(ch[0], false);
-    h += '<div>Driver (attendance): </div><div class="chips">' + ch.map(function (c, j) {
+    h += '<div>Driver from attendance (अटेंडेंस से ड्राइवर):</div><div class="chips">' + ch.map(function (c, j) {
       var on = F.dname && getVal(F.dname) === String(c.name).toUpperCase();
-      return '<button type="button" data-drv="' + j + '" aria-pressed="' + on + '">' + esc(c.name) + (c.when ? ' · ' + whenText(c.when) : '') + '</button>';
+      return '<button type="button" data-drv="' + j + '" aria-pressed="' + on + '">' + esc(c.name) + (c.when ? ' · ' + esc(whenText(c.when)) : '') + '</button>';
     }).join('') + '</div>';
   } else if (INIT && INIT.drivers && INIT.drivers.length) {
-    h += '<div class="w">Is gaadi ka driver attendance me nahi mila - naam khud chuno</div>';
+    h += '<div class="w">Driver not found in attendance - choose the name yourself (ड्राइवर नहीं मिला, खुद चुनें)</div>';
   }
-  // chalti trip check
   if (MODE.kind === 'new') {
     var open = openRows().filter(function (r) { return r.veh === v; })[0];
-    if (open) h += '<div class="w">⚠ Is gaadi ki trip ' + esc(open.trip || '') + ' abhi chal rahi hai. <button type="button" class="link" data-openrow="' + esc(open.key) + '">Use kholo</button></div>';
+    if (open) h += '<div class="w">⚠ Trip ' + esc(open.trip || '') + ' of this vehicle is still running (इस गाड़ी की ट्रिप चालू है). <button type="button" class="link" data-openrow="' + esc(open.key) + '">Open it (खोलें)</button></div>';
   }
   f.help.innerHTML = h;
   f.help.querySelectorAll('[data-drv]').forEach(function (b) {
@@ -522,7 +532,7 @@ function vehHelp(changed) {
   });
 }
 
-/* ---------- draft ---------- */
+/* ---------- draft (unfinished entry survives a closed app) ---------- */
 var draftT = 0;
 function saveDraftSoon() {
   if (MODE.kind !== 'new') return;
@@ -537,7 +547,7 @@ $('#form').addEventListener('submit', function (ev) {
   FIELDS.forEach(function (f) { f.el.classList.remove('bad'); if (f.sp.req && !getVal(f)) { bad.push(f); f.el.classList.add('bad'); } });
   if (F.dph && getVal(F.dph) && getVal(F.dph).replace(/\D/g, '').length < 10) { bad.push(F.dph); F.dph.el.classList.add('bad'); }
   if (bad.length) {
-    toast('Ye bharna zaroori hai: ' + bad.map(function (f) { return f.h; }).join(', '), 'bad');
+    toast('Please fill (ज़रूरी है): ' + bad.map(labelOf).join(', '), 'bad');
     bad[0].el.focus();
     return;
   }
@@ -549,27 +559,27 @@ $('#form').addEventListener('submit', function (ev) {
     ENTRIES.push({ id: uid(), kind: 'add', data: data, veh: veh, by: by, at: Date.now(), status: 'pending', tries: 0, ver: 1 });
     saveEntries();
     LS.del('dd_draft');
-    toast('✔ Phone me save ho gayi - ' + veh + '. Sheet me bhej rahe hain…', 'good');
+    toast('✔ Saved on phone (फोन में सेव) - ' + veh + '. Sending to sheet…', 'good');
     openNew(false);
     window.scrollTo(0, 0);
   } else if (MODE.kind === 'local') {
     var e = ENTRIES.filter(function (x) { return x.id === MODE.id; })[0];
-    if (!e) { toast('Entry nahi mili', 'bad'); openNew(false); return; }
+    if (!e) { toast('Entry not found (एंट्री नहीं मिली)', 'bad'); openNew(false); return; }
     Object.keys(data).forEach(function (k) { if (data[k] === '' && !(e.data && e.data[k])) delete data[k]; });
     e.data = data; e.veh = veh; e.by = by; e.ver = (e.ver || 1) + 1; e.next = 0;
     if (e.status === 'error') e.status = 'pending';
     saveEntries();
-    toast('✔ Entry badal di', 'good');
+    toast('✔ Entry changed (एंट्री बदल दी)', 'good');
     openNew(false);
     setTab('mine');
   } else {
     var diff = {};
     Object.keys(data).forEach(function (k) { if (data[k] !== (MODE.orig[k] || '')) diff[k] = data[k]; });
-    if (!Object.keys(diff).length) { toast('Kuch badla nahi'); return; }
+    if (!Object.keys(diff).length) { toast('Nothing changed (कुछ नहीं बदला)'); return; }
     ENTRIES.push({ id: uid(), kind: 'update', data: diff, tripNo: MODE.tripNo, row: MODE.row, veh: veh || MODE.veh, by: by, at: Date.now(), status: 'pending', tries: 0, ver: 1 });
     saveEntries();
     patchOpen(MODE.tripNo, MODE.row, diff);
-    toast('✔ Update phone me save - sheet me bhej rahe hain…', 'good');
+    toast('✔ Update saved on phone - sending to sheet (शीट में भेज रहे हैं)…', 'good');
     openNew(false);
     setTab('open');
   }
@@ -579,7 +589,7 @@ $('#form').addEventListener('submit', function (ev) {
 $('#clearBtn').addEventListener('click', function () {
   if (MODE.kind !== 'new') { openNew(false); return; }
   var d = snapshot(), filled = Object.keys(d).some(function (k) { return d[k] && (!F.by || k !== F.by.k) && (!F.sdate || k !== F.sdate.k) && (!F.stime || k !== F.stime.k) && (!F.tstat || k !== F.tstat.k) && (!F.hpay || k !== F.hpay.k); });
-  if (filled && !confirm('Form saaf kar dein?')) return;
+  if (filled && !confirm('Clear the form? (फॉर्म साफ़ करें?)')) return;
   LS.del('dd_draft');
   openNew(false);
 });
@@ -588,7 +598,7 @@ $('#finishTrip').addEventListener('click', function () {
   if (F.edate && !F.edate.formula) setVal(F.edate, today());
   if (F.etime && !F.etime.formula) setVal(F.etime, nowTime());
   if (F.tstat) { var o = pickOpt(F.tstat, /COMPLET|DONE|पूर्ण|CLOSE|FINISH/i); setVal(F.tstat, o || 'COMPLETED'); }
-  toast('End date, time aur status bhar diya - ab UPDATE KARO dabao');
+  toast('End date, time and status filled - now press UPDATE (अब अपडेट दबाएँ)');
   if (F.edate) F.edate.wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
 });
 
@@ -597,14 +607,12 @@ var NET = navigator.onLine ? 'ok' : 'off';
 function renderNet() {
   var p = $('#netPill');
   p.className = 'pill ' + NET;
-  p.textContent = NET === 'ok' ? '● Online' : NET === 'slow' ? '● Net slow' : '● Offline';
+  p.innerHTML = NET === 'ok' ? '● Online' + hi('ऑनलाइन') : NET === 'slow' ? '● Slow net' + hi('धीमा नेट') : '● Offline' + hi('नेट नहीं');
   var pend = ENTRIES.filter(function (e) { return e.status !== 'sent'; }).length;
-  $('#qPill').hidden = !pend;
-  $('#qPill').textContent = '⏳ ' + pend + ' baaki';
   $('#mineN').textContent = pend || '';
 }
 function call(method, params, body, ms) {
-  if (!API) return Promise.resolve({ ok: false, network: true, error: 'Setup baaki: config.js me URL nahi hai' });
+  if (!API) return Promise.resolve({ ok: false, network: true, error: 'Setup pending: no URL in config.js (सेटअप बाकी)' });
   var ctl = window.AbortController ? new AbortController() : null;
   var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 30000);
   var t0 = Date.now();
@@ -614,16 +622,16 @@ function call(method, params, body, ms) {
   return fetch(url, opts).then(function (r) { return r.text(); }).then(function (txt) {
     clearTimeout(timer);
     NET = (Date.now() - t0) > 7000 ? 'slow' : 'ok'; renderNet();
-    try { return JSON.parse(txt); } catch (e) { return { ok: false, network: true, error: 'Server se sahi jawab nahi aaya (Apps Script deploy "Anyone" par hai?)' }; }
+    try { return JSON.parse(txt); } catch (e) { return { ok: false, network: true, error: 'Wrong reply from server - is Apps Script deployed for "Anyone"? (सर्वर से सही जवाब नहीं आया)' }; }
   }).catch(function (e) {
     clearTimeout(timer);
     var timeout = e && e.name === 'AbortError';
     NET = timeout && navigator.onLine ? 'slow' : 'off'; renderNet();
-    return { ok: false, network: true, error: timeout ? 'Net bahut slow hai (time out)' : 'Net nahi mila' };
+    return { ok: false, network: true, error: timeout ? 'Internet very slow - timed out (नेट बहुत धीमा है)' : 'No internet (नेट नहीं मिला)' };
   });
 }
 
-/* ---------- queue: phone se sheet tak ---------- */
+/* ---------- queue: phone -> sheet ---------- */
 var BACKOFF = [5, 15, 30, 60, 120, 300];
 var flushing = false, flushTimer = 0;
 function flush(force) {
@@ -664,7 +672,7 @@ function scheduleFlush() {
 }
 function onSent(e) {
   if (e.kind === 'add') {
-    toast('✔ Sheet me chali gayi: ' + e.veh + (e.tripNo ? ' · Trip ' + e.tripNo : ''), 'good');
+    toast('✔ Reached the sheet (शीट में पहुँची): ' + e.veh + (e.tripNo ? ' · Trip ' + e.tripNo : ''), 'good');
     if (INIT && INIT.open && !DONE_RE.test(F.tstat ? (e.data[F.tstat.k] || '') : '') && !(F.edate && e.data[F.edate.k])) {
       var row = [e.row]; META.keys.forEach(function (k) { row.push(e.data[k] || ''); });
       if (F.trip) row[F.trip.i + 1] = e.tripNo || '';
@@ -673,11 +681,11 @@ function onSent(e) {
       LS.set('dd_init', INIT);
     }
   } else {
-    toast('✔ Update sheet me chala gaya: ' + e.veh + (e.tripNo ? ' · ' + e.tripNo : ''), 'good');
+    toast('✔ Update reached the sheet (अपडेट शीट में पहुँचा): ' + e.veh + (e.tripNo ? ' · ' + e.tripNo : ''), 'good');
   }
   refreshSoon();
 }
-// net jaane se pehle (app band ho rahi ho) baaki entry ek baar aur bhej do - server double nahi banne deta
+// when the app is being closed, try once more to send pending entries (server never makes a double row)
 function beaconAll() {
   if (!API || !navigator.sendBeacon) return;
   ENTRIES.forEach(function (e) {
@@ -686,15 +694,15 @@ function beaconAll() {
   });
 }
 
-/* ---------- lists from server ---------- */
+/* ---------- lists from the server ---------- */
 var lastInit = 0, refreshT = 0, initBusy = null;
 function refreshInit(manual, lite) {
-  if (!API) { if (manual) toast('Setup baaki hai - config.js me URL daalo', 'bad'); return Promise.resolve(); }
-  if (initBusy) return initBusy;   // ek hi request ek time par (slow net par data bachao)
+  if (!API) { if (manual) toast('Setup pending - add the URL in config.js (सेटअप बाकी)', 'bad'); return Promise.resolve(); }
+  if (initBusy) return initBusy;   // one request at a time (saves data on slow net)
   var useLite = lite && INIT && INIT.drivers && (Date.now() - (INIT.fullAt || 0) < 6 * 3600000);
   initBusy = call('GET', 'action=init' + (useLite ? '&lite=1' : '') + '&t=' + Date.now(), null, 40000).then(function (r) {
     initBusy = null;
-    if (!r || !r.ok) { if (manual) toast((r && r.error) || 'List nahi aayi', 'bad'); return; }
+    if (!r || !r.ok) { if (manual) toast((r && r.error) || 'List did not load (लिस्ट नहीं आई)', 'bad'); return; }
     if (!useLite) r.fullAt = Date.now();
     lastInit = Date.now();
     var old = INIT;
@@ -711,13 +719,13 @@ function refreshInit(manual, lite) {
     }
     if (F.veh && getVal(F.veh)) vehHelp(false);
     renderAll();
-    if (manual) toast('✔ List update ho gayi');
+    if (manual) toast('✔ List updated (लिस्ट अपडेट हो गई)');
   });
   return initBusy;
 }
 function refreshSoon() { clearTimeout(refreshT); refreshT = setTimeout(function () { refreshInit(false, true); }, 4000); }
 
-/* ---------- chalti trips ---------- */
+/* ---------- running trips ---------- */
 function openRows() {
   var out = [];
   var col = function (f, r) { return f ? String(r[f.i + 1] == null ? '' : r[f.i + 1]) : ''; };
@@ -737,10 +745,9 @@ function openRows() {
   return out;
 }
 function hoursSince(sd, st) {
-  var f = { sp: { type: 'date' } }, t = { sp: { type: 'time' } };
-  var d = toInput(f, sd);
+  var d = toInput({ sp: { type: 'date' } }, sd);
   if (!d) return null;
-  var tm = toInput(t, st) || '00:00';
+  var tm = toInput({ sp: { type: 'time' } }, st) || '00:00';
   var ms = Date.now() - new Date(d + 'T' + tm + ':00').getTime();
   return isFinite(ms) ? ms / 3600000 : null;
 }
@@ -752,14 +759,14 @@ function renderOpen() {
   rows.sort(function (a, b) { return (b.sd + b.st).localeCompare(a.sd + a.st); });
   var box = $('#openList');
   if (!rows.length) {
-    box.innerHTML = '<div class="empty">' + (q ? 'Kuch nahi mila' : (INIT ? 'Koi chalti trip nahi hai 🌾' : (API ? 'List aa rahi hai…' : 'Setup ke baad yahan chalti trips dikhengi'))) + '</div>';
+    box.innerHTML = '<div class="empty">' + (q ? 'Nothing found (कुछ नहीं मिला)' : (INIT ? 'No running trips (कोई चालू ट्रिप नहीं) 🌾' : (API ? 'Loading list… (लिस्ट आ रही है)' : 'Running trips will show here after setup (सेटअप के बाद)'))) + '</div>';
     return;
   }
   box.innerHTML = rows.slice(0, 300).map(function (r) {
     var h = hoursSince(r.sd, r.st);
-    var age = h == null ? '' : (h < 1 ? 'abhi shuru' : Math.floor(h) + ' ghante se');
+    var age = h == null ? '' : (h < 1 ? 'just started (अभी शुरू)' : Math.floor(h) + ' hrs (घंटे)');
     return '<button type="button" class="item" data-openrow="' + esc(r.key) + '"><div class="h"><span class="veh">' + esc(r.veh) + '</span>' + (r.trip ? '<span class="tno">' + esc(r.trip) + '</span>' : '') +
-      (r.local ? '<span class="st pending">Phone me</span>' : r.pend ? '<span class="st pending">Update baaki</span>' : (r.stat ? '<span class="st sent">' + esc(r.stat) + '</span>' : '')) + '</div>' +
+      (r.local ? '<span class="st pending">On phone (फोन में)</span>' : r.pend ? '<span class="st pending">Update pending (अपडेट बाकी)</span>' : (r.stat ? '<span class="st sent">' + esc(optLabel(r.stat)) + '</span>' : '')) + '</div>' +
       '<div class="sub">' + esc(r.from || '?') + ' → ' + esc(r.to || '?') + '</div>' +
       '<div class="meta">' + (r.drv ? '👤 ' + esc(r.drv) + ' · ' : '') + '🕒 ' + esc(fmtDate(r.sd)) + ' ' + esc(r.st) + (age ? ' · <span class="' + (h > 24 ? 'late' : '') + '">' + age + '</span>' : '') + '</div></button>';
   }).join('');
@@ -784,29 +791,29 @@ function patchOpen(tripNo, row, diff) {
   LS.set('dd_init', INIT);
 }
 
-/* ---------- meri entries ---------- */
+/* ---------- my entries ---------- */
 function renderMine() {
   var box = $('#mineList');
-  if (!ENTRIES.length) { box.innerHTML = '<div class="empty">Abhi tak koi entry nahi ki</div>'; return; }
-  var label = { pending: '⏳ Baaki', sending: '⇪ Bhej rahe', sent: '✔ Sheet me', error: '⚠ Galti' };
+  if (!ENTRIES.length) { box.innerHTML = '<div class="empty">No entries yet (अभी कोई एंट्री नहीं)</div>'; return; }
+  var label = { pending: '⏳ Waiting (बाकी)', sending: '⇪ Sending (भेज रहे)', sent: '✔ In sheet (शीट में)', error: '⚠ Error (गलती)' };
   box.innerHTML = ENTRIES.slice().reverse().map(function (e) {
     var st = e.sending ? 'sending' : e.status;
     var d = new Date(e.at), when = pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     var info = e.data || {};
     var acts = '';
-    if (e.status !== 'sent' && e.kind === 'add' && !e.sending) acts += '<button type="button" data-edit="' + e.id + '">✎ Badlo</button>';
-    if (e.status !== 'sent' && !e.sending) acts += '<button type="button" data-retry="' + e.id + '">⇪ Abhi bhejo</button>';
-    if (e.status === 'error') acts += '<button type="button" data-del="' + e.id + '">🗑 Hatao</button>';
-    if (e.status === 'sent' && e.kind === 'add' && e.tripNo) acts += '<button type="button" data-upd="' + e.id + '">✎ Update karo</button>';
+    if (e.status !== 'sent' && e.kind === 'add' && !e.sending) acts += '<button type="button" data-edit="' + e.id + '">✎ Edit (बदलें)</button>';
+    if (e.status !== 'sent' && !e.sending) acts += '<button type="button" data-retry="' + e.id + '">⇪ Send now (अभी भेजें)</button>';
+    if (e.status === 'error') acts += '<button type="button" data-del="' + e.id + '">🗑 Delete (हटाएँ)</button>';
+    if (e.status === 'sent' && e.kind === 'add' && e.tripNo) acts += '<button type="button" data-upd="' + e.id + '">✎ Update (अपडेट)</button>';
     return '<div class="item"><div class="h"><span class="veh">' + esc(e.veh || '-') + '</span>' + (e.tripNo ? '<span class="tno">' + esc(e.tripNo) + '</span>' : '') + '<span class="st ' + st + '">' + label[st] + '</span></div>' +
-      '<div class="sub">' + (e.kind === 'add' ? 'Nayi trip' : 'Update: ' + esc(Object.keys(info).map(function (k) { return headerOf(k) + ' = ' + info[k]; }).join(', '))) +
+      '<div class="sub">' + (e.kind === 'add' ? 'New trip (नई ट्रिप)' : 'Update (अपडेट): ' + esc(Object.keys(info).map(function (k) { return headerOf(k) + ' = ' + info[k]; }).join(', '))) +
       (e.kind === 'add' && F.from && F.to ? ' · ' + esc(info[F.from.k] || '?') + ' → ' + esc(info[F.to.k] || '?') : '') + '</div>' +
       '<div class="meta">🕒 ' + when + (e.by ? ' · ' + esc(e.by) : '') + (e.row && e.status === 'sent' ? ' · sheet row ' + e.row : '') + '</div>' +
-      (e.err && e.status !== 'sent' ? '<div class="meta" style="color:var(--bad)">' + esc(e.err) + (e.next ? ' - dobara koshish ' + Math.max(0, Math.round((e.next - Date.now()) / 1000)) + ' sec me' : '') + '</div>' : '') +
+      (e.err && e.status !== 'sent' ? '<div class="meta" style="color:var(--bad)">' + esc(e.err) + (e.next ? ' - retry in ' + Math.max(0, Math.round((e.next - Date.now()) / 1000)) + ' sec' : '') + '</div>' : '') +
       (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
   }).join('');
 }
-function headerOf(k) { var i = META.keys.indexOf(k); return i >= 0 ? META.headers[i] : k; }
+function headerOf(k) { var f = FIELDS.filter(function (x) { return x.k === k; })[0]; if (f) return labelOf(f); var i = META.keys.indexOf(k); return i >= 0 ? META.headers[i] : k; }
 $('#mineList').addEventListener('click', function (ev) {
   var b = ev.target.closest('button');
   if (!b) return;
@@ -815,7 +822,7 @@ $('#mineList').addEventListener('click', function (ev) {
   if (!e) return;
   if (b.hasAttribute('data-edit')) openLocal(e);
   else if (b.hasAttribute('data-retry')) { e.next = 0; if (e.status === 'error') e.status = 'pending'; saveEntries(); flush(true); }
-  else if (b.hasAttribute('data-del')) { if (confirm('Ye entry hata dein? Ye sheet me nahi jayegi.')) { ENTRIES = ENTRIES.filter(function (x) { return x.id !== id; }); saveEntries(); renderAll(); } }
+  else if (b.hasAttribute('data-del')) { if (confirm('Delete this entry? It will not go to the sheet. (ये एंट्री हटाएँ? ये शीट में नहीं जाएगी)')) { ENTRIES = ENTRIES.filter(function (x) { return x.id !== id; }); saveEntries(); renderAll(); } }
   else if (b.hasAttribute('data-upd')) {
     var srv = ((INIT && INIT.open) || []).filter(function (r) { return F.trip && r[F.trip.i + 1] === e.tripNo; })[0];
     if (srv) { openUpdate(srv); return; }
@@ -825,7 +832,7 @@ $('#mineList').addEventListener('click', function (ev) {
   }
 });
 $('#sendNow').addEventListener('click', function () {
-  if (!API) { toast('Setup baaki hai - config.js me URL daalo', 'bad'); return; }
+  if (!API) { toast('Setup pending - add the URL in config.js (सेटअप बाकी)', 'bad'); return; }
   ENTRIES.forEach(function (e) { if (e.status !== 'sent') { e.next = 0; if (e.status === 'error') e.status = 'pending'; } });
   flush(true);
 });
@@ -843,11 +850,11 @@ $('#openRefresh').addEventListener('click', function () { refreshInit(true, true
 
 function renderBanners() {
   var h = '';
-  if (!API) h += '<div class="banner warn">⚙️ Setup baaki hai: <b>config.js</b> me Apps Script ka URL daalna hai. Tab tak entry phone me save hoti rahegi.</div>';
+  if (!API) h += '<div class="banner warn">⚙️ Setup pending (सेटअप बाकी): the Apps Script URL is not in <b>config.js</b>. Entries stay saved on the phone until then.</div>';
   var pend = ENTRIES.filter(function (e) { return e.status !== 'sent'; });
   var errs = pend.filter(function (e) { return e.status === 'error'; });
-  if (errs.length) h += '<div class="banner bad">⚠ ' + errs.length + ' entry me galti aayi: ' + esc(errs[0].err || '') + '<button type="button" data-goto="mine">Dekho</button></div>';
-  else if (pend.length && API) h += '<div class="banner warn">⏳ ' + pend.length + ' entry phone me hai - net milte hi apne aap sheet me jayegi.<button type="button" data-send="1">Abhi bhejo</button></div>';
+  if (errs.length) h += '<div class="banner bad">⚠ ' + errs.length + ' entry error (गलती): ' + esc(errs[0].err || '') + '<button type="button" data-goto="mine">View (देखें)</button></div>';
+  else if (pend.length && API) h += '<div class="banner warn">⏳ ' + pend.length + ' entry waiting on phone (फोन में बाकी) - it goes to the sheet automatically when internet returns.<button type="button" data-send="1">Send now (अभी भेजें)</button></div>';
   if (INIT && INIT.warn && INIT.warn.length) h += '<div class="banner info">ℹ️ ' + esc(INIT.warn.join(' · ')) + '</div>';
   $('#banners').innerHTML = h;
 }
@@ -871,7 +878,7 @@ function toast(msg, kind) {
 /* ---------- start ---------- */
 renderForm();
 openNew(true);
-if (LS.get('dd_draft', null) && LS.get('dd_draft', {}).data && F.veh && getVal(F.veh)) toast('Pichhli adhoori entry wapas laayi');
+if (LS.get('dd_draft', null) && LS.get('dd_draft', {}).data && F.veh && getVal(F.veh)) toast('Your unfinished entry is back (अधूरी एंट्री वापस लाई)');
 renderAll();
 window.addEventListener('online', function () { NET = 'ok'; renderNet(); flush(true); refreshInit(false, true); });
 window.addEventListener('offline', function () { NET = 'off'; renderNet(); });

@@ -8,8 +8,8 @@ hai aur net milte hi apne aap sheet me chali jaati hai.
 
 | File | Kaam |
 |---|---|
-| `index.html` | Entry wala page (phone ke liye). 3 tab: Nayi Trip, Chalti, Meri Entry |
-| `admin.html` | Admin panel (PIN se khulta hai): dashboard, chalti gaadi, sab trips, report |
+| `index.html` | Entry wala page (phone ke liye). 3 tab: New Trip, Running, My Entries |
+| `admin.html` | Admin panel (PIN se khulta hai): Dashboard, Running Vehicles, All Trips, Report |
 | `config.js` | Yahan Apps Script ka URL daalna hai (ek line) |
 | `apps-script/Code.gs` | Google Sheet ke andar lagne wala code (server) |
 | `bg.svg`, `logo-96.png`, `icon-*.png`, `favicon-32.png` | Dhan ke khet wala background aur Daman Group ka logo (damangroup.in se) |
@@ -68,19 +68,19 @@ aur net na ho tab bhi khulega.
 
 ## Roz kaise chalana hai
 
-**Nayi trip (gaadi load hokar nikli):**
+**New Trip (gaadi load hokar nikli):**
 1. Vehicle No likho ya list se chuno. Driver ka naam, ID, phone apne aap aa jaata hai.
    Ek gaadi par 2 driver mile to neeche chip dikhengi, sahi wala tap karo.
 2. Enter By me apna naam chuno (agli baar yaad rehta hai).
 3. Gate pass, QTY, jila, kahan se, kahan tak, hamal toli bharo. Trip start date/time pehle se bhara hota hai.
-4. **SAVE KARO**. Upar "⏳ baaki" dikhe to matlab entry phone me hai, net aate hi jayegi.
+4. **✔ SAVE** dabao. "My Entries" tab par number dikhe to matlab entry abhi phone me hai, net aate hi jayegi.
 
 **Trip khatam (gaadi warehouse pahunch gayi):**
-1. **Chalti** tab → gaadi par tap karo.
-2. **✔ Trip Poori Hui** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.
-3. **UPDATE KARO**. Sirf badle hue box sheet me jaate hain.
+1. **Running** tab → gaadi par tap karo.
+2. **✔ Trip Completed** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.
+3. **✔ UPDATE** dabao. Sirf badle hue box sheet me jaate hain.
 
-**Meri Entry** tab: har entry ka haal (⏳ Baaki / ✔ Sheet me / ⚠ Galti). Jo entry abhi sheet me
+**My Entries** tab: har entry ka haal (⏳ Waiting / ✔ In sheet / ⚠ Error). Jo entry abhi sheet me
 nahi gayi, use badal bhi sakte ho.
 
 ## Kuch zaroori baatein
@@ -117,5 +117,13 @@ version aata hai.
 | "Server se sahi jawab nahi aaya" | Deploy me "Who has access" **Anyone** rakho, naya version deploy karo |
 | "Tab nahi mila: DISPATCH SHEET" | Tab ka naam sheet me bilkul same hona chahiye (CONFIG me badal sakte ho) |
 | "Attendance sheet: ..." | Jis Google account se script deploy kiya, us account ke paas attendance sheet kholne ki permission honi chahiye |
-| Entry "⏳ Baaki" me ruki hai | Net check karo. Meri Entry → "Abhi bhejo" |
-| Admin "PIN galat hai" | Code.gs me ADMIN_PIN dekho. 15 baar galat PIN par 10 minute ke liye band ho jaata hai |
+| Entry "⏳ Waiting" me ruki hai | Net check karo. My Entries → "Send now" |
+| Admin "Wrong PIN" | Code.gs me ADMIN_PIN dekho. 15 baar galat PIN par 10 minute ke liye band ho jaata hai |
+
+## Server message English me (jab time mile)
+
+Website ke saare button aur message ab English me hain, saath me bracket me Hindi. Apps Script
+(`Code.gs`) ke kuch error message bhi English (हिंदी) kar diye hain. Ye tabhi dikhenge jab
+`apps-script/Code.gs` ko dobara Apps Script me paste karke **Deploy → Manage deployments → ✏️ →
+Version: New version → Deploy** karoge. Na karo to bhi app theek chalega, bas kuch rare error Hinglish me dikhenge.
+Dhyan rahe: paste karte waqt apna asli `ADMIN_PIN` wapas daalna mat bhoolna.
