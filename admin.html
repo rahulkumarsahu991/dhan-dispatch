@@ -260,6 +260,7 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
     <label class="f" id="fToWrap" hidden>To date (तक)<input type="date" id="dTo"></label>
     <label class="f">District (जिला)<select id="fDist"></select></label>
     <label class="f">Society (समिति / उपार्जन केन्द्र)<select id="fSoc"></select></label>
+    <label class="f">Warehouse (गोदाम / संग्रहण केन्द्र)<select id="fWh"></select></label>
     <label class="f">Entered By (एंट्री करने वाला)<select id="fBy"></select></label>
     <label class="f grow">Search (खोजें)<input type="search" id="fq" placeholder="Vehicle, driver, gate pass…"></label>
     <button class="hbtn" type="button" id="fClear" hidden>✕ Clear filters (हटाएँ)</button>
@@ -332,6 +333,7 @@ var LS = {
 var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 var hi = function (h) { return h ? ' <span class="hi">(' + esc(h) + ')</span>' : ''; };
 var norm = function (h) { return String(h == null ? '' : h).replace(/\s+/g, ' ').trim().toUpperCase(); };
+var nkey = function (v) { return norm(String(v == null ? '' : v).replace(/[\u200B-\u200D\uFEFF]/g, '')); };   // same name with or without hidden joiners
 var normVeh = function (v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
 var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 var iso = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
@@ -374,7 +376,7 @@ var GROUP_NAMES = { from: 'Society (समिति)', loc: 'District (जिल
 var PIN = LS.get('dd_admin_pin', '') || (function () { try { return sessionStorage.getItem('dd_admin_pin') || ''; } catch (e) { return ''; } })();
 var DATA = LS.get('dd_admin_data', null);
 var C = {}, ROWS = [], OPEN = [];
-var S = { tab: 'dash', range: 'today', from: '', to: '', dist: '', soc: '', by: '', q: '', metric: 'trips', group: 'from', sortKey: 'trips', sortDir: -1, page: 200, blinkH: 24 };
+var S = { tab: 'dash', range: 'today', from: '', to: '', dist: '', soc: '', wh: '', by: '', q: '', metric: 'trips', group: 'from', sortKey: 'trips', sortDir: -1, page: 200, blinkH: 24 };
 var VIEW = LS.get('dd_admin_view', {});
 if (VIEW.range) S.range = VIEW.range;
 if (VIEW.blinkH) S.blinkH = VIEW.blinkH;
@@ -444,7 +446,7 @@ function build() {
     var o = { r: r[0], v: r.slice(1) };
     Object.keys(COLS).forEach(function (k) { o[k] = g(r, k); });
     o.veh = normVeh(o.veh);
-    o.dist = norm(o.loc); o.soc = norm(o.from); o.gp = norm(o.gpno);
+    o.dist = norm(o.loc); o.soc = nkey(o.from); o.wh = nkey(o.to); o.gp = norm(o.gpno);
     o.date = toIso(o.sdate) || toIso(o.gpdate);
     o.cancel = CANCEL_RE.test(o.tstat);
     o.done = !!o.edate || DONE_RE.test(o.tstat);
@@ -473,10 +475,17 @@ function fillFilters() {
   var dists = uniq(ROWS.map(function (o) { return o.dist; }));
   if (S.dist && dists.indexOf(S.dist) < 0) S.dist = '';
   $('#fDist').innerHTML = opts('All districts (सभी जिले)', dists, S.dist);
-  // societies of the chosen district only
-  var socs = uniq(ROWS.filter(function (o) { return !S.dist || o.dist === S.dist; }).map(function (o) { return o.soc; }));
+  // societies of the chosen district / warehouse only, and warehouses of the chosen district / society only
+  var inDist = ROWS.filter(function (o) { return !S.dist || o.dist === S.dist; });
+  var pick = function (key, other, val) { return uniq(inDist.filter(function (o) { return !val || o[other] === val; }).map(function (o) { return o[key]; })); };
+  if (S.wh && pick('wh').indexOf(S.wh) < 0) S.wh = '';        // not in this district
+  if (S.soc && pick('soc').indexOf(S.soc) < 0) S.soc = '';
+  var socs = pick('soc', 'wh', S.wh);
   if (S.soc && socs.indexOf(S.soc) < 0) S.soc = '';
+  var whs = pick('wh', 'soc', S.soc);
+  if (S.wh && whs.indexOf(S.wh) < 0) S.wh = '';
   $('#fSoc').innerHTML = opts('All societies (सभी समितियाँ)', socs, S.soc);
+  $('#fWh').innerHTML = opts('All warehouses (सभी गोदाम)', whs, S.wh);
   var bys = uniq(ROWS.map(function (o) { return o.by; }));
   if (S.by && bys.indexOf(S.by) < 0) S.by = '';
   $('#fBy').innerHTML = opts('Everyone (सभी)', bys, S.by);
@@ -505,6 +514,7 @@ function rangeBounds() {
 function keep(o) {
   if (S.dist && o.dist !== S.dist) return false;
   if (S.soc && o.soc !== S.soc) return false;
+  if (S.wh && o.wh !== S.wh) return false;
   if (S.by && o.by !== S.by) return false;
   if (S.q && o.v.join(' ').toUpperCase().indexOf(norm(S.q)) < 0) return false;
   return true;
@@ -531,6 +541,7 @@ function filterText() {
   var p = [];
   if (S.dist) p.push(S.dist);
   if (S.soc) p.push(S.soc);
+  if (S.wh) p.push('→ ' + S.wh);
   if (S.by) p.push(S.by);
   if (S.q) p.push('"' + S.q + '"');
   return p.length ? ' · ' + p.join(' · ') : '';
@@ -558,7 +569,7 @@ function renderAll() {
   $('#dFrom').value = b[0]; $('#dTo').value = b[1];
   $('#fRangeWrap').hidden = S.tab === 'open';
   $('#fFromWrap').hidden = $('#fToWrap').hidden = S.tab === 'open' || S.range !== 'custom';
-  $('#fClear').hidden = !(S.dist || S.soc || S.by || S.q);
+  $('#fClear').hidden = !(S.dist || S.soc || S.wh || S.by || S.q);
   if (S.tab === 'dash') renderDash();
   if (S.tab === 'open') renderOpen();
   if (S.tab === 'all') renderAllTrips();
@@ -778,11 +789,12 @@ $('#fRange').addEventListener('change', function () { S.range = this.value; S.pa
 $('#dFrom').addEventListener('change', function () { S.range = 'custom'; S.from = this.value; S.to = $('#dTo').value; saveView(); renderAll(); });
 $('#dTo').addEventListener('change', function () { S.range = 'custom'; S.to = this.value; S.from = $('#dFrom').value; saveView(); renderAll(); });
 $('#fDist').addEventListener('change', function () { S.dist = this.value; S.page = 200; fillFilters(); renderAll(); });
-$('#fSoc').addEventListener('change', function () { S.soc = this.value; S.page = 200; renderAll(); });
+$('#fSoc').addEventListener('change', function () { S.soc = this.value; S.page = 200; fillFilters(); renderAll(); });
+$('#fWh').addEventListener('change', function () { S.wh = this.value; S.page = 200; fillFilters(); renderAll(); });
 $('#fBy').addEventListener('change', function () { S.by = this.value; S.page = 200; renderAll(); });
 var qT = 0;
 $('#fq').addEventListener('input', function () { var v = this.value; clearTimeout(qT); qT = setTimeout(function () { S.q = v.trim(); S.page = 200; renderAll(); }, 250); });
-$('#fClear').addEventListener('click', function () { S.dist = S.soc = S.by = S.q = ''; $('#fq').value = ''; fillFilters(); renderAll(); });
+$('#fClear').addEventListener('click', function () { S.dist = S.soc = S.wh = S.by = S.q = ''; $('#fq').value = ''; fillFilters(); renderAll(); });
 $('#metric').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.metric = b.getAttribute('data-m'); renderAll(); });
 $('#group').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; S.group = b.getAttribute('data-g'); S.sortKey = 'trips'; S.sortDir = -1; S.userSorted = false; renderAll(); });
 $('#ranks').addEventListener('click', function (e) { var b = e.target.closest('[data-report]'); if (!b) return; S.group = b.getAttribute('data-report'); S.sortKey = 'trips'; S.sortDir = -1; goTab('report'); });
