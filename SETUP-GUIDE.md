@@ -80,11 +80,17 @@ Play Store ki zaroorat nahi. App icon se seedha khulega, aur net na ho tab bhi k
 
 **New Trip (gaadi load hokar nikli):**
 1. Vehicle No likho ya list se chuno. Driver ka naam, ID, phone apne aap aa jaata hai.
+   **Trip Number** bhi turant aa jaata hai (jaise DT00012). Ye number server pehle se is phone ko de deta hai, isliye
+   dheeme net par bhi turant dikhta hai, aur kisi doosre phone ko wahi number nahi milta. Net bilkul na ho to number
+   trip sheet me pahunchne par aata hai.
    Ek gaadi par 2 driver mile to neeche chip dikhengi, sahi wala tap karo.
 2. Enter By me apna naam chuno (agli baar yaad rehta hai).
 3. Gate pass, Quantity, jila, kahan se, kahan tak, hamal toli bharo. Quantity daalte hi **Bags (Quantity × 2.5)** aur
    **MT (Quantity ÷ 10)** apne aap bhar jaate hain. Trip start date/time pehle se bhara hota hai.
 4. **✔ SAVE** dabao. "My Entries" tab par number dikhe to matlab entry abhi phone me hai, net aate hi jayegi.
+
+Page refresh karne (ya app band karke kholne) par New Trip ka form khaali milta hai. Adhoora bhara form wapas nahi aata,
+sirf "Enter By" ka naam yaad rehta hai. Jo trip SAVE ho chuki hai wo kabhi nahi mitti.
 
 **Trip khatam (gaadi warehouse pahunch gayi):**
 1. **Running** tab → gaadi par tap karo.
@@ -124,16 +130,20 @@ rahega. Jab tak ye nahi karoge, Delete dabane par "Delete needs the new server c
 (Admin PIN `setAdminPin` se rakha hai to wo nahi badlega.)
 
 Delete kaise karein:
-1. Admin panel → **All Trips** ya **Running Vehicles** tab → jis entry ko hatana hai uski line me **🗑 Delete**.
+1. Admin panel → **🗑 Delete Entry** tab → gaadi number likho (poora ya aakhri 4 ank, jaise 1234). Trip No. ya
+   Gate Pass No. se bhi dhoondh sakte ho. Us gaadi ki saari entry card me dikhengi, sahi card par **🗑 Delete** dabao.
+   (All Trips aur Running Vehicles tab ki line me bhi 🗑 Delete hai.)
 2. Box me trip ki detail dikhegi. Sahi entry hai, ye dekh lo.
 3. **Delete password** daalo (`Code.gs` me `DELETE_PASSWORD` me likha hai), chaho to kaaran likho → **Delete**.
 
 Suraksha:
 - Password website ki kisi file me nahi hai, sirf Google ke server (Apps Script) me hai. GitHub par koi nahi dekh sakta.
 - 10 baar galat password daalne par 10 minute ke liye delete band ho jaata hai.
-- Entry hatane se pehle uski poori copy sheet ke chhupe hue **APP DELETED** tab me chali jaati hai (kab hati, kaaran ke saath).
-  Galti se hat jaaye to wahan se row copy karke DISPATCH SHEET me wapas daal sakte ho.
-  (Chhupa tab dekhne ke liye: sheet me neeche ☰ "All sheets" → APP DELETED.)
+- Delete hui entry DISPATCH SHEET se hat kar sheet ke **DELETE** tab me chali jaati hai (kab hati, kaaran ke saath).
+  Admin panel ke kisi tab me wo nahi dikhti. Galti se hat jaaye to DELETE tab se row copy karke DISPATCH SHEET me wapas daal sakte ho.
+  (Pehle ye chhupa hua "APP DELETED" tab tha; naya Code.gs use apne aap DELETE naam dekar dikha deta hai.)
+- Entry app se bhi hat jaati hai: phone khulte ya refresh hote hi wo trip Running aur My Entries se hat jaati hai.
+  Kisi phone se us trip ka update baad me aaye to wo sheet me nahi jaata, phone par "deleted by admin" dikhta hai.
 - Agar beech me kisi ne wahi entry badal di ho, to delete nahi hoga aur "press Refresh" aayega. Refresh karke dobara karo.
 - Password badalna ho: `Code.gs` me `DELETE_PASSWORD: '...'` badlo aur New version deploy karo. `''` (khali) karne par delete band.
 
