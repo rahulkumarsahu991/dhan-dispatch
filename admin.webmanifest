@@ -1,0 +1,18 @@
+{
+  "id": "./admin.html",
+  "name": "Dhan Dispatch Admin - Daman Group",
+  "short_name": "Dhan Admin",
+  "description": "Daman Group - paddy transport admin panel: totals, running vehicles, reports.",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "background_color": "#141b41",
+  "theme_color": "#2b5a1c",
+  "lang": "en",
+  "categories": ["business", "productivity"],
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

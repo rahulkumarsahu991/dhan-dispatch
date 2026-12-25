@@ -9,9 +9,21 @@
 <meta name="apple-mobile-web-app-title" content="Dhan Dispatch">
 <meta name="format-detection" content="telephone=no">
 <meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Daman Group - paddy (dhan) transport trip entry. Works on slow internet and offline.">
+<!-- link preview (WhatsApp / Telegram). Change the address if the site moves. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Dhan Dispatch - Daman Group">
+<meta property="og:title" content="Dhan Dispatch - Daman Group">
+<meta property="og:description" content="Paddy transport trip entry (धान परिवहन ट्रिप एंट्री) - works on slow internet">
+<meta property="og:image" content="https://thetrucksguy.github.io/dhan-dispatch/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Dhan Dispatch logo">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <title>Dhan Dispatch - Daman Group</title>
 <style>
 /* Paddy theme - same colours in index.html and admin.html */
@@ -116,16 +128,42 @@ button.item{cursor:pointer}
 .foot{text-align:center;font-size:13px;color:#3c4733;margin:18px auto 0;background:rgba(255,251,236,.92);border-radius:12px;padding:8px 12px;max-width:600px}
 .foot.note{text-align:left;margin:0 0 10px;max-width:none}
 .foot a{color:var(--leaf-dark);font-weight:700}
+.foot .link{font-size:inherit;margin-left:6px}
+
+/* Screen size: phone (default) -> tablet -> computer */
+:root{--w:880px}
+.top{padding-left:max(14px,env(safe-area-inset-left),calc((100% - var(--w)) / 2 + 12px));padding-right:max(14px,env(safe-area-inset-right),calc((100% - var(--w)) / 2 + 12px))}
+main{max-width:var(--w)}
+.savebar .in{max-width:var(--w)}
+.savebar{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+@media (min-width:900px){.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));align-items:start}}
+@media (min-width:1100px){:root{--w:1180px}.grid{grid-template-columns:repeat(3,1fr)}.brand b{font-size:20px}.tabs button{font-size:15px}}
+@media (max-width:380px){
+  .top{gap:8px}.brand{gap:8px}.brand img{width:36px;height:36px}.brand b{font-size:15.5px;letter-spacing:.04em}.brand small{font-size:11px}
+  .pill{padding:2px 6px;font-size:11px}.pill .hi{font-size:9.5px}
+  main{padding-left:8px;padding-right:8px}fieldset.sec{padding:6px 10px 12px}
+  .tabs{gap:3px;padding:4px}.tabs button{font-size:12.5px;padding:7px 2px}.tabs .hi{font-size:10.5px}
+  .save{font-size:15px}.clear{padding:0 9px}
+  .installbar{gap:8px;padding:8px}.installbar img{width:34px;height:34px}.installbar .ib-go{padding:9px 10px;font-size:13px}
+}
+/* phone turned sideways: give the form more room */
+@media (max-height:520px) and (orientation:landscape){.top{position:static}.save,.clear{height:46px}.savebar{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}main{padding-bottom:100px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="brand"><img src="logo-96.png" alt="Daman Group" width="42" height="42"><div><b>DHAN DISPATCH</b><small>Daman Group · <span class="nw">Paddy Transport (धान परिवहन)</span></small></div></div>
+  <div class="brand"><img src="logo-128.png" alt="Dhan Dispatch logo" width="42" height="42"><div><b>DHAN DISPATCH</b><small>Daman Group · <span class="nw">Paddy Transport (धान परिवहन)</span></small></div></div>
   <span class="pill ok" id="netPill">● Online <span class="hi">(ऑनलाइन)</span></span>
 </header>
 
 <main>
+  <div class="installbar" id="installBar" hidden>
+    <img src="logo-128.png" alt="" width="40" height="40">
+    <div class="ib-t"><b>Download App</b><small>(ऐप डाउनलोड करें)<span class="ib-more"> · Free · opens from home screen · works without internet</span></small></div>
+    <button type="button" class="ib-go" data-install>📲 Download</button>
+    <button type="button" class="ib-x" data-install-hide aria-label="Hide for 7 days (छुपाएँ)" title="Hide (छुपाएँ)">✕</button>
+  </div>
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="new" aria-selected="true">➕ New Trip <small class="hi">(नई ट्रिप)</small></button>
     <button role="tab" data-tab="open" aria-selected="false">🚚 Running <small class="hi">(चालू)</small> <span class="n" id="openN"></span></button>
@@ -160,12 +198,13 @@ button.item{cursor:pointer}
     <div class="list" id="mineList"></div>
   </section>
 
-  <p class="foot">Even without internet, entries stay saved on the phone and go to the sheet automatically when internet returns <span class="hi">(नेट न हो तो भी एंट्री फोन में सेव रहती है)</span>.<br><a href="admin.html">Admin Panel <span class="hi">(एडमिन)</span> →</a> <span id="installWrap" hidden>· <button class="link" id="installBtn" type="button">📲 Install App <span class="hi">(ऐप इंस्टॉल करें)</span></button></span><br><b>Daman Group</b> · Daman Mandeep Roadline Pvt Ltd, Rajnandgaon</p>
+  <p class="foot">Even without internet, entries stay saved on the phone and go to the sheet automatically when internet returns <span class="hi">(नेट न हो तो भी एंट्री फोन में सेव रहती है)</span>.<br><a href="admin.html">Admin Panel <span class="hi">(एडमिन)</span> →</a> <button class="link" type="button" data-install hidden>📲 Download App <span class="hi">(ऐप डाउनलोड)</span></button><br><b>Daman Group</b> · Daman Mandeep Roadline Pvt Ltd, Rajnandgaon</p>
 </main>
 <div id="lists" hidden></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script src="config.js"></script>
+<script src="install.js"></script>
 <script>
 (function () {
 'use strict';
@@ -914,9 +953,6 @@ if (API) { refreshInit(false, false); flush(true); }
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
   window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
 }
-var deferredInstall = null;
-window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; $('#installWrap').hidden = false; });
-$('#installBtn').addEventListener('click', function () { if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; $('#installWrap').hidden = true; } });
 })();
 </script>
 </body>

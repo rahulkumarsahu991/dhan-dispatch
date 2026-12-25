@@ -8,12 +8,14 @@ hai aur net milte hi apne aap sheet me chali jaati hai.
 
 | File | Kaam |
 |---|---|
-| `index.html` | Entry wala page (phone ke liye). 3 tab: New Trip, Running, My Entries |
+| `index.html` | Entry wala page (phone, tablet, computer sab par apne aap adjust). 3 tab: New Trip, Running, My Entries |
 | `admin.html` | Admin panel (PIN se khulta hai): Dashboard, Running Vehicles, All Trips, Report |
 | `config.js` | Yahan Apps Script ka URL daalna hai (ek line) |
 | `apps-script/Code.gs` | Google Sheet ke andar lagne wala code (server) |
-| `bg.svg`, `logo-96.png`, `icon-*.png`, `favicon-32.png` | Dhan ke khet wala background aur Daman Group ka logo (damangroup.in se) |
-| `sw.js`, `manifest.webmanifest` | Net ke bina app khulne ke liye, aur phone me "install" ke liye |
+| `bg.svg`, `logo-128.png`, `icon-*.png`, `favicon-*.png`, `apple-touch-icon.png` | Dhan ke khet wala background aur naya Dhan Dispatch logo (app icon, tab icon) |
+| `og-image.png` | WhatsApp par link bhejne par dikhne wala photo |
+| `install.js` | "📲 Download App" button (phone aur computer me app daalne ke liye) |
+| `sw.js`, `manifest.webmanifest`, `admin.webmanifest` | Net ke bina app khulne ke liye; entry app aur admin app alag-alag install hote hain |
 
 Data kahan se aata hai:
 - **Enter By naam** aur **gaadi number**: Dispatch wali sheet ka `CALLING SHEET` tab ("Caller Assigned" aur "Vehicle Number" column)
@@ -59,10 +61,18 @@ Sabse aasaan: GitHub Pages (jaise tyre app chal raha hai).
 
 Link sirf apni team ko dena, kyunki link wala koi bhi entry kar sakta hai.
 
-## Step 4: Phone me app jaisa lagao
+## Step 4: Phone me app download karo
 
-Chrome me link kholo → ⋮ menu → **Add to Home screen / Install app**. Ab icon se seedha khulega,
-aur net na ho tab bhi khulega.
+Link kholte hi upar **📲 Download App** ki patti dikhti hai (admin panel me upar peela button).
+- **Android / computer (Chrome, Edge):** Download dabao → Install. Phone me Dhan Dispatch ka icon aa jaata hai.
+- **iPhone:** Download dabane par steps dikhte hain: Safari me kholo → Share ⬆ → Add to Home Screen.
+- App ek baar daalne ke baad patti apne aap chhup jaati hai. ✕ dabaane par 7 din ke liye chhup jaati hai.
+- Admin panel se Download karoge to alag "Dhan Admin" app banega, jo seedha admin panel kholta hai.
+
+Play Store ki zaroorat nahi. App icon se seedha khulega, aur net na ho tab bhi khulega.
+
+**WhatsApp link photo:** `index.html` me `og:image` wali line me site ka pata
+`https://thetrucksguy.github.io/dhan-dispatch/` likha hai. Repository ka naam ya account alag ho to ye pata badal dena.
 
 ---
 

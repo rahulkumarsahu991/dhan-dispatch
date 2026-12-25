@@ -5,9 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2b5a1c">
 <meta name="robots" content="noindex,nofollow">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="admin.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dhan Admin">
 <title>Dhan Dispatch Admin - Daman Group</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -138,13 +142,34 @@ td.r,th.r{text-align:right}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#24361a;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 @media (max-width:900px){.lr{grid-template-columns:100px 1fr}.lr-r,.lr-d{grid-column:2;white-space:normal}}
 @media (max-width:640px){header{padding:12px 12px 0}main{padding:12px 12px 50px}nav button{padding:10px 11px;font-size:15px}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.filters{grid-template-columns:1fr 1fr}.f.grow{grid-column:1/-1}}
+/* Screen size: big computer screens keep the page centred, phones get bigger tap areas */
+header{padding-left:max(20px,env(safe-area-inset-left),calc((100% - 1480px) / 2));padding-right:max(20px,env(safe-area-inset-right),calc((100% - 1480px) / 2))}
+main{max-width:1520px;margin:0 auto}
+header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;font-weight:600}
+@media (min-width:641px) and (max-width:1000px){.tiles{grid-template-columns:repeat(4,1fr)}.tile .v{font-size:24px}}
+@media (max-width:640px){
+  header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+  .top{gap:8px 10px}.top img{width:38px;height:38px}h1{font-size:22px}
+  .top .sp{flex-basis:100%;height:0}
+  .top .hbtn{flex:1 1 calc(50% - 5px);text-align:center;padding:9px 8px}
+}
+@media (max-width:380px){
+  main{padding-left:8px;padding-right:8px}
+  h1{font-size:19px}.co{font-size:11.5px}.asof{font-size:12px}
+  .top .hbtn{font-size:13px;padding:8px 6px}
+  nav button{padding:9px 8px;font-size:14px}
+}
+@media (max-width:340px){
+  .filters{grid-template-columns:1fr}
+  .tile .v{font-size:21px}
+}
 @media (prefers-reduced-motion:reduce){.lr.blink,tr.blink td{animation:none;background-color:#fbe0dc}.dot{animation:none}}
 </style>
 </head>
 <body>
 <div id="gate" hidden>
   <form id="gateForm" novalidate>
-    <h2><img src="logo-96.png" alt="Daman Group">Dhan Dispatch Admin</h2>
+    <h2><img src="logo-128.png" alt="Dhan Dispatch logo">Dhan Dispatch Admin</h2>
     <p class="co">Daman Group · Daman Mandeep Roadline Pvt Ltd</p>
     <p>Enter PIN to open the admin panel <span class="hi">(एडमिन पैनल खोलने के लिए PIN डालें)</span></p>
     <input id="gatePin" type="password" inputmode="numeric" autocomplete="off" aria-label="PIN" placeholder="PIN" maxlength="20">
@@ -156,12 +181,13 @@ td.r,th.r{text-align:right}
 
 <header>
   <div class="top">
-    <img src="logo-96.png" alt="Daman Group">
+    <img src="logo-128.png" alt="Dhan Dispatch logo">
     <div class="ttl"><h1>Dhan Dispatch · Admin</h1><span class="co">Daman Group · Paddy Transport (धान परिवहन)</span></div>
     <span class="asof" id="asof"></span>
     <span class="sp"></span>
     <button class="hbtn" id="refresh" type="button">↻ Refresh</button>
     <a class="hbtn" href="index.html">Entry App <span class="hi">(एंट्री)</span></a>
+    <button class="hbtn dl" type="button" data-install hidden>📲 Download App <span class="hi">(ऐप)</span></button>
     <button class="hbtn" id="logout" type="button">Logout</button>
   </div>
   <nav role="tablist" id="tabs">
@@ -235,6 +261,7 @@ td.r,th.r{text-align:right}
 <div id="tip" hidden></div>
 
 <script src="config.js"></script>
+<script src="install.js"></script>
 <script>
 (function () {
 'use strict';
