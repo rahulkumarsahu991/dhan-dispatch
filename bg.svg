@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff1cf"/>
+      <stop offset=".45" stop-color="#f3f5dc"/>
+      <stop offset="1" stop-color="#dcecc0"/>
+    </linearGradient>
+    <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd76e" stop-opacity=".95"/>
+      <stop offset=".55" stop-color="#ffd76e" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#ffd76e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="rows" width="22" height="12" patternUnits="userSpaceOnUse">
+      <path d="M4 12 6 3M11 12V1M18 12 16 3" stroke="#3f7a25" stroke-width="1.6" stroke-linecap="round" opacity=".45" fill="none"/>
+    </pattern>
+    <pattern id="rowsFar" width="14" height="7" patternUnits="userSpaceOnUse">
+      <path d="M3 7 4 2M7 7V1M11 7 10 2" stroke="#4f8a30" stroke-width="1" stroke-linecap="round" opacity=".35" fill="none"/>
+    </pattern>
+    <symbol id="stalk" viewBox="0 0 60 170" overflow="visible">
+      <path d="M30 170C30 125 31 82 37 50C41 30 49 18 57 26" stroke="#b9862a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+      <path d="M30 160C20 130 10 112 -2 96" stroke="#5f9a34" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <path d="M31 150C42 124 52 110 64 100" stroke="#6ea83d" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g fill="#e6b53c" stroke="#b07e22" stroke-width=".8">
+        <ellipse cx="35" cy="56" rx="2.8" ry="6" transform="rotate(-25 35 56)"/>
+        <ellipse cx="41" cy="54" rx="2.8" ry="6" transform="rotate(30 41 54)"/>
+        <ellipse cx="37" cy="44" rx="2.8" ry="6" transform="rotate(-20 37 44)"/>
+        <ellipse cx="44" cy="42" rx="2.8" ry="6" transform="rotate(40 44 42)"/>
+        <ellipse cx="41" cy="33" rx="2.8" ry="6" transform="rotate(-5 41 33)"/>
+        <ellipse cx="48" cy="31" rx="2.8" ry="6" transform="rotate(55 48 31)"/>
+        <ellipse cx="47" cy="23" rx="2.6" ry="5.6" transform="rotate(20 47 23)"/>
+        <ellipse cx="54" cy="22" rx="2.6" ry="5.6" transform="rotate(75 54 22)"/>
+        <ellipse cx="57" cy="30" rx="2.5" ry="5.4" transform="rotate(150 57 30)"/>
+      </g>
+    </symbol>
+  </defs>
+
+  <rect width="1440" height="900" fill="url(#sky)"/>
+  <circle cx="1150" cy="170" r="150" fill="url(#sun)"/>
+  <circle cx="1150" cy="170" r="54" fill="#ffd261" opacity=".8"/>
+
+  <!-- door ke pahad aur ped -->
+  <path d="M0 400C140 360 260 372 380 392S620 350 760 372 1020 344 1160 366 1360 356 1440 372V520H0Z" fill="#c4dca3"/>
+  <g fill="#9fc27c">
+    <circle cx="210" cy="378" r="22"/><circle cx="236" cy="372" r="17"/>
+    <circle cx="905" cy="360" r="20"/><circle cx="930" cy="366" r="15"/>
+    <circle cx="1290" cy="362" r="18"/>
+  </g>
+
+  <!-- dhan ke khet (seedhi wale khet) with medh -->
+  <path d="M0 448C300 420 600 470 900 440S1300 420 1440 446V900H0Z" fill="#b2d585"/>
+  <path d="M0 448C300 420 600 470 900 440S1300 420 1440 446V900H0Z" fill="url(#rowsFar)"/>
+  <path d="M0 448C300 420 600 470 900 440S1300 420 1440 446" stroke="#efe2b0" stroke-width="5" fill="none"/>
+
+  <path d="M0 528C350 498 700 552 1050 512S1350 506 1440 522V900H0Z" fill="#98c768"/>
+  <path d="M0 528C350 498 700 552 1050 512S1350 506 1440 522V900H0Z" fill="url(#rowsFar)"/>
+  <path d="M0 528C350 498 700 552 1050 512S1350 506 1440 522" stroke="#ecdca5" stroke-width="6" fill="none"/>
+
+  <!-- kachchi sadak aur dhan ki gaadi -->
+  <path d="M-20 640C220 600 420 560 640 540S980 520 1100 512L1110 524C990 534 820 552 660 568S260 640 40 700Z" fill="#e3cf99"/>
+  <g transform="translate(560 506)">
+    <rect x="0" y="6" width="62" height="28" rx="3" fill="#3d6b2c"/>
+    <path d="M6 6C14-6 50-6 58 6Z" fill="#d9a92f"/>
+    <rect x="62" y="14" width="24" height="20" rx="3" fill="#2f5a23"/>
+    <rect x="70" y="17" width="12" height="8" rx="1.5" fill="#cfe5f2"/>
+    <circle cx="16" cy="36" r="6" fill="#2a2a2a"/><circle cx="48" cy="36" r="6" fill="#2a2a2a"/><circle cx="76" cy="36" r="6" fill="#2a2a2a"/>
+  </g>
+
+  <path d="M0 618C300 592 650 648 1000 606S1300 596 1440 616V900H0Z" fill="#84bb55"/>
+  <path d="M0 618C300 592 650 648 1000 606S1300 596 1440 616V900H0Z" fill="url(#rows)"/>
+  <path d="M0 618C300 592 650 648 1000 606S1300 596 1440 616" stroke="#e8d79c" stroke-width="7" fill="none"/>
+
+  <path d="M0 724C380 692 760 748 1100 706S1350 702 1440 716V900H0Z" fill="#70a845"/>
+  <path d="M0 724C380 692 760 748 1100 706S1350 702 1440 716V900H0Z" fill="url(#rows)"/>
+  <path d="M0 724C380 692 760 748 1100 706S1350 702 1440 716" stroke="#e3d092" stroke-width="8" fill="none"/>
+
+  <!-- aage ki pakki hui dhan ki baliyan -->
+  <path d="M0 830C300 812 700 842 1100 816S1360 812 1440 820V900H0Z" fill="#c9a33c"/>
+  <g>
+    <use xlink:href="#stalk" href="#stalk" x="-10" y="720" width="60" height="170"/>
+    <use xlink:href="#stalk" href="#stalk" x="40" y="740" width="54" height="150"/>
+    <use xlink:href="#stalk" href="#stalk" x="95" y="715" width="62" height="175"/>
+    <use xlink:href="#stalk" href="#stalk" x="150" y="745" width="52" height="148"/>
+    <use xlink:href="#stalk" href="#stalk" x="205" y="725" width="58" height="165"/>
+    <use xlink:href="#stalk" href="#stalk" x="1180" y="722" width="60" height="168"/>
+    <use xlink:href="#stalk" href="#stalk" x="1232" y="744" width="54" height="150"/>
+    <use xlink:href="#stalk" href="#stalk" x="1285" y="716" width="62" height="175"/>
+    <use xlink:href="#stalk" href="#stalk" x="1338" y="742" width="54" height="150"/>
+    <use xlink:href="#stalk" href="#stalk" x="1390" y="724" width="60" height="168"/>
+    <use xlink:href="#stalk" href="#stalk" x="300" y="760" width="48" height="135"/>
+    <use xlink:href="#stalk" href="#stalk" x="420" y="770" width="44" height="125"/>
+    <use xlink:href="#stalk" href="#stalk" x="560" y="764" width="46" height="130"/>
+    <use xlink:href="#stalk" href="#stalk" x="700" y="772" width="44" height="122"/>
+    <use xlink:href="#stalk" href="#stalk" x="840" y="762" width="46" height="132"/>
+    <use xlink:href="#stalk" href="#stalk" x="980" y="770" width="44" height="125"/>
+    <use xlink:href="#stalk" href="#stalk" x="1100" y="756" width="50" height="140"/>
+  </g>
+</svg>

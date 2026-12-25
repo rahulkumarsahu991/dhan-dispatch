@@ -1,0 +1,121 @@
+# Dhan Dispatch App - Setup Guide
+
+Gaadi kahan se kahan gayi (uparjan kendra se warehouse tak), uski entry phone se, seedhe
+Google Sheet ke **DISPATCH SHEET** tab me. Net slow ho ya na ho, entry phone me save rehti
+hai aur net milte hi apne aap sheet me chali jaati hai.
+
+## Is folder me kya hai
+
+| File | Kaam |
+|---|---|
+| `index.html` | Entry wala page (phone ke liye). 3 tab: Nayi Trip, Chalti, Meri Entry |
+| `admin.html` | Admin panel (PIN se khulta hai): dashboard, chalti gaadi, sab trips, report |
+| `config.js` | Yahan Apps Script ka URL daalna hai (ek line) |
+| `apps-script/Code.gs` | Google Sheet ke andar lagne wala code (server) |
+| `bg.svg`, `icon*.png`, `icon.svg` | Dhan ke khet wala background aur app ka icon |
+| `sw.js`, `manifest.webmanifest` | Net ke bina app khulne ke liye, aur phone me "install" ke liye |
+
+Data kahan se aata hai:
+- **Enter By naam** aur **gaadi number**: Dispatch wali sheet ka `CALLING SHEET` tab ("Caller Assigned" aur "Vehicle Number" column)
+- **Driver naam, ID, phone**: attendance sheet ka `All Month Attendace` tab. Gaadi chunte hi, us gaadi par aaj (ya pichhle 10 din me sabse naya) jo driver tha, wo apne aap bhar jaata hai
+- **Entry jaati hai**: Dispatch wali sheet ka `DISPATCH SHEET` tab, agli khali row me
+
+---
+
+## Step 1: Google Sheet me code lagao (10 minute, sirf ek baar)
+
+1. Wo Google Sheet kholo jisme `DISPATCH SHEET` aur `CALLING SHEET` tab hain (edit wala link, published wala nahi).
+2. Upar menu: **Extensions → Apps Script**.
+3. Jo code pehle se dikhe use poora hata do. `apps-script/Code.gs` file Notepad me kholo, sab copy karo, wahan paste karo.
+4. Code me upar `ADMIN_PIN: '1234'` dikhega. **1234 ko apne PIN se badlo.** Phir 💾 Save dabao.
+5. Upar function wale dropdown me **testSetup** chuno aur **▶ Run** dabao.
+   - Google permission maangega: **Review permissions → apna account chuno**.
+   - "Google hasn't verified this app" aaye to: **Advanced → Go to ... (unsafe) → Allow**. (Ye aapka khud ka code hai, isliye ye message aata hai.)
+   - Neeche "Execution log" me columns, Enter By naam, gaadi aur driver ki ginti dikhegi. "DHYAN DO" likha aaye to wo padho.
+6. Upar right me **Deploy → New deployment**.
+   - ⚙️ (Select type) → **Web app**
+   - Execute as: **Me**
+   - Who has access: **Anyone**
+   - **Deploy** dabao, phir **Web app URL** copy karo (`https://script.google.com/macros/s/.../exec`).
+
+## Step 2: URL ko config.js me daalo
+
+`config.js` Notepad me kholo. Is line me dono `'` ke beech URL paste karo:
+
+```
+window.DHAN_API_URL = 'https://script.google.com/macros/s/XXXXXXXX/exec';
+```
+
+Save karo.
+
+## Step 3: Website online karo (taaki sab phone par khule)
+
+Sabse aasaan: GitHub Pages (jaise tyre app chal raha hai).
+1. github.com par naya repository banao, jaise `dhan-dispatch`.
+2. **Add file → Upload files**: is folder ki saari files daalo, **`apps-script` folder ko chhod kar** (usme admin PIN likha hai).
+3. Repository **Settings → Pages → Branch: main → Save**. 1-2 minute baad link milega, jaise
+   `https://<aapka-naam>.github.io/dhan-dispatch/`
+4. Entry ke liye ye link team ko do. Admin panel: link ke aage `admin.html` lagao.
+
+Link sirf apni team ko dena, kyunki link wala koi bhi entry kar sakta hai.
+
+## Step 4: Phone me app jaisa lagao
+
+Chrome me link kholo → ⋮ menu → **Add to Home screen / Install app**. Ab icon se seedha khulega,
+aur net na ho tab bhi khulega.
+
+---
+
+## Roz kaise chalana hai
+
+**Nayi trip (gaadi load hokar nikli):**
+1. Vehicle No likho ya list se chuno. Driver ka naam, ID, phone apne aap aa jaata hai.
+   Ek gaadi par 2 driver mile to neeche chip dikhengi, sahi wala tap karo.
+2. Enter By me apna naam chuno (agli baar yaad rehta hai).
+3. Gate pass, QTY, jila, kahan se, kahan tak, hamal toli bharo. Trip start date/time pehle se bhara hota hai.
+4. **SAVE KARO**. Upar "⏳ baaki" dikhe to matlab entry phone me hai, net aate hi jayegi.
+
+**Trip khatam (gaadi warehouse pahunch gayi):**
+1. **Chalti** tab → gaadi par tap karo.
+2. **✔ Trip Poori Hui** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.
+3. **UPDATE KARO**. Sirf badle hue box sheet me jaate hain.
+
+**Meri Entry** tab: har entry ka haal (⏳ Baaki / ✔ Sheet me / ⚠ Galti). Jo entry abhi sheet me
+nahi gayi, use badal bhi sakte ho.
+
+## Kuch zaroori baatein
+
+- **Formula wale column**: sheet ki row 2 me jis column me formula hai (jaise BAG, QTY IN MT),
+  app usme kuch nahi likhta, aur nayi row me wahi formula upar se copy kar deta hai. Box me
+  "Sheet ke formula se apne aap" likha dikhega.
+- **Double entry nahi hogi**: net beech me toot jaye aur entry dobara jaye, to bhi sheet me ek hi
+  row banti hai. Iske liye sheet me ek chhupa hua tab `APP LOG` apne aap banta hai. Use mat mitana.
+- **Trip Number**: DT00001, DT00002 ... apne aap. Sr No. bhi apne aap.
+- **Dropdown**: sheet me TRIP STATUS, VEHICLE STATUS ya HAMALI PAYMENT STATUS par dropdown
+  (data validation) laga ho to app wahi options dikhata hai.
+- Naya column sheet me jodoge to app me uska box apne aap aa jayega (pehli row me naam hona chahiye).
+- App kholne par driver/gaadi ki nayi list aati hai (server par list 10 minute tak yaad rehti hai).
+  Attendance badli aur turant chahiye to Apps Script me `clearCache` Run karo.
+
+## Code badla to (Apps Script)
+
+Apps Script me code badalne ke baad: **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**.
+URL wahi rehta hai, config.js badalna nahi padta.
+
+Admin PIN baad me badalna ho: Apps Script me `setAdminPin` function me naya PIN likho, Run karo
+(isme naya deploy nahi chahiye).
+
+Website ki file (index.html, admin.html) badli to GitHub par dobara upload karo aur `sw.js` me
+`dd-v1` ko `dd-v2` kar do, taaki phones nayi file le lein. Phone par 2 baar app kholne par naya
+version aata hai.
+
+## Dikkat aaye to
+
+| Kya dikha | Kya karo |
+|---|---|
+| "Setup baaki hai" | config.js me URL nahi hai, ya purani file cache me hai. URL daalo, page 2 baar reload karo |
+| "Server se sahi jawab nahi aaya" | Deploy me "Who has access" **Anyone** rakho, naya version deploy karo |
+| "Tab nahi mila: DISPATCH SHEET" | Tab ka naam sheet me bilkul same hona chahiye (CONFIG me badal sakte ho) |
+| "Attendance sheet: ..." | Jis Google account se script deploy kiya, us account ke paas attendance sheet kholne ki permission honi chahiye |
+| Entry "⏳ Baaki" me ruki hai | Net check karo. Meri Entry → "Abhi bhejo" |
+| Admin "PIN galat hai" | Code.gs me ADMIN_PIN dekho. 15 baar galat PIN par 10 minute ke liye band ho jaata hai |

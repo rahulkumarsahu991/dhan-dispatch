@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f6b2a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dhan Dispatch">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Dhan Dispatch - Gaadi Entry</title>
+<style>
+:root{--green:#2f6b2a;--green2:#3f8a33;--leaf:#6ea83d;--gold:#d9a520;--gold2:#f2c94c;--earth:#7a5a2b;--ink:#1f2a1a;--muted:#5f6b55;--line:#d6dcc4;--card:rgba(255,253,246,.96);--field:#fff;--bad:#b3261e;--warn:#9a6500;--ok:#2e7d32;
+--font:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Nirmala UI",sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:400 15px/1.45 var(--font);color:var(--ink);background:#e6efd3;min-height:100vh;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:url(bg.svg) center bottom/cover no-repeat,linear-gradient(#fff1cf,#dcecc0)}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+
+.top{position:sticky;top:0;z-index:20;background:rgba(255,250,235,.93);border-bottom:1px solid #e6dcb8;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;flex:1}
+.brand img{width:36px;height:36px;border-radius:9px;flex:none}
+.brand b{display:block;font-size:18px;letter-spacing:.06em;color:var(--green);line-height:1.1}
+.brand small{display:block;color:var(--muted);font-size:12px}
+.net{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;white-space:nowrap}
+.pill{border-radius:999px;padding:4px 10px;border:1px solid currentColor;background:#fff}
+.pill.ok{color:var(--ok)}.pill.slow{color:var(--warn)}.pill.off{color:var(--bad)}
+.pill.q{color:#fff;background:var(--warn);border-color:var(--warn)}
+
+main{max-width:880px;margin:0 auto;padding:12px 12px 130px}
+.tabs{display:flex;gap:6px;background:rgba(255,255,255,.82);border:1px solid #e1dabd;border-radius:14px;padding:5px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;border-radius:10px;padding:10px 6px;font-weight:700;font-size:14.5px;color:var(--muted)}
+.tabs button[aria-selected="true"]{background:var(--green);color:#fff;box-shadow:0 2px 6px rgba(47,107,42,.35)}
+.tabs .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--gold);color:#2b2205;font-size:12px;padding:0 6px;margin-left:3px}
+.tabs .n:empty{display:none}
+
+.banner{border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid}
+.banner.warn{background:#fff6dd;border-color:#ecd08a;color:#5c4300}
+.banner.info{background:#eef6e6;border-color:#c5dcb0;color:#2b4a1f}
+.banner.bad{background:#fdecea;border-color:#f0b7b2;color:#7c1d16}
+.banner button{margin-left:auto;border:1px solid currentColor;background:#fff;border-radius:8px;padding:5px 12px;font-weight:600;font-size:13px}
+
+.modebar{background:var(--gold2);color:#2b2205;border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.modebar b{font-size:16px}
+.modebar .sp{flex:1}
+.modebar button{border:0;border-radius:9px;padding:8px 12px;font-weight:700;background:#fff}
+.modebar .done{background:var(--green);color:#fff}
+
+fieldset.sec{border:1px solid #e4dcc0;background:var(--card);border-radius:16px;margin:0 0 12px;padding:6px 14px 14px;box-shadow:0 2px 12px rgba(60,80,30,.08);min-width:0}
+legend{font-weight:800;color:var(--green);font-size:15.5px;padding:0 6px;background:var(--card);border-radius:8px}
+legend small{font-weight:500;color:var(--muted);font-size:12.5px;margin-left:4px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media (min-width:640px){.grid{grid-template-columns:1fr 1fr}.fld.wide{grid-column:1/-1}}
+.fld{display:flex;flex-direction:column;gap:4px;min-width:0}
+.fld label{font-weight:700;font-size:13.5px;color:#34412b;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px}
+.fld label small{font-weight:500;color:var(--muted);font-size:12px}
+.req{color:var(--bad);font-style:normal}
+.fld input,.fld select{width:100%;height:48px;border:1.5px solid #cbd5b5;border-radius:11px;background:var(--field);padding:0 12px;font-size:16px;min-width:0;-webkit-appearance:none;appearance:none}
+.fld select{background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232f6b2a' stroke-width='2' fill='none'/%3E%3C/svg%3E") right 12px center no-repeat;padding-right:32px}
+.fld input:focus,.fld select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(63,138,51,.18);outline:0}
+.fld input.auto{background:#f1f3e8;border-style:dashed;color:#55604b}
+.fld input.bad,.fld select.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,38,30,.15)}
+.fld .other{margin-top:6px}
+.row2{display:flex;gap:6px}
+.row2 input{flex:1}
+.now{flex:none;border:1.5px solid #cbd5b5;background:#f6f8ef;border-radius:11px;padding:0 12px;font-weight:700;font-size:13px;color:var(--green)}
+.help{font-size:13px;color:var(--muted);min-height:0}
+.help:empty{display:none}
+.help .w{color:var(--warn);font-weight:600}
+.help .g{color:var(--ok);font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chips button{border:1px solid #c9d3b0;background:#fff;border-radius:999px;padding:5px 11px;font-size:13px}
+.chips button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
+.link{border:0;background:none;color:var(--green);font-weight:700;text-decoration:underline;padding:0;font-size:13px}
+
+.savebar{position:fixed;left:0;right:0;bottom:0;z-index:15;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(rgba(255,250,235,0),rgba(255,250,235,.95) 35%)}
+.savebar .in{max-width:880px;margin:0 auto;display:flex;gap:8px}
+.save{flex:1;height:56px;border:0;border-radius:14px;background:linear-gradient(#3f8a33,#2f6b2a);color:#fff;font-size:18px;font-weight:800;letter-spacing:.05em;box-shadow:0 4px 14px rgba(47,107,42,.4)}
+.save:active{transform:translateY(1px)}
+.clear{flex:none;height:56px;border:1.5px solid #cbd5b5;border-radius:14px;background:#fff;padding:0 14px;font-weight:700;color:var(--muted)}
+
+.toolbar{display:flex;gap:8px;margin-bottom:10px}
+.toolbar input{flex:1;height:46px;border:1.5px solid #cbd5b5;border-radius:11px;padding:0 12px;font-size:16px;background:#fff;min-width:0}
+.toolbar button{border:1.5px solid #cbd5b5;border-radius:11px;background:#fff;padding:0 14px;font-weight:700;color:var(--green)}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{background:var(--card);border:1px solid #e4dcc0;border-radius:14px;padding:11px 13px;box-shadow:0 1px 6px rgba(60,80,30,.07);display:flex;flex-direction:column;gap:4px;text-align:left;width:100%}
+button.item{cursor:pointer}
+.item .h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.item .veh{font-weight:800;font-size:17px;letter-spacing:.04em}
+.item .tno{font-size:12.5px;font-weight:700;color:var(--green);background:#e8f2dc;border-radius:6px;padding:1px 7px}
+.item .sub{font-size:13.5px;color:#3c4733}
+.item .meta{font-size:12.5px;color:var(--muted)}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+.item .acts button{border:1px solid #c9d3b0;background:#fff;border-radius:9px;padding:6px 12px;font-weight:600;font-size:13px}
+.st{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
+.st.pending{background:#fff1cc;color:#7a5200}.st.sending{background:#e3eefc;color:#1f4f8f}.st.sent{background:#e3f3e1;color:#1e6a22}.st.error{background:#fde2df;color:#8c1d15}
+.late{color:var(--bad);font-weight:700}
+.empty{background:var(--card);border-radius:14px;padding:22px;text-align:center;color:var(--muted);border:1px dashed #d4ccaa}
+
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;width:min(94vw,520px);pointer-events:none}
+.t{background:#22301c;color:#fff;border-radius:12px;padding:10px 14px;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:tin .2s ease-out}
+.t.good{background:#1e6a22}.t.bad{background:#8c1d15}.t.warn{background:#7a5200}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.foot{text-align:center;font-size:13px;color:#3c4733;margin:18px auto 0;background:rgba(255,250,235,.9);border-radius:12px;padding:8px 12px;max-width:560px}
+.foot.note{text-align:left;margin:0 0 10px;max-width:none}
+.foot a{color:var(--green);font-weight:700}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><img src="icon.svg" alt="" width="36" height="36"><div><b>DHAN DISPATCH</b><small>धान परिवहन · गाड़ी एंट्री</small></div></div>
+  <div class="net"><span class="pill q" id="qPill" hidden></span><span class="pill ok" id="netPill">● Online</span></div>
+</header>
+
+<main>
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="new" aria-selected="true">➕ Nayi Trip</button>
+    <button role="tab" data-tab="open" aria-selected="false">🚚 Chalti <span class="n" id="openN"></span></button>
+    <button role="tab" data-tab="mine" aria-selected="false">📋 Meri Entry <span class="n" id="mineN"></span></button>
+  </nav>
+
+  <div id="banners"></div>
+
+  <section id="v-new">
+    <div class="modebar" id="modebar" hidden>
+      <b id="modeTitle"></b><span class="sp"></span>
+      <button type="button" class="done" id="finishTrip">✔ Trip Poori Hui</button>
+      <button type="button" id="cancelEdit">✕ Wapas</button>
+    </div>
+    <form id="form" novalidate autocomplete="off">
+      <div id="fields"></div>
+      <div class="savebar"><div class="in">
+        <button type="button" class="clear" id="clearBtn">Saaf</button>
+        <button type="submit" class="save" id="saveBtn">✔ SAVE KARO</button>
+      </div></div>
+    </form>
+  </section>
+
+  <section id="v-open" hidden>
+    <div class="toolbar"><input type="search" id="openSearch" placeholder="Gaadi / trip / driver dhoondo" aria-label="Dhoondo"><button type="button" id="openRefresh">↻ Refresh</button></div>
+    <p class="foot note">Jo trip abhi poori nahi hui. Trip par tap karo aur end time / status bharo.</p>
+    <div class="list" id="openList"></div>
+  </section>
+
+  <section id="v-mine" hidden>
+    <div class="toolbar"><button type="button" id="sendNow" style="flex:1">⇪ Baaki entry abhi bhejo</button></div>
+    <div class="list" id="mineList"></div>
+  </section>
+
+  <p class="foot">Net na ho to bhi entry phone me save rehti hai aur net aate hi apne aap sheet me chali jaati hai.<br><a href="admin.html">Admin panel →</a> <span id="installWrap" hidden>· <button class="link" id="installBtn" type="button">📲 App install karo</button></span></p>
+</main>
+<div id="lists" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+'use strict';
+var API = String(window.DHAN_API_URL || '').trim();
+var $ = function (s) { return document.querySelector(s); };
+var LS = {
+  get: function (k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set: function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+  del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
+};
+var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+var norm = function (h) { return String(h == null ? '' : h).replace(/\s+/g, ' ').trim().toUpperCase(); };
+var normVeh = function (v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
+var DONE_RE = /COMPLET|CANCEL|DONE|CLOSE|FINISH|UNLOADED|पूर्ण|खत्म|रद्द/i;
+var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+var today = function () { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+var nowTime = function () { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
+
+// Sheet ke columns (agar server se list na aaye to yahi use honge)
+var DEFAULT_HEADERS = ['Sr No.', 'Vehicle No', 'Trip Number (Auto)', 'Driver(Auto)', 'Driver ID', 'Enter By', 'Driver Phone(Auto)', 'गेट पास न.', 'TO क्र.', 'QTY.', 'BAG', 'गेट पास दिनांक', 'LOCTION (JILA)', 'उपार्जन केन्द्र (FROM)', 'संग्रहण केन्द्र (TO)', 'HAMAL TOLI NAME', 'Trip Start Date', 'Trip Start Time', 'Trip End Date', 'Trip End Time', 'TRIP STATUS', 'VEHICLE STATUS', 'QTY IN MT', 'HAMALI PAYMENT STATUS'];
+
+// Har column ka box kaisa ho (naam se pehchaan)
+var SPECS = [
+  [/^SR\.? ?NO/, { sec: 0, role: 'sr', auto: 1, hint: 'क्रमांक' }],
+  [/^VEHICLE ?(NO|NUMBER)/, { sec: 0, role: 'veh', req: 1, caps: 1, hint: 'गाड़ी नंबर' }],
+  [/^TRIP ?(NUMBER|NO)/, { sec: 0, role: 'trip', auto: 1, hint: 'ट्रिप नंबर' }],
+  [/^ENTER(ED)? ?BY/, { sec: 0, role: 'by', req: 1, hint: 'एंट्री करने वाला' }],
+  [/^DRIVER ?(\(AUTO\)|NAME|NAME ?\(AUTO\))?$/, { sec: 0, role: 'dname', caps: 1, hint: 'ड्राइवर का नाम' }],
+  [/^DRIVER ?ID/, { sec: 0, role: 'did', caps: 1, hint: 'ड्राइवर आईडी' }],
+  [/^DRIVER ?(PHONE|MOBILE|NUMBER)/, { sec: 0, role: 'dph', type: 'tel', hint: 'ड्राइवर फोन' }],
+  [/गेट ?पास ?न|GATE ?PASS ?(NO|NUM)/, { sec: 1, caps: 1, hint: 'Gate pass no.' }],
+  [/^T\.?O\.? ?(क्र|KR|NO|NUM)/, { sec: 1, caps: 1, hint: 'T.O. number' }],
+  [/गेट ?पास ?(दिनांक|तारीख)|GATE ?PASS ?DATE/, { sec: 1, type: 'date', hint: 'Gate pass date' }],
+  [/^QTY\.?$|^QUANTITY$|^मात्रा$/, { sec: 1, type: 'num', role: 'qty', hint: 'मात्रा' }],
+  [/^BAGS?\.?$|^बोरी/, { sec: 1, type: 'int', hint: 'बोरी' }],
+  [/QTY ?IN ?MT|^MT$/, { sec: 1, type: 'num', role: 'mt', hint: 'मात्रा (MT)' }],
+  [/^LOC?A?TION|JILA|जिला/, { sec: 2, caps: 1, hint: 'जिला' }],
+  [/\(FROM\)|^FROM\b/, { sec: 2, caps: 1, role: 'from', hint: 'उपार्जन केन्द्र - कहाँ से' }],
+  [/\(TO\)|^TO$/, { sec: 2, caps: 1, role: 'to', hint: 'संग्रहण केन्द्र / वेयरहाउस - कहाँ तक' }],
+  [/^HAMALI ?PAYMENT/, { sec: 3, type: 'sel', role: 'hpay', opts: ['PENDING', 'PAID'], hint: 'हमाली भुगतान' }],
+  [/HAMAL ?TOLI/, { sec: 2, caps: 1, hint: 'हमाल टोली' }],
+  [/^TRIP ?START ?DATE/, { sec: 3, type: 'date', role: 'sdate', hint: 'ट्रिप शुरू तारीख' }],
+  [/^TRIP ?START ?TIME/, { sec: 3, type: 'time', role: 'stime', hint: 'ट्रिप शुरू समय' }],
+  [/^TRIP ?END ?DATE/, { sec: 3, type: 'date', role: 'edate', hint: 'ट्रिप खत्म तारीख' }],
+  [/^TRIP ?END ?TIME/, { sec: 3, type: 'time', role: 'etime', hint: 'ट्रिप खत्म समय' }],
+  [/^TRIP ?STATUS/, { sec: 3, type: 'sel', role: 'tstat', opts: ['RUNNING', 'COMPLETED', 'CANCELLED'], hint: 'ट्रिप की स्थिति' }],
+  [/^VEHICLE ?STATUS/, { sec: 3, type: 'sel', role: 'vstat', opts: ['LOADING', 'LOADED', 'RUNNING', 'UNLOADING', 'EMPTY', 'HALTED', 'BREAKDOWN'], hint: 'गाड़ी की स्थिति' }],
+  [/DATE|दिनांक|तारीख/, { sec: 4, type: 'date' }],
+  [/TIME|समय/, { sec: 4, type: 'time' }]
+];
+var SECS = [
+  ['🚛', 'Gaadi aur Driver', 'गाड़ी और ड्राइवर'],
+  ['📄', 'Gate Pass aur Maal', 'गेट पास और माल'],
+  ['📍', 'Kahan se → Kahan tak', 'कहाँ से → कहाँ तक'],
+  ['⏱️', 'Trip Time aur Status', 'समय और स्थिति'],
+  ['➕', 'Baaki Jankari', 'बाकी जानकारी']
+];
+function specFor(k) {
+  for (var i = 0; i < SPECS.length; i++) if (SPECS[i][0].test(k)) return SPECS[i][1];
+  return { sec: 4 };
+}
+
+/* ---------- state ---------- */
+var INIT = LS.get('dd_init', null);
+var ENTRIES = LS.get('dd_entries', []);
+var META, FIELDS = [], F = {}, MODE = { kind: 'new' };
+var DEV = LS.get('dd_dev', '') || (function () { var d = Math.random().toString(36).slice(2, 8); LS.set('dd_dev', d); return d; })();
+
+function metaFrom(init) {
+  if (init && init.headers && init.headers.length) {
+    return { headers: init.headers, keys: init.keys || init.headers.map(norm), formulaCols: init.formulaCols || [], options: init.options || {}, suggest: init.suggest || {} };
+  }
+  return { headers: DEFAULT_HEADERS, keys: DEFAULT_HEADERS.map(norm), formulaCols: [], options: {}, suggest: {} };
+}
+META = metaFrom(INIT);
+function saveEntries() {
+  // purani bheji hui entries hatao (sirf aakhri 150 rakho), baaki kabhi mat hatao
+  var sent = ENTRIES.filter(function (e) { return e.status === 'sent'; });
+  if (sent.length > 150) {
+    var drop = sent.slice(0, sent.length - 150).map(function (e) { return e.id; });
+    ENTRIES = ENTRIES.filter(function (e) { return drop.indexOf(e.id) < 0; });
+  }
+  if (!LS.set('dd_entries', ENTRIES)) toast('Phone ki memory full hai - purani entry hatao', 'bad');
+}
+function uid() { return Date.now().toString(36) + '-' + DEV + '-' + Math.random().toString(36).slice(2, 7); }
+
+/* ---------- form ---------- */
+function renderForm() {
+  var box = $('#fields');
+  box.innerHTML = '';
+  FIELDS = []; F = {};
+  var groups = SECS.map(function () { return []; });
+  META.keys.forEach(function (k, i) {
+    if (!k) return;
+    var sp = specFor(k);
+    groups[sp.sec].push({ i: i, k: k, h: META.headers[i], sp: sp, formula: META.formulaCols.indexOf(i) >= 0 });
+  });
+  groups.forEach(function (g, s) {
+    if (!g.length) return;
+    var fs = document.createElement('fieldset');
+    fs.className = 'sec';
+    fs.innerHTML = '<legend>' + SECS[s][0] + ' ' + SECS[s][1] + ' <small>' + SECS[s][2] + '</small></legend><div class="grid"></div>';
+    var grid = fs.querySelector('.grid');
+    g.forEach(function (f) { grid.appendChild(fieldEl(f)); FIELDS.push(f); if (f.sp.role && !F[f.sp.role]) F[f.sp.role] = f; });
+    box.appendChild(fs);
+  });
+  fillLists();
+  bindFieldEvents();
+}
+
+function fieldEl(f) {
+  var id = 'c' + f.i, sp = f.sp, w = document.createElement('div'), ctl;
+  w.className = 'fld';
+  var lab = '<label for="' + id + '">' + esc(f.h) + (sp.req ? ' <i class="req">*</i>' : '') + (sp.hint ? ' <small>' + esc(sp.hint) + '</small>' : '') + '</label>';
+  if (f.formula) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Sheet ke formula se apne aap">';
+  else if (sp.auto) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Save hone par apne aap banega">';
+  else if (sp.role === 'by') ctl = '<select id="' + id + '"></select><input id="' + id + 'x" class="other" placeholder="Apna naam likho" hidden>';
+  else if (sp.type === 'sel') ctl = '<select id="' + id + '"></select>';
+  else if (sp.type === 'date' || sp.type === 'time') ctl = '<div class="row2"><input id="' + id + '" type="' + sp.type + '"><button type="button" class="now" data-now="' + id + '">' + (sp.type === 'date' ? 'Aaj' : 'Abhi') + '</button></div>';
+  else if (sp.type === 'num' || sp.type === 'int') ctl = '<input id="' + id + '" type="text" inputmode="' + (sp.type === 'int' ? 'numeric' : 'decimal') + '" autocomplete="off">';
+  else if (sp.type === 'tel') ctl = '<input id="' + id + '" type="tel" inputmode="tel" autocomplete="off" maxlength="15">';
+  else {
+    var list = sp.role === 'veh' ? 'dl-veh' : sp.role === 'dname' ? 'dl-drv' : sp.role === 'did' ? 'dl-did' : 'dl' + f.i;
+    ctl = '<input id="' + id + '" type="text" autocomplete="off" spellcheck="false"' + (sp.caps ? ' autocapitalize="characters"' : '') + ' list="' + list + '">';
+  }
+  w.innerHTML = lab + ctl + '<div class="help" id="' + id + 'h"></div>';
+  f.el = w.querySelector('#' + id);
+  f.other = w.querySelector('#' + id + 'x');
+  f.help = w.querySelector('.help');
+  f.wrap = w;
+  return w;
+}
+
+function opt(v, label) { var o = document.createElement('option'); o.value = v; o.textContent = label == null ? v : label; return o; }
+function fillSelect(f) {
+  if (f.formula || f.sp.auto) return;
+  var cur = f.el.value;
+  f.el.innerHTML = '';
+  if (f.sp.role === 'by') {
+    var names = (INIT && INIT.callers) || [];
+    f.el.appendChild(opt('', '- Naam chuno -'));
+    names.forEach(function (n) { f.el.appendChild(opt(n)); });
+    f.el.appendChild(opt('__other', '✎ Doosra naam likho…'));
+  } else if (f.sp.type === 'sel') {
+    var list = META.options[f.i] || f.sp.opts || [];
+    f.el.appendChild(opt('', '- Chuno -'));
+    list.forEach(function (n) { f.el.appendChild(opt(n)); });
+  }
+  if (cur) setVal(f, cur);
+}
+function fillLists() {
+  var host = $('#lists'), html = '';
+  var dl = function (id, vals, labels) {
+    html += '<datalist id="' + id + '">';
+    vals.forEach(function (v, j) { html += '<option value="' + esc(v) + '"' + (labels ? ' label="' + esc(labels[j]) + '"' : '') + '></option>'; });
+    html += '</datalist>';
+  };
+  dl('dl-veh', (INIT && INIT.vehicles) || []);
+  var drv = (INIT && INIT.drivers) || [];
+  dl('dl-drv', drv.map(function (d) { return d[1]; }), drv.map(function (d) { return d[0] + ' · ' + d[2]; }));
+  dl('dl-did', drv.map(function (d) { return d[0]; }), drv.map(function (d) { return d[1]; }));
+  // purani entries + sheet se suggestions
+  FIELDS.forEach(function (f) {
+    if (f.formula || f.sp.auto || f.sp.type || f.sp.role === 'veh' || f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'by') return;
+    var seen = {}, vals = [];
+    (META.suggest[f.i] || []).concat(localVals(f.k)).forEach(function (v) { var u = String(v).toUpperCase(); if (v && !seen[u]) { seen[u] = 1; vals.push(v); } });
+    dl('dl' + f.i, vals.slice(0, 400));
+  });
+  host.innerHTML = html;
+  FIELDS.forEach(fillSelect);
+}
+function localVals(key) {
+  var out = [];
+  for (var i = ENTRIES.length - 1; i >= 0 && out.length < 60; i--) { var v = ENTRIES[i].data && ENTRIES[i].data[key]; if (v) out.push(v); }
+  return out;
+}
+
+function getVal(f) {
+  if (f.sp.role === 'by') return String(f.el.value === '__other' ? f.other.value : f.el.value).replace(/\s+/g, ' ').trim();
+  var v = String(f.el.value || '').trim();
+  if (f.sp.role === 'veh') return normVeh(v);
+  if (f.sp.type === 'num' || f.sp.type === 'int') return v.replace(/,/g, '').replace(/\s+/g, '');
+  if (f.sp.type === 'tel') return v.replace(/[^\d+]/g, '');
+  if (f.sp.caps) return v.replace(/\s+/g, ' ').toUpperCase();
+  return v.replace(/\s+/g, ' ');
+}
+function setVal(f, v) {
+  v = v == null ? '' : String(v);
+  if (f.el.tagName === 'SELECT') {
+    if (f.sp.role === 'by') {
+      if (!v) { f.el.value = ''; f.other.hidden = true; return; }
+      var has = Array.prototype.some.call(f.el.options, function (o) { return o.value === v && o.value !== '__other'; });
+      if (has) { f.el.value = v; f.other.hidden = true; f.other.value = ''; }
+      else { f.el.value = '__other'; f.other.hidden = false; f.other.value = v; }
+      return;
+    }
+    var m = Array.prototype.filter.call(f.el.options, function (o) { return o.value.toUpperCase() === v.toUpperCase(); })[0];
+    if (!m && v) { m = opt(v); f.el.appendChild(m); }
+    f.el.value = m ? m.value : '';
+    return;
+  }
+  f.el.value = v;
+}
+// sheet ki value ko box ke format me badlo
+function toInput(f, raw) {
+  var s = String(raw == null ? '' : raw).trim(), m;
+  if (!s) return '';
+  if (f.sp.type === 'date') {
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+    m = s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+    if (m) return m[3] + '-' + pad(+m[2]) + '-' + pad(+m[1]);
+    return '';
+  }
+  if (f.sp.type === 'time') {
+    m = s.match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*(AM|PM)?/i);
+    if (!m) return '';
+    var h = +m[1];
+    if (m[3]) { var pm = /PM/i.test(m[3]); if (pm && h < 12) h += 12; if (!pm && h === 12) h = 0; }
+    return pad(h) + ':' + m[2];
+  }
+  if (f.sp.type === 'num' || f.sp.type === 'int') return s.replace(/,/g, '');
+  return s;
+}
+
+function pickOpt(f, re) {
+  if (!f || f.el.tagName !== 'SELECT') return '';
+  var o = Array.prototype.filter.call(f.el.options, function (x) { return x.value && re.test(x.value); })[0];
+  return o ? o.value : '';
+}
+function setDefaults() {
+  if (F.sdate && !F.sdate.formula) setVal(F.sdate, today());
+  if (F.stime && !F.stime.formula) setVal(F.stime, nowTime());
+  if (F.tstat) setVal(F.tstat, pickOpt(F.tstat, /RUNNING|START|CHAL|ON ?GOING|TRANSIT/i));
+  if (F.hpay) setVal(F.hpay, pickOpt(F.hpay, /PENDING|BAKI|बाकी|UNPAID|DUE/i));
+  if (F.by) setVal(F.by, LS.get('dd_by', ''));
+}
+function snapshot() { var o = {}; FIELDS.forEach(function (f) { if (!f.formula && !f.sp.auto) o[f.k] = getVal(f); }); return o; }
+function restore(o) { FIELDS.forEach(function (f) { if (o && Object.prototype.hasOwnProperty.call(o, f.k) && !f.formula && !f.sp.auto) setVal(f, o[f.k]); }); }
+function clearForm() {
+  FIELDS.forEach(function (f) { if (f.el.tagName === 'SELECT') setVal(f, ''); else f.el.value = ''; f.el.classList.remove('bad'); f.help.innerHTML = ''; f.autoFilled = false; });
+  setDefaults();
+}
+
+function openNew(keepDraft) {
+  MODE = { kind: 'new' };
+  $('#modebar').hidden = true;
+  $('#saveBtn').textContent = '✔ SAVE KARO';
+  clearForm();
+  if (keepDraft) {
+    var d = LS.get('dd_draft', null);
+    if (d && d.data) { restore(d.data); if (F.veh) vehHelp(); }
+  }
+}
+function openUpdate(row, fromLocal) {
+  // row: [sheetRow, ...values]
+  var vals = {};
+  META.keys.forEach(function (k, i) { vals[k] = row[i + 1]; });
+  var trip = F.trip ? String(vals[F.trip.k] || '') : '';
+  var veh = F.veh ? normVeh(vals[F.veh.k]) : '';
+  MODE = { kind: 'update', row: row[0], tripNo: trip, veh: veh, orig: {}, local: fromLocal || null };
+  clearForm();
+  FIELDS.forEach(function (f) {
+    if (f.formula || f.sp.auto) { f.el.value = vals[f.k] == null ? '' : vals[f.k]; return; }
+    setVal(f, toInput(f, vals[f.k]));
+    MODE.orig[f.k] = getVal(f);
+  });
+  showMode('Trip update: ' + (trip || ('row ' + row[0])) + ' · ' + veh);
+  $('#saveBtn').textContent = '✔ UPDATE KARO';
+  setTab('new');
+  window.scrollTo(0, 0);
+}
+function openLocal(e) {
+  MODE = { kind: 'local', id: e.id };
+  clearForm();
+  restore(e.data);
+  if (F.trip) F.trip.el.value = '';
+  showMode('Entry badlo (abhi sheet me nahi gayi): ' + (e.veh || ''));
+  $('#saveBtn').textContent = '✔ SAVE KARO';
+  setTab('new');
+  window.scrollTo(0, 0);
+}
+function showMode(t) { $('#modeTitle').textContent = t; $('#modebar').hidden = false; $('#finishTrip').hidden = MODE.kind !== 'update' && MODE.kind !== 'local'; }
+
+function bindFieldEvents() {
+  FIELDS.forEach(function (f) {
+    f.el.addEventListener('input', function () { f.el.classList.remove('bad'); if (f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'dph') f.autoFilled = false; saveDraftSoon(); });
+    f.el.addEventListener('change', saveDraftSoon);
+  });
+  if (F.by) F.by.el.addEventListener('change', function () { F.by.other.hidden = F.by.el.value !== '__other'; if (!F.by.other.hidden) F.by.other.focus(); });
+  if (F.veh) {
+    F.veh.el.addEventListener('change', function () { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(true); });
+    F.veh.el.addEventListener('blur', function () { if (F.veh.el.value) { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(false); } });
+  }
+  if (F.dname) F.dname.el.addEventListener('change', function () { var d = findDriver('name', getVal(F.dname)); if (d) fillDriver(d, true, 'name'); });
+  if (F.did) F.did.el.addEventListener('change', function () { var d = findDriver('id', getVal(F.did)); if (d) fillDriver(d, true, 'id'); });
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-now]');
+  if (b) { var inp = document.getElementById(b.getAttribute('data-now')); inp.value = inp.type === 'date' ? today() : nowTime(); inp.dispatchEvent(new Event('input')); }
+});
+
+/* ---------- driver auto ---------- */
+function driverChoices(v) {
+  var out = [];
+  if (!INIT || !v) return out;
+  ((INIT.vehDrivers && INIT.vehDrivers[v]) || []).forEach(function (x) {
+    var d = INIT.drivers[x[0]];
+    if (d) out.push({ id: d[0], name: d[1], phone: d[2], when: x[1] });
+  });
+  var cv = INIT.callVeh && INIT.callVeh[v];
+  if (cv && !out.some(function (o) { return (o.id && o.id === cv[1]) || o.name === cv[0]; })) out.push({ name: cv[0], id: cv[1], phone: cv[2], when: 'calling' });
+  return out;
+}
+function whenText(w) {
+  if (w === 'calling') return 'calling sheet';
+  if (!w) return '';
+  var t = today().replace(/-/g, '');
+  return w === t ? 'aaj' : w.slice(6, 8) + '-' + w.slice(4, 6);
+}
+function findDriver(by, val) {
+  if (!INIT || !INIT.drivers || !val) return null;
+  val = String(val).toUpperCase().trim();
+  var d = INIT.drivers.filter(function (x) { return by === 'id' ? String(x[0]).toUpperCase() === val : String(x[1]).toUpperCase().replace(/\s+/g, ' ') === val; })[0];
+  return d ? { id: d[0], name: d[1], phone: d[2] } : null;
+}
+function fillDriver(d, onlyEmpty, skip) {
+  var put = function (f, v) { if (!f || f.formula || f.sp.auto || f.sp.role === skip) return; if (onlyEmpty && getVal(f) && !f.autoFilled) return; setVal(f, v || ''); f.autoFilled = true; };
+  put(F.dname, d.name); put(F.did, d.id); put(F.dph, d.phone);
+  saveDraftSoon();
+}
+function vehHelp(changed) {
+  var f = F.veh;
+  if (!f) return;
+  var v = getVal(f), h = '';
+  if (!v) { f.help.innerHTML = ''; return; }
+  var known = INIT && INIT.vehicles && INIT.vehicles.indexOf(v) >= 0;
+  if (INIT && INIT.vehicles && INIT.vehicles.length) h += known ? '<span class="g">✔ Gaadi list me hai</span>' : '<span class="w">⚠ Ye gaadi list me nahi hai - number check karo</span>';
+  var ch = driverChoices(v);
+  if (ch.length) {
+    var driverEmpty = !F.dname || !getVal(F.dname) || F.dname.autoFilled;
+    if (changed && driverEmpty) fillDriver(ch[0], false);
+    h += '<div>Driver (attendance): </div><div class="chips">' + ch.map(function (c, j) {
+      var on = F.dname && getVal(F.dname) === String(c.name).toUpperCase();
+      return '<button type="button" data-drv="' + j + '" aria-pressed="' + on + '">' + esc(c.name) + (c.when ? ' · ' + whenText(c.when) : '') + '</button>';
+    }).join('') + '</div>';
+  } else if (INIT && INIT.drivers && INIT.drivers.length) {
+    h += '<div class="w">Is gaadi ka driver attendance me nahi mila - naam khud chuno</div>';
+  }
+  // chalti trip check
+  if (MODE.kind === 'new') {
+    var open = openRows().filter(function (r) { return r.veh === v; })[0];
+    if (open) h += '<div class="w">⚠ Is gaadi ki trip ' + esc(open.trip || '') + ' abhi chal rahi hai. <button type="button" class="link" data-openrow="' + esc(open.key) + '">Use kholo</button></div>';
+  }
+  f.help.innerHTML = h;
+  f.help.querySelectorAll('[data-drv]').forEach(function (b) {
+    b.addEventListener('click', function () { var c = ch[+b.getAttribute('data-drv')]; fillDriver(c, false); vehHelp(false); });
+  });
+}
+
+/* ---------- draft ---------- */
+var draftT = 0;
+function saveDraftSoon() {
+  if (MODE.kind !== 'new') return;
+  clearTimeout(draftT);
+  draftT = setTimeout(function () { LS.set('dd_draft', { at: Date.now(), data: snapshot() }); }, 400);
+}
+
+/* ---------- save ---------- */
+$('#form').addEventListener('submit', function (ev) {
+  ev.preventDefault();
+  var bad = [];
+  FIELDS.forEach(function (f) { f.el.classList.remove('bad'); if (f.sp.req && !getVal(f)) { bad.push(f); f.el.classList.add('bad'); } });
+  if (F.dph && getVal(F.dph) && getVal(F.dph).replace(/\D/g, '').length < 10) { bad.push(F.dph); F.dph.el.classList.add('bad'); }
+  if (bad.length) {
+    toast('Ye bharna zaroori hai: ' + bad.map(function (f) { return f.h; }).join(', '), 'bad');
+    bad[0].el.focus();
+    return;
+  }
+  var data = snapshot(), by = F.by ? getVal(F.by) : '', veh = F.veh ? getVal(F.veh) : '';
+  if (by) LS.set('dd_by', by);
+
+  if (MODE.kind === 'new') {
+    Object.keys(data).forEach(function (k) { if (data[k] === '') delete data[k]; });
+    ENTRIES.push({ id: uid(), kind: 'add', data: data, veh: veh, by: by, at: Date.now(), status: 'pending', tries: 0, ver: 1 });
+    saveEntries();
+    LS.del('dd_draft');
+    toast('✔ Phone me save ho gayi - ' + veh + '. Sheet me bhej rahe hain…', 'good');
+    openNew(false);
+    window.scrollTo(0, 0);
+  } else if (MODE.kind === 'local') {
+    var e = ENTRIES.filter(function (x) { return x.id === MODE.id; })[0];
+    if (!e) { toast('Entry nahi mili', 'bad'); openNew(false); return; }
+    Object.keys(data).forEach(function (k) { if (data[k] === '' && !(e.data && e.data[k])) delete data[k]; });
+    e.data = data; e.veh = veh; e.by = by; e.ver = (e.ver || 1) + 1; e.next = 0;
+    if (e.status === 'error') e.status = 'pending';
+    saveEntries();
+    toast('✔ Entry badal di', 'good');
+    openNew(false);
+    setTab('mine');
+  } else {
+    var diff = {};
+    Object.keys(data).forEach(function (k) { if (data[k] !== (MODE.orig[k] || '')) diff[k] = data[k]; });
+    if (!Object.keys(diff).length) { toast('Kuch badla nahi'); return; }
+    ENTRIES.push({ id: uid(), kind: 'update', data: diff, tripNo: MODE.tripNo, row: MODE.row, veh: veh || MODE.veh, by: by, at: Date.now(), status: 'pending', tries: 0, ver: 1 });
+    saveEntries();
+    patchOpen(MODE.tripNo, MODE.row, diff);
+    toast('✔ Update phone me save - sheet me bhej rahe hain…', 'good');
+    openNew(false);
+    setTab('open');
+  }
+  renderAll();
+  flush(true);
+});
+$('#clearBtn').addEventListener('click', function () {
+  if (MODE.kind !== 'new') { openNew(false); return; }
+  var d = snapshot(), filled = Object.keys(d).some(function (k) { return d[k] && (!F.by || k !== F.by.k) && (!F.sdate || k !== F.sdate.k) && (!F.stime || k !== F.stime.k) && (!F.tstat || k !== F.tstat.k) && (!F.hpay || k !== F.hpay.k); });
+  if (filled && !confirm('Form saaf kar dein?')) return;
+  LS.del('dd_draft');
+  openNew(false);
+});
+$('#cancelEdit').addEventListener('click', function () { var back = MODE.kind === 'local' ? 'mine' : 'open'; openNew(true); setTab(back); });
+$('#finishTrip').addEventListener('click', function () {
+  if (F.edate && !F.edate.formula) setVal(F.edate, today());
+  if (F.etime && !F.etime.formula) setVal(F.etime, nowTime());
+  if (F.tstat) { var o = pickOpt(F.tstat, /COMPLET|DONE|पूर्ण|CLOSE|FINISH/i); setVal(F.tstat, o || 'COMPLETED'); }
+  toast('End date, time aur status bhar diya - ab UPDATE KARO dabao');
+  if (F.edate) F.edate.wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
+
+/* ---------- network ---------- */
+var NET = navigator.onLine ? 'ok' : 'off';
+function renderNet() {
+  var p = $('#netPill');
+  p.className = 'pill ' + NET;
+  p.textContent = NET === 'ok' ? '● Online' : NET === 'slow' ? '● Net slow' : '● Offline';
+  var pend = ENTRIES.filter(function (e) { return e.status !== 'sent'; }).length;
+  $('#qPill').hidden = !pend;
+  $('#qPill').textContent = '⏳ ' + pend + ' baaki';
+  $('#mineN').textContent = pend || '';
+}
+function call(method, params, body, ms) {
+  if (!API) return Promise.resolve({ ok: false, network: true, error: 'Setup baaki: config.js me URL nahi hai' });
+  var ctl = window.AbortController ? new AbortController() : null;
+  var timer = setTimeout(function () { if (ctl) ctl.abort(); }, ms || 30000);
+  var t0 = Date.now();
+  var url = API + (params ? (API.indexOf('?') >= 0 ? '&' : '?') + params : '');
+  var opts = { method: method, redirect: 'follow', signal: ctl ? ctl.signal : undefined, cache: 'no-store' };
+  if (body) { opts.body = JSON.stringify(body); opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' }; }
+  return fetch(url, opts).then(function (r) { return r.text(); }).then(function (txt) {
+    clearTimeout(timer);
+    NET = (Date.now() - t0) > 7000 ? 'slow' : 'ok'; renderNet();
+    try { return JSON.parse(txt); } catch (e) { return { ok: false, network: true, error: 'Server se sahi jawab nahi aaya (Apps Script deploy "Anyone" par hai?)' }; }
+  }).catch(function (e) {
+    clearTimeout(timer);
+    var timeout = e && e.name === 'AbortError';
+    NET = timeout && navigator.onLine ? 'slow' : 'off'; renderNet();
+    return { ok: false, network: true, error: timeout ? 'Net bahut slow hai (time out)' : 'Net nahi mila' };
+  });
+}
+
+/* ---------- queue: phone se sheet tak ---------- */
+var BACKOFF = [5, 15, 30, 60, 120, 300];
+var flushing = false, flushTimer = 0;
+function flush(force) {
+  if (flushing || !API) return Promise.resolve();
+  flushing = true;
+  clearTimeout(flushTimer);
+  var list = ENTRIES.filter(function (e) { return e.status !== 'sent' && (force || !e.next || Date.now() >= e.next); });
+  var i = 0, stop = false;
+  function next() {
+    if (stop || i >= list.length) return Promise.resolve();
+    var e = list[i++], ver = e.ver || 1;
+    e.sending = true; renderMine();
+    return call('POST', '', { action: e.kind, id: e.id, data: e.data, tripNo: e.tripNo || '', row: e.row || 0, vehicle: e.veh, by: e.by, at: e.at }, 45000).then(function (res) {
+      e.sending = false;
+      if (res && res.ok) {
+        e.tripNo = res.tripNo || e.tripNo; e.row = res.row || e.row; e.err = ''; e.tries = 0; e.next = 0;
+        if ((e.ver || 1) !== ver) e.status = 'pending';
+        else { e.status = 'sent'; e.sentAt = Date.now(); onSent(e); }
+      } else {
+        e.tries = (e.tries || 0) + 1;
+        e.next = Date.now() + BACKOFF[Math.min(e.tries - 1, BACKOFF.length - 1)] * 1000;
+        e.err = (res && res.error) || 'Error';
+        e.status = res && res.network ? 'pending' : 'error';
+        if (res && res.network) stop = true;
+      }
+      saveEntries(); renderAll();
+      return next();
+    });
+  }
+  return next().then(function () { flushing = false; scheduleFlush(); }, function () { flushing = false; scheduleFlush(); });
+}
+function scheduleFlush() {
+  clearTimeout(flushTimer);
+  var pend = ENTRIES.filter(function (e) { return e.status !== 'sent'; });
+  if (!pend.length || !API) return;
+  var nxt = Math.min.apply(null, pend.map(function (e) { return e.next || 0; }));
+  flushTimer = setTimeout(function () { flush(false); }, Math.max(3000, nxt - Date.now()));
+}
+function onSent(e) {
+  if (e.kind === 'add') {
+    toast('✔ Sheet me chali gayi: ' + e.veh + (e.tripNo ? ' · Trip ' + e.tripNo : ''), 'good');
+    if (INIT && INIT.open && !DONE_RE.test(F.tstat ? (e.data[F.tstat.k] || '') : '') && !(F.edate && e.data[F.edate.k])) {
+      var row = [e.row]; META.keys.forEach(function (k) { row.push(e.data[k] || ''); });
+      if (F.trip) row[F.trip.i + 1] = e.tripNo || '';
+      INIT.open = INIT.open.filter(function (r) { return !(F.trip && e.tripNo && r[F.trip.i + 1] === e.tripNo); });
+      INIT.open.push(row);
+      LS.set('dd_init', INIT);
+    }
+  } else {
+    toast('✔ Update sheet me chala gaya: ' + e.veh + (e.tripNo ? ' · ' + e.tripNo : ''), 'good');
+  }
+  refreshSoon();
+}
+// net jaane se pehle (app band ho rahi ho) baaki entry ek baar aur bhej do - server double nahi banne deta
+function beaconAll() {
+  if (!API || !navigator.sendBeacon) return;
+  ENTRIES.forEach(function (e) {
+    if (e.status === 'sent' || e.sending) return;
+    try { navigator.sendBeacon(API, new Blob([JSON.stringify({ action: e.kind, id: e.id, data: e.data, tripNo: e.tripNo || '', row: e.row || 0, vehicle: e.veh, by: e.by, at: e.at })], { type: 'text/plain;charset=utf-8' })); } catch (x) {}
+  });
+}
+
+/* ---------- lists from server ---------- */
+var lastInit = 0, refreshT = 0, initBusy = null;
+function refreshInit(manual, lite) {
+  if (!API) { if (manual) toast('Setup baaki hai - config.js me URL daalo', 'bad'); return Promise.resolve(); }
+  if (initBusy) return initBusy;   // ek hi request ek time par (slow net par data bachao)
+  var useLite = lite && INIT && INIT.drivers && (Date.now() - (INIT.fullAt || 0) < 6 * 3600000);
+  initBusy = call('GET', 'action=init' + (useLite ? '&lite=1' : '') + '&t=' + Date.now(), null, 40000).then(function (r) {
+    initBusy = null;
+    if (!r || !r.ok) { if (manual) toast((r && r.error) || 'List nahi aayi', 'bad'); return; }
+    if (!useLite) r.fullAt = Date.now();
+    lastInit = Date.now();
+    var old = INIT;
+    INIT = useLite ? Object.assign({}, INIT, r) : r;
+    LS.set('dd_init', INIT);
+    var structChanged = !old || JSON.stringify(old.keys) !== JSON.stringify(INIT.keys) || JSON.stringify(old.formulaCols) !== JSON.stringify(INIT.formulaCols) || JSON.stringify(old.options) !== JSON.stringify(INIT.options);
+    META = metaFrom(INIT);
+    if (structChanged) {
+      var snap = snapshot(), mode = MODE;
+      renderForm();
+      if (mode.kind === 'new') { clearForm(); restore(snap); } else { MODE = mode; restore(snap); showMode($('#modeTitle').textContent); }
+    } else {
+      fillLists();
+    }
+    if (F.veh && getVal(F.veh)) vehHelp(false);
+    renderAll();
+    if (manual) toast('✔ List update ho gayi');
+  });
+  return initBusy;
+}
+function refreshSoon() { clearTimeout(refreshT); refreshT = setTimeout(function () { refreshInit(false, true); }, 4000); }
+
+/* ---------- chalti trips ---------- */
+function openRows() {
+  var out = [];
+  var col = function (f, r) { return f ? String(r[f.i + 1] == null ? '' : r[f.i + 1]) : ''; };
+  var pendUpd = {};
+  ENTRIES.forEach(function (e) { if (e.kind === 'update' && e.status !== 'sent') pendUpd[e.tripNo || ('#' + e.row)] = 1; });
+  ((INIT && INIT.open) || []).forEach(function (r) {
+    var trip = col(F.trip, r);
+    out.push({ key: 'r' + r[0], row: r, veh: normVeh(col(F.veh, r)), trip: trip, drv: col(F.dname, r), from: col(F.from, r), to: col(F.to, r), sd: col(F.sdate, r), st: col(F.stime, r), stat: col(F.tstat, r), pend: !!pendUpd[trip || ('#' + r[0])] });
+  });
+  ENTRIES.forEach(function (e) {
+    if (e.kind !== 'add' || e.status === 'sent') return;
+    var d = e.data || {};
+    if (F.tstat && DONE_RE.test(d[F.tstat.k] || '')) return;
+    if (F.edate && d[F.edate.k]) return;
+    out.push({ key: 'l' + e.id, local: e, veh: e.veh, trip: '', drv: F.dname ? d[F.dname.k] || '' : '', from: F.from ? d[F.from.k] || '' : '', to: F.to ? d[F.to.k] || '' : '', sd: F.sdate ? d[F.sdate.k] || '' : '', st: F.stime ? d[F.stime.k] || '' : '', stat: F.tstat ? d[F.tstat.k] || '' : '' });
+  });
+  return out;
+}
+function hoursSince(sd, st) {
+  var f = { sp: { type: 'date' } }, t = { sp: { type: 'time' } };
+  var d = toInput(f, sd);
+  if (!d) return null;
+  var tm = toInput(t, st) || '00:00';
+  var ms = Date.now() - new Date(d + 'T' + tm + ':00').getTime();
+  return isFinite(ms) ? ms / 3600000 : null;
+}
+function fmtDate(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : (s || ''); }
+function renderOpen() {
+  var q = norm($('#openSearch').value), rows = openRows();
+  $('#openN').textContent = rows.length || '';
+  if (q) rows = rows.filter(function (r) { return (r.veh + ' ' + r.trip + ' ' + r.drv + ' ' + r.from + ' ' + r.to).toUpperCase().indexOf(q) >= 0; });
+  rows.sort(function (a, b) { return (b.sd + b.st).localeCompare(a.sd + a.st); });
+  var box = $('#openList');
+  if (!rows.length) {
+    box.innerHTML = '<div class="empty">' + (q ? 'Kuch nahi mila' : (INIT ? 'Koi chalti trip nahi hai 🌾' : (API ? 'List aa rahi hai…' : 'Setup ke baad yahan chalti trips dikhengi'))) + '</div>';
+    return;
+  }
+  box.innerHTML = rows.slice(0, 300).map(function (r) {
+    var h = hoursSince(r.sd, r.st);
+    var age = h == null ? '' : (h < 1 ? 'abhi shuru' : Math.floor(h) + ' ghante se');
+    return '<button type="button" class="item" data-openrow="' + esc(r.key) + '"><div class="h"><span class="veh">' + esc(r.veh) + '</span>' + (r.trip ? '<span class="tno">' + esc(r.trip) + '</span>' : '') +
+      (r.local ? '<span class="st pending">Phone me</span>' : r.pend ? '<span class="st pending">Update baaki</span>' : (r.stat ? '<span class="st sent">' + esc(r.stat) + '</span>' : '')) + '</div>' +
+      '<div class="sub">' + esc(r.from || '?') + ' → ' + esc(r.to || '?') + '</div>' +
+      '<div class="meta">' + (r.drv ? '👤 ' + esc(r.drv) + ' · ' : '') + '🕒 ' + esc(fmtDate(r.sd)) + ' ' + esc(r.st) + (age ? ' · <span class="' + (h > 24 ? 'late' : '') + '">' + age + '</span>' : '') + '</div></button>';
+  }).join('');
+}
+document.addEventListener('click', function (ev) {
+  var b = ev.target.closest('[data-openrow]');
+  if (!b) return;
+  var key = b.getAttribute('data-openrow');
+  var r = openRows().filter(function (x) { return x.key === key; })[0];
+  if (!r) return;
+  if (r.local) openLocal(r.local); else openUpdate(r.row);
+});
+function patchOpen(tripNo, row, diff) {
+  if (!INIT || !INIT.open) return;
+  INIT.open = INIT.open.filter(function (r) {
+    var match = (tripNo && F.trip && r[F.trip.i + 1] === tripNo) || (!tripNo && r[0] === row);
+    if (!match) return true;
+    META.keys.forEach(function (k, i) { if (Object.prototype.hasOwnProperty.call(diff, k)) r[i + 1] = diff[k]; });
+    var done = (F.edate && r[F.edate.i + 1]) || (F.tstat && DONE_RE.test(r[F.tstat.i + 1] || ''));
+    return !done;
+  });
+  LS.set('dd_init', INIT);
+}
+
+/* ---------- meri entries ---------- */
+function renderMine() {
+  var box = $('#mineList');
+  if (!ENTRIES.length) { box.innerHTML = '<div class="empty">Abhi tak koi entry nahi ki</div>'; return; }
+  var label = { pending: '⏳ Baaki', sending: '⇪ Bhej rahe', sent: '✔ Sheet me', error: '⚠ Galti' };
+  box.innerHTML = ENTRIES.slice().reverse().map(function (e) {
+    var st = e.sending ? 'sending' : e.status;
+    var d = new Date(e.at), when = pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    var info = e.data || {};
+    var acts = '';
+    if (e.status !== 'sent' && e.kind === 'add' && !e.sending) acts += '<button type="button" data-edit="' + e.id + '">✎ Badlo</button>';
+    if (e.status !== 'sent' && !e.sending) acts += '<button type="button" data-retry="' + e.id + '">⇪ Abhi bhejo</button>';
+    if (e.status === 'error') acts += '<button type="button" data-del="' + e.id + '">🗑 Hatao</button>';
+    if (e.status === 'sent' && e.kind === 'add' && e.tripNo) acts += '<button type="button" data-upd="' + e.id + '">✎ Update karo</button>';
+    return '<div class="item"><div class="h"><span class="veh">' + esc(e.veh || '-') + '</span>' + (e.tripNo ? '<span class="tno">' + esc(e.tripNo) + '</span>' : '') + '<span class="st ' + st + '">' + label[st] + '</span></div>' +
+      '<div class="sub">' + (e.kind === 'add' ? 'Nayi trip' : 'Update: ' + esc(Object.keys(info).map(function (k) { return headerOf(k) + ' = ' + info[k]; }).join(', '))) +
+      (e.kind === 'add' && F.from && F.to ? ' · ' + esc(info[F.from.k] || '?') + ' → ' + esc(info[F.to.k] || '?') : '') + '</div>' +
+      '<div class="meta">🕒 ' + when + (e.by ? ' · ' + esc(e.by) : '') + (e.row && e.status === 'sent' ? ' · sheet row ' + e.row : '') + '</div>' +
+      (e.err && e.status !== 'sent' ? '<div class="meta" style="color:var(--bad)">' + esc(e.err) + (e.next ? ' - dobara koshish ' + Math.max(0, Math.round((e.next - Date.now()) / 1000)) + ' sec me' : '') + '</div>' : '') +
+      (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
+  }).join('');
+}
+function headerOf(k) { var i = META.keys.indexOf(k); return i >= 0 ? META.headers[i] : k; }
+$('#mineList').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button');
+  if (!b) return;
+  var id = b.getAttribute('data-edit') || b.getAttribute('data-retry') || b.getAttribute('data-del') || b.getAttribute('data-upd');
+  var e = ENTRIES.filter(function (x) { return x.id === id; })[0];
+  if (!e) return;
+  if (b.hasAttribute('data-edit')) openLocal(e);
+  else if (b.hasAttribute('data-retry')) { e.next = 0; if (e.status === 'error') e.status = 'pending'; saveEntries(); flush(true); }
+  else if (b.hasAttribute('data-del')) { if (confirm('Ye entry hata dein? Ye sheet me nahi jayegi.')) { ENTRIES = ENTRIES.filter(function (x) { return x.id !== id; }); saveEntries(); renderAll(); } }
+  else if (b.hasAttribute('data-upd')) {
+    var srv = ((INIT && INIT.open) || []).filter(function (r) { return F.trip && r[F.trip.i + 1] === e.tripNo; })[0];
+    if (srv) { openUpdate(srv); return; }
+    var row = [e.row]; META.keys.forEach(function (k) { row.push((e.data || {})[k] || ''); });
+    if (F.trip) row[F.trip.i + 1] = e.tripNo;
+    openUpdate(row);
+  }
+});
+$('#sendNow').addEventListener('click', function () {
+  if (!API) { toast('Setup baaki hai - config.js me URL daalo', 'bad'); return; }
+  ENTRIES.forEach(function (e) { if (e.status !== 'sent') { e.next = 0; if (e.status === 'error') e.status = 'pending'; } });
+  flush(true);
+});
+
+/* ---------- tabs, banners, toast ---------- */
+function setTab(t) {
+  document.querySelectorAll('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === t)); });
+  ['new', 'open', 'mine'].forEach(function (x) { $('#v-' + x).hidden = x !== t; });
+  if (t === 'open') { renderOpen(); if (Date.now() - lastInit > 60000) refreshInit(false, true); }
+  if (t === 'mine') renderMine();
+}
+document.querySelector('.tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) setTab(b.getAttribute('data-tab')); });
+$('#openSearch').addEventListener('input', renderOpen);
+$('#openRefresh').addEventListener('click', function () { refreshInit(true, true); });
+
+function renderBanners() {
+  var h = '';
+  if (!API) h += '<div class="banner warn">⚙️ Setup baaki hai: <b>config.js</b> me Apps Script ka URL daalna hai. Tab tak entry phone me save hoti rahegi.</div>';
+  var pend = ENTRIES.filter(function (e) { return e.status !== 'sent'; });
+  var errs = pend.filter(function (e) { return e.status === 'error'; });
+  if (errs.length) h += '<div class="banner bad">⚠ ' + errs.length + ' entry me galti aayi: ' + esc(errs[0].err || '') + '<button type="button" data-goto="mine">Dekho</button></div>';
+  else if (pend.length && API) h += '<div class="banner warn">⏳ ' + pend.length + ' entry phone me hai - net milte hi apne aap sheet me jayegi.<button type="button" data-send="1">Abhi bhejo</button></div>';
+  if (INIT && INIT.warn && INIT.warn.length) h += '<div class="banner info">ℹ️ ' + esc(INIT.warn.join(' · ')) + '</div>';
+  $('#banners').innerHTML = h;
+}
+$('#banners').addEventListener('click', function (ev) {
+  var b = ev.target.closest('button');
+  if (!b) return;
+  if (b.getAttribute('data-goto')) setTab(b.getAttribute('data-goto'));
+  if (b.getAttribute('data-send')) $('#sendNow').click();
+});
+function renderAll() { renderNet(); renderBanners(); renderOpen(); renderMine(); }
+function toast(msg, kind) {
+  var t = document.createElement('div');
+  t.className = 't ' + (kind || '');
+  t.textContent = msg;
+  var box = $('#toast');
+  box.appendChild(t);
+  while (box.children.length > 3) box.removeChild(box.firstChild);
+  setTimeout(function () { t.remove(); }, kind === 'bad' ? 6000 : 3500);
+}
+
+/* ---------- start ---------- */
+renderForm();
+openNew(true);
+if (LS.get('dd_draft', null) && LS.get('dd_draft', {}).data && F.veh && getVal(F.veh)) toast('Pichhli adhoori entry wapas laayi');
+renderAll();
+window.addEventListener('online', function () { NET = 'ok'; renderNet(); flush(true); refreshInit(false, true); });
+window.addEventListener('offline', function () { NET = 'off'; renderNet(); });
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible') { flush(true); if (Date.now() - lastInit > 120000) refreshInit(false, true); }
+  else beaconAll();
+});
+window.addEventListener('pagehide', beaconAll);
+setInterval(function () { if (document.visibilityState === 'visible' && ENTRIES.some(function (e) { return e.status !== 'sent'; })) renderMine(); }, 5000);
+if (API) { refreshInit(false, false); flush(true); }
+
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+}
+var deferredInstall = null;
+window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); deferredInstall = e; $('#installWrap').hidden = false; });
+$('#installBtn').addEventListener('click', function () { if (deferredInstall) { deferredInstall.prompt(); deferredInstall = null; $('#installWrap').hidden = true; } });
+})();
+</script>
+</body>
+</html>
