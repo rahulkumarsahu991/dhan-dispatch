@@ -411,14 +411,49 @@ function fillLists() {
   // suggestions from the sheet + this phone's earlier entries
   FIELDS.forEach(function (f) {
     if (f.formula || f.sp.auto || f.sp.type || f.sp.role === 'veh' || f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'by') return;
-    var seen = {}, vals = [];
-    // From (society): the full society list from the society sheet comes first
-    var soc = f.sp.role === 'from' && INIT && INIT.societies ? INIT.societies : [];
-    soc.concat(META.suggest[f.i] || [], localVals(f.k)).forEach(function (v) { var u = String(v).toUpperCase(); if (v && !seen[u]) { seen[u] = 1; vals.push(v); } });
-    dl('dl' + f.i, vals.slice(0, soc.length ? 6000 : 400));
+    dl('dl' + f.i, listFor(f));
   });
   host.innerHTML = html;
   FIELDS.forEach(fillSelect);
+}
+/* ---------- From / To: the "SOSAYATI NAME" tab of the sheet (society -> warehouse) ---------- */
+function socKey(v) { return String(v == null ? '' : v).replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim().toUpperCase(); }
+function whFor(soc) {   // warehouses of this society, most used first
+  var m = (INIT && INIT.socTo) || {}, k = socKey(soc);
+  if (!k) return [];
+  if (m[soc]) return m[soc];
+  for (var s in m) if (socKey(s) === k) return m[s];
+  return [];
+}
+// suggestions: From = societies, To = warehouses (this society's first); then values used before in the sheet / this phone
+function listFor(f) {
+  var base = f.sp.role === 'from' ? (INIT && INIT.societies) || []
+    : f.sp.role === 'to' ? whFor(F.from ? getVal(F.from) : '').concat((INIT && INIT.warehouses) || []) : [];
+  var seen = {}, vals = [];
+  base.concat(META.suggest[f.i] || [], localVals(f.k)).forEach(function (v) { var u = socKey(v); if (v && !seen[u]) { seen[u] = 1; vals.push(v); } });
+  return vals.slice(0, base.length ? 6000 : 400);
+}
+// society chosen: put its warehouse in To (only one) or show its warehouses to tap (two or more)
+function toList() {   // To suggestions again, with this society's warehouses first
+  var el = F.to && !F.to.formula ? document.getElementById('dl' + F.to.i) : null;
+  if (el) el.innerHTML = listFor(F.to).map(function (v) { return '<option value="' + esc(v) + '"></option>'; }).join('');
+}
+function fromChanged() {
+  var t = F.to;
+  if (!t || t.formula || !F.from) return;
+  toList();
+  var w = whFor(getVal(F.from)), cur = getVal(t);
+  if (t.autoFilled && cur && w.map(socKey).indexOf(socKey(cur)) < 0) { setVal(t, ''); t.autoFilled = false; cur = ''; }
+  if (w.length === 1 && !cur) { setVal(t, w[0]); t.autoFilled = true; cur = getVal(t); }
+  if (!w.length) { t.help.innerHTML = ''; return; }
+  t.help.innerHTML = (w.length === 1 ? (t.autoFilled ? '<span class="g">✔ Warehouse of this society (इस समिति का गोदाम)</span>' : '')
+    : '<div>Warehouses of this society - tap one (इस समिति के गोदाम, एक चुनें):</div>') +
+    (w.length > 1 ? '<div class="chips">' + w.map(function (x, j) {
+      return '<button type="button" data-wh="' + j + '" aria-pressed="' + (socKey(cur) === socKey(x)) + '">' + esc(x) + '</button>';
+    }).join('') + '</div>' : '');
+  t.help.querySelectorAll('[data-wh]').forEach(function (b) {
+    b.addEventListener('click', function () { setVal(t, w[+b.getAttribute('data-wh')]); t.autoFilled = true; t.el.classList.remove('bad'); fromChanged(); saveDraftSoon(); });
+  });
 }
 function localVals(key) {
   var out = [];
@@ -486,7 +521,7 @@ function setDefaults() {
   if (F.by) setVal(F.by, LS.get('dd_by', ''));
 }
 function snapshot() { var o = {}; FIELDS.forEach(function (f) { if (!f.formula && !f.sp.auto) o[f.k] = getVal(f); }); return o; }
-function restore(o) { FIELDS.forEach(function (f) { if (o && Object.prototype.hasOwnProperty.call(o, f.k) && !f.formula && !f.sp.auto) setVal(f, o[f.k]); }); }
+function restore(o) { FIELDS.forEach(function (f) { if (o && Object.prototype.hasOwnProperty.call(o, f.k) && !f.formula && !f.sp.auto) setVal(f, o[f.k]); }); toList(); }
 function clearForm() {
   FIELDS.forEach(function (f) { if (f.el.tagName === 'SELECT') setVal(f, ''); else f.el.value = ''; f.el.classList.remove('bad'); f.help.innerHTML = ''; f.autoFilled = false; });
   setDefaults();
@@ -550,6 +585,7 @@ function openUpdate(row, fromLocal) {
     setVal(f, toInput(f, vals[f.k]));
     MODE.orig[f.k] = getVal(f);
   });
+  toList();
   // old trip with Bags / MT empty or 0: fill them from Quantity
   if (F.qty && getVal(F.qty) && [F.bag, F.mt].some(function (f) { return f && f.sp.calc && !parseFloat(f.el.value); })) calcQty();
   showUnload(true);
@@ -575,10 +611,12 @@ function showMode(t) { $('#modeTitle').textContent = t; $('#modebar').hidden = f
 
 function bindFieldEvents() {
   FIELDS.forEach(function (f) {
-    f.el.addEventListener('input', function () { f.el.classList.remove('bad'); if (f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'dph') f.autoFilled = false; saveDraftSoon(); });
+    f.el.addEventListener('input', function () { f.el.classList.remove('bad'); if (f.sp.role === 'dname' || f.sp.role === 'did' || f.sp.role === 'dph' || f.sp.role === 'to') f.autoFilled = false; saveDraftSoon(); });
     f.el.addEventListener('change', saveDraftSoon);
   });
   if (F.by) F.by.el.addEventListener('change', function () { F.by.other.hidden = F.by.el.value !== '__other'; if (!F.by.other.hidden) F.by.other.focus(); });
+  if (F.from) { F.from.el.addEventListener('input', fromChanged); F.from.el.addEventListener('change', fromChanged); }
+  if (F.to) F.to.el.addEventListener('input', function () { if (F.from && whFor(getVal(F.from)).length > 1) fromChanged(); else F.to.help.innerHTML = ''; });
   if (F.qty) F.qty.el.addEventListener('input', calcQty);
   if (F.unqty) F.unqty.el.addEventListener('input', calcUnload);
   if (F.veh) {

@@ -186,9 +186,11 @@ Isse kya hota hai:
   (trip delete ho jaye tab bhi nahi). Purani DT00001 jaisi trips waisi hi rehti hain. Gaadi number ajeeb ho (jaise
   CG08BE0911 jaisa na ho) to DT wala number milta hai. Do gaadiyon ka code same bane (jaise BE0911 aur BE0955 dono BE09)
   to dono ki ginti ek saath chalti hai, number phir bhi kabhi double nahi hota. Sr No. bhi apne aap.
-- **Society (उपार्जन केन्द्र) suggestion**: "From" box me society ke naam society wali sheet
-  (`SOCIETY_ID`, tab GID `SOCIETY_GID`, column **SOSAYATI NAME**) se aate hain. List 30 minute yaad rehti hai;
-  naya naam turant chahiye to Apps Script me `clearCache` Run karo. Wo sheet aapke Google account me khulni chahiye.
+- **From / To suggestion**: sheet ke tab **SOSAYATI NAME** se aate hain. Usme do column hain:
+  **उपार्जन केन्द्र (FROM)** = society aur **संग्रहण केन्द्र (TO)** = warehouse (ek line = ye society is warehouse me jaati hai).
+  "From" box me society chuno: uska ek hi warehouse ho to "To" apne aap bhar jaata hai; do ya zyada hon to neeche
+  unki chip dikhti hai, tap karke chuno. Nayi society ya warehouse jodna ho to bas us tab me nayi line likh do.
+  List 30 minute yaad rehti hai; turant chahiye to Apps Script me `clearCache` Run karo.
 
 - **Dropdown**: sheet me TRIP STATUS, VEHICLE STATUS ya HAMALI PAYMENT STATUS par dropdown
   (data validation) laga ho to app wahi options dikhata hai.
