@@ -163,23 +163,6 @@ td.dc{padding:4px 8px}
 .danger{background:var(--bad);color:#fff;border:0;font-weight:600}
 .danger[disabled]{opacity:.65;cursor:wait}
 @media (max-width:640px){#delBox{align-items:flex-end;padding:8px}.mbtns button{flex:1}}
-/* Delete Entry tab: search a vehicle, then delete one of its entries */
-.delsearch{display:flex;flex-direction:column;gap:8px;padding:14px}
-.lbl2{font:600 17px var(--display);letter-spacing:.04em;text-transform:uppercase;color:var(--leaf-dark)}
-.dq{display:flex;gap:8px}
-.dq input{flex:1;min-width:0;background:var(--field);border:1.5px solid #d3c99c;border-radius:10px;padding:12px;font-size:18px;letter-spacing:.04em;text-transform:uppercase}
-.dq input::placeholder{text-transform:none;letter-spacing:0;font-size:15px}
-.dq input:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(224,180,58,.35);outline:0}
-#delCount{margin:4px 2px 0}
-.dcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px;margin-top:10px}
-.dcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 6px rgba(60,80,30,.07);min-width:0}
-.dcard .dh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.dcard .veh{font-size:18px;letter-spacing:.04em}
-.dcard .tno{font-size:12.5px;font-weight:700;color:var(--leaf-dark);background:#efe6c4;border-radius:6px;padding:1px 7px}
-.dcard .dd{font-size:13.5px;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
-.dcard .k{color:var(--muted)}
-.delbtn.big{align-self:flex-start;padding:9px 16px;font-size:15px;font-weight:600}
-@media (max-width:640px){.dcards{grid-template-columns:1fr}.delbtn.big{align-self:stretch;text-align:center;padding:11px}.dq .hbtn{padding:8px 10px}}
 
 /* Screen size: big computer screens keep the page centred, phones get bigger tap areas */
 header{padding-left:max(20px,env(safe-area-inset-left),calc((100% - 1480px) / 2));padding-right:max(20px,env(safe-area-inset-right),calc((100% - 1480px) / 2))}
@@ -234,7 +217,6 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
     <button role="tab" data-tab="open">Running Vehicles <span class="hi">(चालू गाड़ी)</span><span class="n" id="openN"></span><span class="dot" id="openDot" hidden></span></button>
     <button role="tab" data-tab="all">All Trips <span class="hi">(सभी ट्रिप)</span></button>
     <button role="tab" data-tab="report">Report <span class="hi">(रिपोर्ट)</span></button>
-    <button role="tab" data-tab="del">🗑 Delete Entry <span class="hi">(एंट्री हटाएँ)</span></button>
   </nav>
 </header>
 
@@ -285,20 +267,6 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
     <div class="panel row between"><span class="count" id="allCount"></span><button class="hbtn" type="button" id="csvAll">⬇ Download CSV</button></div>
     <div class="tw tall"><table><thead id="allHead"></thead><tbody id="allBody"></tbody></table></div>
     <button class="more" type="button" id="allMore" hidden></button>
-  </section>
-
-  <section class="view" id="v-del">
-    <div class="panel delsearch">
-      <label class="lbl2" for="delQ">🔍 Search vehicle number <span class="hi">(गाड़ी नंबर खोजें)</span></label>
-      <div class="dq">
-        <input type="search" id="delQ" list="vehList" placeholder="e.g. CG04AB1234 or 1234" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="search">
-        <button type="button" class="hbtn" id="delQClear">✕ Clear <span class="hi">(साफ़)</span></button>
-      </div>
-      <datalist id="vehList"></datalist>
-      <p class="delnote">Searches all days. Trip No. or Gate Pass No. also works. Tap 🗑 Delete on the right entry, then enter the delete password <span class="hi">(सभी दिन की एंट्री में खोजता है · सही एंट्री पर Delete दबाएँ, फिर पासवर्ड डालें)</span></p>
-    </div>
-    <div class="count" id="delCount"></div>
-    <div class="dcards" id="delList"></div>
   </section>
 
   <section class="view" id="v-report">
@@ -383,7 +351,7 @@ var GROUP_NAMES = { from: 'Society (समिति)', loc: 'District (जिल
 var PIN = LS.get('dd_admin_pin', '') || (function () { try { return sessionStorage.getItem('dd_admin_pin') || ''; } catch (e) { return ''; } })();
 var DATA = LS.get('dd_admin_data', null);
 var C = {}, ROWS = [], OPEN = [];
-var S = { tab: 'dash', delq: '', range: 'today', from: '', to: '', dist: '', soc: '', by: '', q: '', metric: 'trips', group: 'from', sortKey: 'trips', sortDir: -1, page: 200, blinkH: 24 };
+var S = { tab: 'dash', range: 'today', from: '', to: '', dist: '', soc: '', by: '', q: '', metric: 'trips', group: 'from', sortKey: 'trips', sortDir: -1, page: 200, blinkH: 24 };
 var VIEW = LS.get('dd_admin_view', {});
 if (VIEW.range) S.range = VIEW.range;
 if (VIEW.blinkH) S.blinkH = VIEW.blinkH;
@@ -474,7 +442,6 @@ function build() {
     return o;
   });
   OPEN = ROWS.filter(function (o) { return !o.done; });
-  $('#vehList').innerHTML = uniq(ROWS.map(function (o) { return o.veh; })).map(function (v) { return '<option value="' + esc(v) + '">'; }).join('');
   fillFilters();
 }
 function uniq(list) { var m = {}; list.forEach(function (v) { if (v) m[v] = 1; }); return Object.keys(m).sort(); }
@@ -566,7 +533,6 @@ function renderAll() {
   var b = rangeBounds();
   $('#fRange').value = S.range;
   $('#dFrom').value = b[0]; $('#dTo').value = b[1];
-  $('#filters').hidden = S.tab === 'del';   // Delete Entry tab has its own vehicle search over all days
   $('#fRangeWrap').hidden = S.tab === 'open';
   $('#fFromWrap').hidden = $('#fToWrap').hidden = S.tab === 'open' || S.range !== 'custom';
   $('#fClear').hidden = !(S.dist || S.soc || S.by || S.q);
@@ -574,7 +540,6 @@ function renderAll() {
   if (S.tab === 'open') renderOpen();
   if (S.tab === 'all') renderAllTrips();
   if (S.tab === 'report') renderReport();
-  if (S.tab === 'del') renderDelTab();
 }
 
 function sum(list, k) { return list.reduce(function (s, o) { return s + o[k]; }, 0); }
@@ -743,32 +708,6 @@ function renderAllTrips() {
   $('#allMore').textContent = 'Show more (और दिखाएँ) - ' + (L.length - S.page) + ' left';
 }
 
-/* ---------- Delete Entry tab: vehicle search (all days) ---------- */
-function delMatches() {
-  var q = normVeh(S.delq);
-  var L = ROWS.slice().sort(function (a, b) { return b.r - a.r; });
-  if (!q) return L.slice(0, 20);
-  return L.filter(function (o) { return o.veh.indexOf(q) >= 0 || normVeh(o.trip).indexOf(q) >= 0 || normVeh(o.gpno).indexOf(q) >= 0; });
-}
-function delCard(o) {
-  var line = function (en, h, v) { return v ? '<div><span class="k">' + esc(en) + hi(h) + ':</span> ' + esc(v) + '</div>' : ''; };
-  var qty = o.qty ? o.qty + (o.nqty ? ' · ' + nfmt(o.nbag) + ' bags · ' + nfmt(o.nmt) + ' MT' : '') : '';
-  return '<div class="dcard"><div class="dh"><b class="veh">' + esc(o.veh) + '</b>' + (o.trip ? '<span class="tno">' + esc(o.trip) + '</span>' : '') + statusPill(o) + '</div>' +
-    '<div class="dd">' + line('Date', 'तारीख', [fmtD(o.date), o.stime].filter(Boolean).join(' ')) +
-    line('From → To', 'कहाँ से → कहाँ तक', [o.from, o.to].filter(Boolean).join(' → ')) + line('Quantity', 'मात्रा', qty) +
-    (o.hasUn ? line('Unloaded', 'उतराई', o.unqty + ' · difference ' + nfmt(o.ndiff)) : '') + line('Gate Pass', 'गेट पास', o.gpno) +
-    line('Driver', 'ड्राइवर', o.dname) + line('Entered By', 'एंट्री', o.by) + line('Sheet row', 'रो', String(o.r)) + '</div>' +
-    '<button class="delbtn big" type="button" data-del="' + o.r + '" aria-label="Delete ' + esc(o.veh) + ' ' + esc(o.trip) + '">🗑 Delete <span class="hi">(हटाएँ)</span></button></div>';
-}
-function renderDelTab() {
-  var q = normVeh(S.delq), L = delMatches(), shown = L.slice(0, 100);
-  if ($('#delQ').value !== S.delq) $('#delQ').value = S.delq;
-  $('#delCount').innerHTML = q
-    ? '<b>' + L.length + '</b> entries for "' + esc(S.delq.trim()) + '" <span class="hi">(एंट्री मिलीं)</span> · newest on top' + (L.length > 100 ? ' · showing first 100' : '')
-    : 'Latest 20 entries <span class="hi">(आख़िरी 20 एंट्री)</span> · type a vehicle number above to find older ones';
-  $('#delList').innerHTML = shown.length ? shown.map(delCard).join('') : '<div class="empty">No entry found for "' + esc(S.delq.trim()) + '" (इस गाड़ी की कोई एंट्री नहीं मिली)</div>';
-}
-
 var REP_ALL = [['name', 'Name'], ['trips', 'Trips'], ['gp', 'Gate Passes (गेट पास)'], ['qty', 'Quantity (मात्रा)'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['unq', 'Unloaded (उतराई)', 1], ['diff', 'Difference (अंतर)', 1], ['run', 'Running (चालू)'], ['done', 'Completed (पूरी)'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
 function repList() {
   var g = groupBy(filtered(), S.group);
@@ -807,7 +746,7 @@ function csv(rows, name) {
 }
 
 /* ---------- events ---------- */
-function goTab(t) { S.tab = t; renderAll(); window.scrollTo(0, 0); if (t === 'del') setTimeout(function () { $('#delQ').focus(); }, 50); }
+function goTab(t) { S.tab = t; renderAll(); window.scrollTo(0, 0); }
 $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) goTab(b.getAttribute('data-tab')); });
 document.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) goTab(g.getAttribute('data-goto')); });
 document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.tile[data-goto]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTab(g.getAttribute('data-goto')); } });
@@ -826,10 +765,6 @@ $('#group').addEventListener('click', function (e) { var b = e.target.closest('b
 $('#ranks').addEventListener('click', function (e) { var b = e.target.closest('[data-report]'); if (!b) return; S.group = b.getAttribute('data-report'); S.sortKey = 'trips'; S.sortDir = -1; goTab('report'); });
 $('#repHead').addEventListener('click', function (e) { var th = e.target.closest('[data-sort]'); if (!th) return; var k = th.getAttribute('data-sort'); if (S.sortKey === k) S.sortDir = -S.sortDir; else { S.sortKey = k; S.sortDir = k === 'name' ? 1 : -1; } S.userSorted = true; renderReport(); });
 $('#allMore').addEventListener('click', function () { S.page += 300; renderAllTrips(); });
-var dqT = 0;
-$('#delQ').addEventListener('input', function () { S.delq = this.value; clearTimeout(dqT); dqT = setTimeout(renderDelTab, 200); });
-$('#delQ').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); clearTimeout(dqT); S.delq = this.value; renderDelTab(); this.blur(); } });
-$('#delQClear').addEventListener('click', function () { S.delq = ''; $('#delQ').value = ''; renderDelTab(); $('#delQ').focus(); });
 $('#dayTableBtn').addEventListener('click', function () { var t = $('#dayTable'); t.hidden = !t.hidden; this.textContent = t.hidden ? 'Show table (टेबल देखें)' : 'Hide table (टेबल छुपाएँ)'; });
 $('#csvAll').addEventListener('click', function () {
   var L = allList();

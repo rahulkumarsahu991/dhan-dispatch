@@ -130,9 +130,8 @@ rahega. Jab tak ye nahi karoge, Delete dabane par "Delete needs the new server c
 (Admin PIN `setAdminPin` se rakha hai to wo nahi badlega.)
 
 Delete kaise karein:
-1. Admin panel → **🗑 Delete Entry** tab → gaadi number likho (poora ya aakhri 4 ank, jaise 1234). Trip No. ya
-   Gate Pass No. se bhi dhoondh sakte ho. Us gaadi ki saari entry card me dikhengi, sahi card par **🗑 Delete** dabao.
-   (All Trips aur Running Vehicles tab ki line me bhi 🗑 Delete hai.)
+1. Admin panel → **All Trips** ya **Running Vehicles** tab → upar **Search** me gaadi number likho
+   (Days me "All days" chuno taaki purani entry bhi dikhe) → jis entry ko hatana hai uski line me **🗑 Delete**.
 2. Box me trip ki detail dikhegi. Sahi entry hai, ye dekh lo.
 3. **Delete password** daalo (`Code.gs` me `DELETE_PASSWORD` me likha hai), chaho to kaaran likho → **Delete**.
 
