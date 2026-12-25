@@ -112,7 +112,9 @@ nahi gayi, use badal bhi sakte ho.
 
 ## Admin panel kaise padhein
 
-- **Upar filter:** Days (aaj / kal / 7 din …), District (जिला), Society (समिति), Warehouse (गोदाम), Entered By aur Search.
+- **4 hare box:** Dashboard (सारांश), Running Vehicles (चालू गाड़ी, upar ginti), All Trips (सभी ट्रिप), Report (रिपोर्ट).
+  Jo box khula hai uska kinara peela hota hai. Phone par box 2 x 2 me aate hain.
+- **Upar filter:** (phone par "🔍 Filters" button dabane par khulte hain; button par likha rehta hai kya chuna hai) Days (aaj / kal / 7 din …), District (जिला), Society (समिति), Warehouse (गोदाम), Entered By aur Search.
   District chunoge to Society aur Warehouse ki list me sirf usi jile ke naam aayenge. Warehouse chunoge to Society me
   sirf us warehouse me jaane wali samitiyan aayengi, aur Society chunoge to Warehouse me sirf uske warehouse. "✕ Clear filters" se sab hat jaata hai.
 - **Longest running trips:** sabse der se chal rahi 5 trips. Jo trip chune hue ghante (6 / 12 / 24 / 48) se zyada

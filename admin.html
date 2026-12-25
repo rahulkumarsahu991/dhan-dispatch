@@ -47,7 +47,7 @@ a{color:var(--leaf-dark)}
 #gate button{background:linear-gradient(#4a8f30,var(--leaf-dark));color:#fff;border:0;border-bottom:3px solid var(--grain);border-radius:10px;padding:13px;font:600 18px var(--display);letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
 #gate .err{color:var(--bad);font-size:14px;min-height:1.2em}
 
-header{padding:14px 20px 0;display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,var(--leaf-dark),#3a7224);color:#fff;border-bottom:3px solid var(--grain)}
+header{padding:14px 20px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(135deg,var(--leaf-dark),#3a7224);color:#fff;border-bottom:3px solid var(--grain)}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px}
 .top img{width:44px;height:44px;border-radius:9px;box-shadow:0 0 0 2px rgba(243,210,122,.6)}
 .ttl{display:flex;flex-direction:column;gap:3px}
@@ -59,13 +59,29 @@ h1{font:700 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;
 .hbtn{background:var(--field);border:1px solid #d3c99c;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:14px;text-decoration:none;color:var(--ink);white-space:nowrap}
 header .hbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 header .hbtn:hover{background:rgba(255,255,255,.22)}
-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
-nav::-webkit-scrollbar{display:none}
-nav button{background:none;border:0;border-bottom:3px solid transparent;padding:8px 14px;font:600 16px var(--display);letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.72);cursor:pointer;white-space:nowrap}
-nav button:hover{color:#fff}
-nav button[aria-selected="true"]{color:#fff;border-bottom-color:var(--grain)}
-nav .n{display:inline-block;min-width:20px;border-radius:999px;background:var(--grain);color:#2b1e00;font:600 12px var(--body);padding:0 6px;margin-left:4px;text-align:center}
-nav .n:empty{display:none}
+.ftog{display:none}
+/* what this page is: one short line under the header */
+.intro{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--grain);border-radius:12px;padding:9px 13px;margin:0 0 12px;font-size:14px;box-shadow:0 1px 6px rgba(60,80,30,.07)}
+.intro .ii{font-size:20px;line-height:1.2}
+.intro b{color:var(--leaf-dark)}
+.intro .hi{display:block;color:var(--muted);opacity:1;font-size:13px;margin-top:2px}
+/* the 4 sections as dark green boxes */
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}
+#tabs button{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:11px;align-items:center;text-align:left;padding:12px 14px;min-height:76px;border-radius:14px;border:2px solid #17380e;background:linear-gradient(160deg,#2e6320,#1b4011);color:#fff;cursor:pointer;box-shadow:0 3px 0 #10290a,0 6px 14px rgba(20,45,10,.22);transition:transform .12s,box-shadow .12s,background .12s}
+#tabs .ic{grid-row:1/3;font-size:26px;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.13);border-radius:12px}
+#tabs .tt{font:700 18px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;align-self:end}
+#tabs .tt .hi{color:var(--grain-2);opacity:1;font-family:var(--body);font-size:13px;font-weight:600;margin-left:2px}
+#tabs .ds{font-size:12.5px;line-height:1.3;color:rgba(255,255,255,.8);margin-top:3px;align-self:start}
+#tabs .ds .hi{opacity:.85}
+#tabs button:hover{transform:translateY(-2px);box-shadow:0 5px 0 #10290a,0 10px 18px rgba(20,45,10,.28)}
+#tabs button:active{transform:translateY(1px);box-shadow:0 1px 0 #10290a,0 3px 8px rgba(20,45,10,.22)}
+#tabs button[aria-selected="true"]{background:linear-gradient(160deg,#4a8f30,#2b5a1c);border-color:var(--grain);box-shadow:0 3px 0 #9c7410,0 0 0 3px rgba(224,180,58,.4),0 8px 18px rgba(20,45,10,.3)}
+#tabs button[aria-selected="true"] .ic{background:var(--grain);box-shadow:inset 0 -2px 0 rgba(0,0,0,.15)}
+#tabs .n{position:absolute;top:-9px;right:-6px;min-width:28px;border-radius:999px;background:var(--grain);color:#2b1e00;border:2px solid #fffbec;font:700 14px/1.4 var(--body);padding:0 7px;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#tabs .n:empty{display:none}
+#tabs .dot{position:absolute;top:9px;right:12px;margin:0;width:11px;height:11px;box-shadow:0 0 0 2px #fffbec}
+@media (min-width:641px){#tabs button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);border:9px solid transparent;border-top-color:var(--grain);border-bottom:0}}
+@media (max-width:1250px){#tabs .ds .hi{display:none}}
 
 main{padding:16px 20px 60px}
 .view{display:none}.view.on{display:block}
@@ -148,7 +164,7 @@ td.r,th.r{text-align:right}
 .msg.bad{border-left-color:var(--bad)}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#24361a;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 @media (max-width:900px){.lr{grid-template-columns:100px 1fr}.lr-r,.lr-d{grid-column:2;white-space:normal}}
-@media (max-width:640px){header{padding:12px 12px 0}main{padding:12px 12px 50px}nav button{padding:10px 11px;font-size:15px}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tiles.t10{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.filters{grid-template-columns:1fr 1fr}.f.grow{grid-column:1/-1}}
+@media (max-width:640px){header{padding:12px}main{padding:12px 12px 50px}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tiles.t10{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.filters{grid-template-columns:1fr 1fr}.f.grow{grid-column:1/-1}}
 /* Delete entry */
 td.dc{padding:4px 8px}
 .delbtn{background:#fff;border:1px solid #e8b4ae;color:var(--bad);border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
@@ -179,13 +195,30 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
   .top{gap:8px 10px}.top img{width:38px;height:38px}h1{font-size:22px}
   .top .sp{flex-basis:100%;height:0}
-  .top .hbtn{flex:1 1 calc(50% - 5px);text-align:center;padding:9px 8px}
+  .top .hbtn{flex:1 1 calc(50% - 5px);text-align:center;padding:7px 8px}
+  #tabs{grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  #tabs button{grid-template-columns:auto 1fr;column-gap:8px;padding:10px 9px;min-height:84px;align-items:center}
+  #tabs .ic{grid-row:1/4;width:36px;height:36px;font-size:20px;border-radius:10px}
+  #tabs .tt{font-size:15px;line-height:1.05}
+  #tabs .tt .hi{display:block;margin:2px 0 0;font-size:12px}
+  #tabs .ds{font-size:11px;line-height:1.25;margin-top:2px}
+  .intro{font-size:13px;padding:7px 10px;margin-bottom:10px}
+  .intro .hi{font-size:12.5px}
+  .ftog{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;font-size:14px;text-align:left;cursor:pointer;box-shadow:0 1px 6px rgba(60,80,30,.07)}
+  .ftog b{color:var(--leaf-dark);white-space:nowrap}
+  .ftog .fs{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted);font-size:13px}
+  .ftog .chev{color:var(--leaf-dark);font-size:16px;transition:transform .15s}
+  .ftog[aria-expanded="true"] .chev{transform:rotate(180deg)}
+  #filters.shut{display:none}
 }
 @media (max-width:380px){
   main{padding-left:8px;padding-right:8px}
   h1{font-size:19px}.co{font-size:11.5px}.asof{font-size:12px}
   .top .hbtn{font-size:13px;padding:8px 6px}
-  nav button{padding:9px 8px;font-size:14px}
+  #tabs{gap:8px}
+  #tabs button{padding:9px 7px;column-gap:6px}
+  #tabs .ic{width:30px;height:30px;font-size:17px}
+  #tabs .tt{font-size:14px}
 }
 @media (max-width:340px){
   .filters{grid-template-columns:1fr}
@@ -227,7 +260,7 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
 <header>
   <div class="top">
     <img src="logo-128.png" alt="Dhan Dispatch logo">
-    <div class="ttl"><h1>Dhan Dispatch · Admin</h1><span class="co">Daman Group · Paddy Transport (धान परिवहन)</span></div>
+    <div class="ttl"><h1>Dhan Dispatch · Admin Panel</h1><span class="co">Daman Group · Paddy Transport (धान परिवहन)</span></div>
     <span class="asof" id="asof"></span>
     <span class="sp"></span>
     <button class="hbtn" id="refresh" type="button">↻ Refresh</button>
@@ -235,17 +268,20 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
     <button class="hbtn dl" type="button" data-install hidden>📲 Download App <span class="hi">(ऐप)</span></button>
     <button class="hbtn" id="logout" type="button">Logout</button>
   </div>
-  <nav role="tablist" id="tabs">
-    <button role="tab" data-tab="dash">Dashboard <span class="hi">(डैशबोर्ड)</span></button>
-    <button role="tab" data-tab="open">Running Vehicles <span class="hi">(चालू गाड़ी)</span><span class="n" id="openN"></span><span class="dot" id="openDot" hidden></span></button>
-    <button role="tab" data-tab="all">All Trips <span class="hi">(सभी ट्रिप)</span></button>
-    <button role="tab" data-tab="report">Report <span class="hi">(रिपोर्ट)</span></button>
-  </nav>
 </header>
 
 <main>
+  <p class="intro"><span class="ii" aria-hidden="true">🌾</span><span><b>Admin Panel</b> - all paddy trips, society → warehouse. Tap a green box to open.
+    <span class="hi">समिति से गोदाम तक की सभी धान ट्रिप यहाँ हैं। देखने के लिए हरे बॉक्स पर टैप करें।</span></span></p>
+  <nav role="tablist" id="tabs" aria-label="Admin sections">
+    <button role="tab" data-tab="dash"><span class="ic" aria-hidden="true">📊</span><span class="tt">Dashboard <span class="hi">(डैशबोर्ड)</span></span><span class="ds">Summary at a glance <span class="hi">(एक नज़र में सब)</span></span></button>
+    <button role="tab" data-tab="open"><span class="ic" aria-hidden="true">🚚</span><span class="tt">Running Vehicles <span class="hi">(चालू गाड़ी)</span></span><span class="ds">On the road now <span class="hi">(अभी रास्ते में)</span></span><span class="n" id="openN"></span><span class="dot" id="openDot" hidden></span></button>
+    <button role="tab" data-tab="all"><span class="ic" aria-hidden="true">📋</span><span class="tt">All Trips <span class="hi">(सभी ट्रिप)</span></span><span class="ds">Full list, search, delete <span class="hi">(पूरी सूची)</span></span></button>
+    <button role="tab" data-tab="report"><span class="ic" aria-hidden="true">📈</span><span class="tt">Report <span class="hi">(रिपोर्ट)</span></span><span class="ds">Totals by society, warehouse, day <span class="hi">(कुल हिसाब)</span></span></button>
+  </nav>
   <div id="msg"></div>
-  <div class="panel filters" id="filters">
+  <button type="button" class="ftog" id="fToggle" aria-expanded="false" aria-controls="filters"></button>
+  <div class="panel filters shut" id="filters">
     <label class="f" id="fRangeWrap">Days (दिन)
       <select id="fRange">
         <option value="today">Today (आज)</option>
@@ -570,6 +606,8 @@ function renderAll() {
   $('#fRangeWrap').hidden = S.tab === 'open';
   $('#fFromWrap').hidden = $('#fToWrap').hidden = S.tab === 'open' || S.range !== 'custom';
   $('#fClear').hidden = !(S.dist || S.soc || S.wh || S.by || S.q);
+  // phone: filters folded under one button that says what is chosen
+  $('#fToggle').innerHTML = '🔍 <b>Filters <span class="hi">(फ़िल्टर)</span></b><span class="fs">' + esc((S.tab === 'open' ? 'Running now' : rangeText()) + filterText()) + '</span><span class="chev" aria-hidden="true">▾</span>';
   if (S.tab === 'dash') renderDash();
   if (S.tab === 'open') renderOpen();
   if (S.tab === 'all') renderAllTrips();
@@ -634,7 +672,7 @@ function mval(x) { return S.metric === 'mt' ? x.mt : S.metric === 'bag' ? x.bag 
 function groupBy(list, key) {
   var m = {};
   list.forEach(function (o) {
-    var name = key === 'date' ? o.date : String(o[key] || '').replace(/\s+/g, ' ').trim();
+    var name = key === 'date' ? o.date : String(o[key] || '').replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s+/g, ' ').trim();   // same name with or without hidden joiners = one row
     if (key !== 'date' && key !== 'veh') name = name.toUpperCase();
     if (!name) name = '(blank)';
     var x = m[name] || (m[name] = { name: name, trips: 0, done: 0, run: 0, cancel: 0, qty: 0, mt: 0, bag: 0, unq: 0, diff: 0, weighed: 0, hpend: 0, last: '', gps: {} });
@@ -782,6 +820,7 @@ function csv(rows, name) {
 /* ---------- events ---------- */
 function goTab(t) { S.tab = t; renderAll(); window.scrollTo(0, 0); }
 $('#tabs').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) goTab(b.getAttribute('data-tab')); });
+$('#fToggle').addEventListener('click', function () { var shut = $('#filters').classList.toggle('shut'); this.setAttribute('aria-expanded', String(!shut)); });
 document.addEventListener('click', function (e) { var g = e.target.closest('[data-goto]'); if (g) goTab(g.getAttribute('data-goto')); });
 document.addEventListener('keydown', function (e) { var g = e.target.closest && e.target.closest('.tile[data-goto]'); if (g && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); goTab(g.getAttribute('data-goto')); } });
 document.addEventListener('change', function (e) { if (e.target.matches('[data-blink]')) { S.blinkH = +e.target.value; saveView(); renderAll(); } });
