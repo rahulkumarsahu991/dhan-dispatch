@@ -240,7 +240,7 @@ var SPECS = [
   [/^UN ?BAGS?$|^UN ?LOAD(ING)? ?BAGS?/, { sec: 5, type: 'num', role: 'unbag', calc: 'unbag', ord: 2, en: 'Unloading Bags', hi: 'उतराई बोरी' }],
   [/^UN ?(QTY ?IN ?)?MT$|^UN ?LOAD(ING)? ?(QTY ?IN ?)?MT/, { sec: 5, type: 'num', role: 'unmt', calc: 'unmt', ord: 3, en: 'Unloading Qty in MT', hi: 'उतराई मात्रा MT में' }],
   [/DIFF(ERENCE)?|SHORT(AGE)?|अंतर/, { sec: 5, type: 'num', role: 'diff', calc: 'diff', ord: 4, en: 'Difference (Loading − Unloading)', hi: 'अंतर' }],
-  [/^SR\.? ?NO/, { sec: 0, role: 'sr', auto: 1, en: 'Sr No.', hi: 'क्रमांक' }],
+  [/^SR\.? ?NO/, { sec: 0, role: 'sr', auto: 1, hide: 1, en: 'Sr No.', hi: 'क्रमांक' }],
   [/^VEHICLE ?(NO|NUMBER)/, { sec: 0, role: 'veh', req: 1, caps: 1, en: 'Vehicle No.', hi: 'गाड़ी नंबर' }],
   [/^TRIP ?(NUMBER|NO)/, { sec: 0, role: 'trip', auto: 1, en: 'Trip Number', hi: 'ट्रिप नंबर' }],
   [/^ENTER(ED)? ?BY/, { sec: 0, role: 'by', req: 1, en: 'Entered By', hi: 'एंट्री करने वाला' }],
@@ -322,6 +322,7 @@ function renderForm() {
   META.keys.forEach(function (k, i) {
     if (!k) return;
     var sp = specFor(k);
+    if (sp.hide) return;   // not shown in the form (Sr No. is filled in the sheet by the server)
     groups[sp.sec].push({ i: i, k: k, h: META.headers[i], sp: sp, formula: META.formulaCols.indexOf(i) >= 0 });
   });
   // show Bags and MT right after Quantity
