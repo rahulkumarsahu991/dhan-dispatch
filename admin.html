@@ -142,6 +142,27 @@ td.r,th.r{text-align:right}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#24361a;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 @media (max-width:900px){.lr{grid-template-columns:100px 1fr}.lr-r,.lr-d{grid-column:2;white-space:normal}}
 @media (max-width:640px){header{padding:12px 12px 0}main{padding:12px 12px 50px}nav button{padding:10px 11px;font-size:15px}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.filters{grid-template-columns:1fr 1fr}.f.grow{grid-column:1/-1}}
+/* Delete entry */
+td.dc{padding:4px 8px}
+.delbtn{background:#fff;border:1px solid #e8b4ae;color:var(--bad);border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
+.delbtn:hover{background:#fdecea}
+.msg.good{border-left-color:var(--good)}
+#delBox{position:fixed;inset:0;z-index:120;background:rgba(15,20,10,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+#delBox .mbox{background:var(--solid);border-radius:14px;max-width:470px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:0}
+#delBox h3{margin:0;font:700 22px var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--bad)}
+.delinfo{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;background:#fdf3e1;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;margin:0}
+.delinfo dt{color:var(--muted)}.delinfo dd{margin:0;font-weight:600;word-break:break-word}
+.delnote{margin:0;font-size:13px;color:var(--muted)}
+#delBox .f{font-size:13.5px}
+#delBox .f input{padding:11px 10px;font-size:16px}
+#delBox .err{color:var(--bad);font-size:14px;min-height:1.2em;font-weight:600}
+.mbtns{display:flex;gap:10px;justify-content:flex-end}
+.mbtns button{padding:11px 16px;font-size:15px;border-radius:10px;cursor:pointer}
+.mbtns .hbtn{color:var(--ink)}
+.danger{background:var(--bad);color:#fff;border:0;font-weight:600}
+.danger[disabled]{opacity:.65;cursor:wait}
+@media (max-width:640px){#delBox{align-items:flex-end;padding:8px}.mbtns button{flex:1}}
+
 /* Screen size: big computer screens keep the page centred, phones get bigger tap areas */
 header{padding-left:max(20px,env(safe-area-inset-left),calc((100% - 1480px) / 2));padding-right:max(20px,env(safe-area-inset-right),calc((100% - 1480px) / 2))}
 main{max-width:1520px;margin:0 auto}
@@ -260,6 +281,18 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
 </main>
 <div id="tip" hidden></div>
 
+<div id="delBox" hidden role="dialog" aria-modal="true" aria-labelledby="delTitle">
+  <form class="mbox" id="delForm" novalidate autocomplete="off">
+    <h3 id="delTitle">🗑 Delete entry <span class="hi">(एंट्री हटाएँ)</span></h3>
+    <dl class="delinfo" id="delInfo"></dl>
+    <p class="delnote">This row will be removed from the DISPATCH SHEET. A copy is kept in the hidden <b>APP DELETED</b> tab of the sheet <span class="hi">(शीट से हट जाएगी, कॉपी "APP DELETED" टैब में रहेगी)</span>.</p>
+    <label class="f">Delete password <span class="hi">(डिलीट पासवर्ड)</span><input type="password" id="delPass" autocomplete="new-password" maxlength="60"></label>
+    <label class="f">Reason - optional <span class="hi">(कारण, ज़रूरी नहीं)</span><input type="text" id="delReason" maxlength="120" placeholder="e.g. double entry (जैसे दो बार एंट्री)"></label>
+    <div class="err" id="delErr" role="status"></div>
+    <div class="mbtns"><button type="button" class="hbtn" id="delCancel">Cancel <span class="hi">(रद्द)</span></button><button type="submit" class="danger" id="delGo"></button></div>
+  </form>
+</div>
+
 <script src="config.js"></script>
 <script src="install.js"></script>
 <script>
@@ -287,7 +320,8 @@ var PAID_RE = /^\s*(PAID|DONE|CLEAR(ED)?|COMPLETED?|OK)\s*$|भुगतान\s
 var OPT_HI = { RUNNING: 'चालू', COMPLETED: 'पूरी', CANCELLED: 'रद्द', REACHED: 'पहुँची', PENDING: 'बाकी', PAID: 'भुगतान हो गया', LOADING: 'लोडिंग', LOADED: 'माल भरा', UNLOADING: 'माल उतर रहा', EMPTY: 'खाली', HALTED: 'रुकी', BREAKDOWN: 'खराब' };
 var optLabel = function (v) { var h = OPT_HI[String(v).toUpperCase()]; return h ? v + ' (' + h + ')' : v; };
 // older server messages -> English (Hindi)
-var SRV_MSG = [[/^PIN galat hai$/i, 'Wrong PIN (PIN गलत है)'], [/Bahut baar galat PIN/i, 'Too many wrong PINs - try again after 10 minutes (10 मिनट बाद कोशिश करें)']];
+var SRV_MSG = [[/^PIN galat hai$/i, 'Wrong PIN (PIN गलत है)'], [/Bahut baar galat PIN/i, 'Too many wrong PINs - try again after 10 minutes (10 मिनट बाद कोशिश करें)'],
+  [/^Unknown action$/i, 'Delete needs the new server code: paste Code.gs again in Apps Script and deploy a new version (सर्वर कोड अपडेट करें)']];
 var srvMsg = function (t) { t = String(t || ''); for (var i = 0; i < SRV_MSG.length; i++) if (SRV_MSG[i][0].test(t)) return SRV_MSG[i][1]; return t; };
 
 var COLS = {
@@ -355,7 +389,7 @@ function load(manual) {
     if (manual && !DATA) showGate(err);
   });
 }
-function setMsg(t, bad) { $('#msg').innerHTML = t ? '<div class="msg' + (bad ? ' bad' : '') + '">' + esc(t) + '</div>' : ''; }
+function setMsg(t, bad, good) { $('#msg').innerHTML = t ? '<div class="msg' + (bad ? ' bad' : '') + (good ? ' good' : '') + '" role="status">' + esc(t) + '</div>' : ''; }
 
 function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
 function toIso(s) {
@@ -635,24 +669,25 @@ function renderOpen() {
   $('#openBlink').innerHTML = blinkCtl();
   var H = function (en, h, cls) { return '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(en) + hi(h) + '</th>'; };
   var hasV = C.vstat >= 0;
-  $('#openHead').innerHTML = '<tr>' + H('Running For', 'कब से') + H('Vehicle', 'गाड़ी') + H('Trip No.', 'ट्रिप') + H('Society - From', 'समिति') + H('Warehouse - To', 'गोदाम') + H('District', 'जिला') + H('Driver', 'ड्राइवर') + H('Phone', 'फोन') + H('Started', 'शुरू') + (hasV ? H('Vehicle Status', 'गाड़ी स्थिति') : '') + H('Entered By', 'एंट्री') + '</tr>';
+  $('#openHead').innerHTML = '<tr>' + H('Delete', 'हटाएँ') + H('Running For', 'कब से') + H('Vehicle', 'गाड़ी') + H('Trip No.', 'ट्रिप') + H('Society - From', 'समिति') + H('Warehouse - To', 'गोदाम') + H('District', 'जिला') + H('Driver', 'ड्राइवर') + H('Phone', 'फोन') + H('Started', 'शुरू') + (hasV ? H('Vehicle Status', 'गाड़ी स्थिति') : '') + H('Entered By', 'एंट्री') + '</tr>';
   $('#openBody').innerHTML = L.length ? L.map(function (o) {
-    return '<tr' + (isLate(o) ? ' class="blink"' : '') + '><td class="num age">' + esc(hrsText(o.hrs)) + '</td><td><b>' + esc(o.veh) + '</b></td><td>' + esc(o.trip) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td>' + esc(o.loc) + '</td><td>' + esc(o.dname) + '</td><td>' + (o.dph ? '<a href="tel:' + esc(o.dph) + '">' + esc(o.dph) + '</a>' : '') + '</td><td class="num">' + esc(fmtD(toIso(o.sdate))) + ' ' + esc(o.stime) + '</td>' + (hasV ? '<td>' + esc(o.vstat ? optLabel(o.vstat) : '') + '</td>' : '') + '<td>' + esc(o.by) + '</td></tr>';
-  }).join('') : '<tr><td colspan="11" class="empty">No running trips (कोई चालू ट्रिप नहीं) 🌾</td></tr>';
+    return '<tr' + (isLate(o) ? ' class="blink"' : '') + '>' + delCell(o) + '<td class="num age">' + esc(hrsText(o.hrs)) + '</td><td><b>' + esc(o.veh) + '</b></td><td>' + esc(o.trip) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td>' + esc(o.loc) + '</td><td>' + esc(o.dname) + '</td><td>' + (o.dph ? '<a href="tel:' + esc(o.dph) + '">' + esc(o.dph) + '</a>' : '') + '</td><td class="num">' + esc(fmtD(toIso(o.sdate))) + ' ' + esc(o.stime) + '</td>' + (hasV ? '<td>' + esc(o.vstat ? optLabel(o.vstat) : '') + '</td>' : '') + '<td>' + esc(o.by) + '</td></tr>';
+  }).join('') : '<tr><td colspan="13" class="empty">No running trips (कोई चालू ट्रिप नहीं) 🌾</td></tr>';
 }
+function delCell(o) { return '<td class="dc"><button class="delbtn" type="button" data-del="' + o.r + '" aria-label="Delete row ' + o.r + ' ' + esc(o.veh) + '">🗑 Delete</button></td>'; }
 
 function allList() { return filtered().sort(function (a, b) { return b.r - a.r; }); }
 function renderAllTrips() {
   var L = allList();
   $('#allCount').innerHTML = '<b>' + L.length + '</b> trips · ' + esc(rangeText() + filterText()) + ' · newest on top';
-  $('#allHead').innerHTML = '<tr><th>Row</th>' + DATA.headers.map(function (h, i) { return '<th>' + colHead(i) + '</th>'; }).join('') + '</tr>';
+  $('#allHead').innerHTML = '<tr><th>Delete' + hi('हटाएँ') + '</th><th>Row</th>' + DATA.headers.map(function (h, i) { return '<th>' + colHead(i) + '</th>'; }).join('') + '</tr>';
   var dateCols = DATA.keys.map(function (k) { return /DATE|दिनांक|तारीख/.test(k); });
   $('#allBody').innerHTML = L.length ? L.slice(0, S.page).map(function (o) {
-    return '<tr><td class="num">' + o.r + '</td>' + o.v.map(function (v, i) {
+    return '<tr>' + delCell(o) + '<td class="num">' + o.r + '</td>' + o.v.map(function (v, i) {
       if (i === C.tstat) return '<td>' + statusPill(o) + '</td>';
       return '<td>' + esc(dateCols[i] ? fmtD(v) : v) + '</td>';
     }).join('') + '</tr>';
-  }).join('') : '<tr><td colspan="' + (DATA.headers.length + 1) + '" class="empty">No trips for these filters (इन फ़िल्टर में कोई ट्रिप नहीं)</td></tr>';
+  }).join('') : '<tr><td colspan="' + (DATA.headers.length + 2) + '" class="empty">No trips for these filters (इन फ़िल्टर में कोई ट्रिप नहीं)</td></tr>';
   $('#allMore').hidden = L.length <= S.page;
   $('#allMore').textContent = 'Show more (और दिखाएँ) - ' + (L.length - S.page) + ' left';
 }
@@ -729,6 +764,64 @@ function showTip(el, x, y) { tip.textContent = el.getAttribute('data-tip'); tip.
 document.addEventListener('mousemove', function (e) { var el = e.target.closest && e.target.closest('[data-tip]'); if (el) showTip(el, e.clientX, e.clientY); else tip.hidden = true; });
 document.addEventListener('focusin', function (e) { var el = e.target.closest && e.target.closest('[data-tip]'); if (el) { var r = el.getBoundingClientRect(); showTip(el, r.left + r.width / 2, r.top); } });
 document.addEventListener('focusout', function () { tip.hidden = true; });
+
+/* ---------- delete entry (password is checked on the server, never stored here) ---------- */
+var DEL = null, delBusy = false, delFocus = null;
+var DEL_BTN = '🗑 Delete <span class="hi">(हटाएँ)</span>';
+function rowByNum(r) { for (var i = 0; i < ROWS.length; i++) if (ROWS[i].r === r) return ROWS[i]; return null; }
+function setDelBusy(b) { delBusy = b; $('#delGo').disabled = b; $('#delCancel').disabled = b; $('#delGo').innerHTML = b ? 'Deleting… <span class="hi">(हटा रहे हैं)</span>' : DEL_BTN; }
+function openDel(r) {
+  if (loading) { setMsg('Please wait - data is refreshing, then try again (डेटा आ रहा है, थोड़ा रुकें)'); return; }
+  var o = rowByNum(r);
+  if (!o) return;
+  DEL = o;
+  var item = function (en, h, v) { return v ? '<dt>' + esc(en) + hi(h) + '</dt><dd>' + esc(v) + '</dd>' : ''; };
+  $('#delInfo').innerHTML = item('Trip No.', 'ट्रिप', o.trip || '-') + item('Vehicle', 'गाड़ी', o.veh) + item('Sheet row', 'रो', String(o.r)) +
+    item('Date', 'तारीख', fmtD(o.date)) + item('From → To', 'कहाँ से → कहाँ तक', [o.from, o.to].filter(Boolean).join(' → ')) +
+    item('Quantity', 'मात्रा', o.qty) + item('Driver', 'ड्राइवर', o.dname) + item('Entered By', 'एंट्री', o.by) +
+    item('Status', 'स्थिति', optLabel(o.tstat || (o.done ? 'Completed' : 'Running')));
+  $('#delPass').value = ''; $('#delReason').value = ''; $('#delErr').textContent = '';
+  setDelBusy(false);
+  delFocus = document.activeElement;
+  $('#delBox').hidden = false;
+  setTimeout(function () { $('#delPass').focus(); }, 50);
+}
+function closeDel() {
+  if (delBusy) return;
+  $('#delBox').hidden = true; DEL = null; $('#delPass').value = '';
+  if (delFocus && document.body.contains(delFocus)) try { delFocus.focus(); } catch (e) {}
+}
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-del]'); if (b) openDel(+b.getAttribute('data-del')); });
+$('#delCancel').addEventListener('click', closeDel);
+$('#delBox').addEventListener('click', function (e) { if (e.target === this) closeDel(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#delBox').hidden) closeDel(); });
+$('#delForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!DEL || delBusy) return;
+  var pw = $('#delPass').value;
+  if (!pw) { $('#delErr').textContent = 'Enter the delete password (डिलीट पासवर्ड डालें)'; $('#delPass').focus(); return; }
+  var o = DEL;
+  $('#delErr').textContent = '';
+  setDelBusy(true);
+  call({ action: 'delete', pin: PIN, password: pw, row: o.r, tripNo: o.trip, vehicle: o.veh, vals: o.v, reason: $('#delReason').value.trim() }).then(function (r) {
+    setDelBusy(false);
+    if (r.ok) {
+      closeDel();
+      DATA.rows = DATA.rows.filter(function (x) { return x[0] !== o.r; });
+      build(); renderAll();
+      var okMsg = '✔ Deleted (हटा दी गई): ' + (o.trip || 'row ' + o.r) + ' · ' + o.veh + '. A copy is in the hidden "APP DELETED" tab of the sheet (शीट के "APP DELETED" टैब में कॉपी है).';
+      setMsg(okMsg, false, true);
+      // fresh data from the sheet (row numbers below the deleted row move up by one)
+      load(false).then(function () { if (!document.querySelector('#msg .bad')) setMsg(okMsg, false, true); });
+      return;
+    }
+    var err = srvMsg(r.error) || 'Could not delete (हटा नहीं पाए)';
+    if (r.badPin) { closeDel(); PIN = ''; LS.del('dd_admin_pin'); showGate(err); return; }
+    if (r.moved) { closeDel(); setMsg('⚠ ' + err, true); load(true); return; }
+    $('#delErr').textContent = '⚠ ' + err;
+    if (r.badPass) { $('#delPass').value = ''; $('#delPass').focus(); }
+  });
+});
 
 // PIN gate
 function showGate(err) { $('#gate').hidden = false; $('#gateErr').textContent = err || (API ? '' : 'Setup pending: add the Apps Script URL in config.js (सेटअप बाकी)'); $('#gatePin').value = ''; setTimeout(function () { $('#gatePin').focus(); }, 50); }

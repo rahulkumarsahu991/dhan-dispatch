@@ -103,6 +103,27 @@ nahi gayi, use badal bhi sakte ho.
 - **8 box:** Trips, Gate Passes (alag-alag gate pass number), Quantity, Bags, MT, Running now, Completed, Hamali Pending.
 - **Report tab:** Society, District, Warehouse, Vehicle, Driver … ke hisaab se total, aur CSV download.
 
+## Entry delete karna (admin)
+
+**Pehle ek baar ye karna zaroori hai:** `apps-script/Code.gs` ko dobara Apps Script me paste karo (poora purana
+code hata kar) → Save → **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**. URL wahi
+rahega. Jab tak ye nahi karoge, Delete dabane par "Delete needs the new server code" dikhega.
+(Admin PIN `setAdminPin` se rakha hai to wo nahi badlega.)
+
+Delete kaise karein:
+1. Admin panel → **All Trips** ya **Running Vehicles** tab → jis entry ko hatana hai uski line me **🗑 Delete**.
+2. Box me trip ki detail dikhegi. Sahi entry hai, ye dekh lo.
+3. **Delete password** daalo (`Code.gs` me `DELETE_PASSWORD` me likha hai), chaho to kaaran likho → **Delete**.
+
+Suraksha:
+- Password website ki kisi file me nahi hai, sirf Google ke server (Apps Script) me hai. GitHub par koi nahi dekh sakta.
+- 10 baar galat password daalne par 10 minute ke liye delete band ho jaata hai.
+- Entry hatane se pehle uski poori copy sheet ke chhupe hue **APP DELETED** tab me chali jaati hai (kab hati, kaaran ke saath).
+  Galti se hat jaaye to wahan se row copy karke DISPATCH SHEET me wapas daal sakte ho.
+  (Chhupa tab dekhne ke liye: sheet me neeche ☰ "All sheets" → APP DELETED.)
+- Agar beech me kisi ne wahi entry badal di ho, to delete nahi hoga aur "press Refresh" aayega. Refresh karke dobara karo.
+- Password badalna ho: `Code.gs` me `DELETE_PASSWORD: '...'` badlo aur New version deploy karo. `''` (khali) karne par delete band.
+
 ## Kuch zaroori baatein
 
 - **Formula wale column**: sheet ki row 2 me jis column me formula hai (jaise BAG, QTY IN MT),
