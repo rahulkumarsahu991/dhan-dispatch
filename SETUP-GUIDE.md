@@ -88,8 +88,12 @@ Play Store ki zaroorat nahi. App icon se seedha khulega, aur net na ho tab bhi k
 
 **Trip khatam (gaadi warehouse pahunch gayi):**
 1. **Running** tab → gaadi par tap karo.
-2. **✔ Trip Completed** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.
-3. **✔ UPDATE** dabao. Sirf badle hue box sheet me jaate hain.
+   Form me **⚖️ Unloading at Warehouse (गोदाम में उतराई)** ka hissa dikhega (ye sirf chalti trip kholne par aata hai).
+2. **Parchi WT for Unloading** me warehouse ki parchi ka wajan daalo. Loading wali Quantity waisi hi rehti hai.
+   Apne aap bhar jaata hai: **Unloading Bags** (× 2.5), **Unloading MT** (÷ 10) aur **Difference** (Loading − Unloading).
+   Neeche laal box me kami (shortage) %, MT aur bori me dikhti hai; hara box = koi antar nahi.
+3. **✔ Trip Completed** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.
+4. **✔ UPDATE** dabao. Sirf badle hue box sheet me jaate hain.
 
 **My Entries** tab: har entry ka haal (⏳ Waiting / ✔ In sheet / ⚠ Error). Jo entry abhi sheet me
 nahi gayi, use badal bhi sakte ho.
@@ -101,7 +105,16 @@ nahi gayi, use badal bhi sakte ho.
 - **Longest running trips:** sabse der se chal rahi 5 trips. Jo trip chune hue ghante (6 / 12 / 24 / 48) se zyada
   der se chal rahi hai wo **laal hokar blink** karti hai. Running Vehicles tab ke upar laal dot bhi dikhta hai.
 - **8 box:** Trips, Gate Passes (alag-alag gate pass number), Quantity, Bags, MT, Running now, Completed, Hamali Pending.
+  Unloading wale column hon to 2 box aur: **Unloaded** (kitni trip tauli gayi) aur **Difference** (kul kami, % aur MT).
+  Report tab me bhi **Unloaded** aur **Difference** column aate hain.
 - **Report tab:** Society, District, Warehouse, Vehicle, Driver … ke hisaab se total, aur CSV download.
+
+## Unloading wajan (Parchi WT) - sheet ke column
+
+Naya `Code.gs` deploy karne ke baad server DISPATCH SHEET ke aakhir me ye 4 column khud jod deta hai (sirf ek baar):
+`PARCHI WT FOR UN`, `UN BAG`, `UN QTY IN MT`, `WT DIFFERENCE`. Inka naam mat badalna. Agar column khud banana chaho to
+sheet me inhi naam se heading daal do; tab server dobara nahi banayega. Jab tak ye column sheet me nahi hain, form me
+Unloading ka hissa nahi dikhta (taaki wajan kahin kho na jaaye).
 
 ## Entry delete karna (admin)
 

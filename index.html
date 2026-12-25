@@ -82,6 +82,12 @@ legend{font-weight:800;color:var(--leaf-dark);font-size:15.5px;padding:0 6px;bac
 .fld select{background:var(--field) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%232b5a1c' stroke-width='2' fill='none'/%3E%3C/svg%3E") right 12px center no-repeat;padding-right:32px}
 .fld input:focus,.fld select:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(224,180,58,.35);outline:0}
 .fld input.auto{background:#f4eed6;border-style:dashed;color:#5c6648}
+fieldset.sec.unload{border:2px solid var(--grain);background:#fffaf0}
+.unnote{margin:4px 0 10px;font-size:13px;color:var(--muted)}
+.diffbox{border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.45;margin-top:2px;border:1px solid}
+.diffbox.short{background:#fdecea;border-color:#f0b7b2;color:#7c1d16}
+.diffbox.extra{background:#fff6dd;border-color:#ecd08a;color:#5c4300}
+.diffbox.same{background:#eef6e6;border-color:#c5dcb0;color:#2b4a1f}
 .fld input.bad,.fld select.bad{border-color:var(--bad);box-shadow:0 0 0 3px rgba(179,38,30,.15)}
 .fld .other{margin-top:6px}
 .row2{display:flex;gap:6px}
@@ -229,6 +235,11 @@ var DEFAULT_HEADERS = ['Sr No.', 'Vehicle No', 'Trip Number (Auto)', 'Driver(Aut
 
 // Box type and English (Hindi) label for each known sheet column
 var SPECS = [
+  // Unloading at the warehouse (shown only when a running trip is opened). Keep these first: "UN QTY IN MT" also looks like "QTY IN MT".
+  [/PARCHI ?WT|^UN ?LOAD(ING)? ?(WT|WEIGHT|QTY)/, { sec: 5, type: 'num', role: 'unqty', ord: 1, en: 'Parchi WT for Unloading', hi: 'उतराई पर्ची वजन' }],
+  [/^UN ?BAGS?$|^UN ?LOAD(ING)? ?BAGS?/, { sec: 5, type: 'num', role: 'unbag', calc: 'unbag', ord: 2, en: 'Unloading Bags', hi: 'उतराई बोरी' }],
+  [/^UN ?(QTY ?IN ?)?MT$|^UN ?LOAD(ING)? ?(QTY ?IN ?)?MT/, { sec: 5, type: 'num', role: 'unmt', calc: 'unmt', ord: 3, en: 'Unloading Qty in MT', hi: 'उतराई मात्रा MT में' }],
+  [/DIFF(ERENCE)?|SHORT(AGE)?|अंतर/, { sec: 5, type: 'num', role: 'diff', calc: 'diff', ord: 4, en: 'Difference (Loading − Unloading)', hi: 'अंतर' }],
   [/^SR\.? ?NO/, { sec: 0, role: 'sr', auto: 1, en: 'Sr No.', hi: 'क्रमांक' }],
   [/^VEHICLE ?(NO|NUMBER)/, { sec: 0, role: 'veh', req: 1, caps: 1, en: 'Vehicle No.', hi: 'गाड़ी नंबर' }],
   [/^TRIP ?(NUMBER|NO)/, { sec: 0, role: 'trip', auto: 1, en: 'Trip Number', hi: 'ट्रिप नंबर' }],
@@ -261,8 +272,15 @@ var SECS = [
   ['📄', 'Gate Pass & Load', 'गेट पास और माल'],
   ['📍', 'From → To', 'कहाँ से → कहाँ तक'],
   ['⏱️', 'Trip Time & Status', 'समय और स्थिति'],
-  ['➕', 'Other Details', 'बाकी जानकारी']
+  ['➕', 'Other Details', 'बाकी जानकारी'],
+  ['⚖️', 'Unloading at Warehouse', 'गोदाम में उतराई']
 ];
+// order of the sections on screen: unloading comes right after the loading quantity
+var SEC_ORDER = [0, 1, 5, 2, 3, 4];
+var CALC_PH = {
+  bag: 'Auto: Quantity × 2.5 (अपने आप)', mt: 'Auto: Quantity ÷ 10 (अपने आप)',
+  unbag: 'Auto: Parchi WT × 2.5 (अपने आप)', unmt: 'Auto: Parchi WT ÷ 10 (अपने आप)', diff: 'Auto: Loading − Unloading (अपने आप)'
+};
 // Hindi shown next to dropdown values (the value saved in the sheet stays the same)
 var OPT_HI = { RUNNING: 'चालू', COMPLETED: 'पूरी', CANCELLED: 'रद्द', REACHED: 'पहुँची', PENDING: 'बाकी', PAID: 'भुगतान हो गया', LOADING: 'लोडिंग', LOADED: 'माल भरा', UNLOADING: 'माल उतर रहा', EMPTY: 'खाली', HALTED: 'रुकी', BREAKDOWN: 'खराब' };
 function specFor(k) {
@@ -313,24 +331,31 @@ function renderForm() {
     g.forEach(function (f) { f.ord = f.sp.calc ? q.i + (f.sp.calc === 'bag' ? 0.1 : 0.2) : f.i; });
     g.sort(function (a, b) { return a.ord - b.ord; });
   });
-  groups.forEach(function (g, s) {
+  groups[5].sort(function (a, b) { return a.sp.ord - b.sp.ord; });
+  // without the unloading weight column the other unloading boxes mean nothing
+  if (!groups[5].some(function (f) { return f.sp.role === 'unqty'; })) { groups[4] = groups[4].concat(groups[5].map(function (f) { f.sp = { sec: 4, type: 'num' }; return f; })); groups[5] = []; }
+  SEC_ORDER.forEach(function (s) {
+    var g = groups[s];
     if (!g.length) return;
     var fs = document.createElement('fieldset');
-    fs.className = 'sec';
-    fs.innerHTML = '<legend>' + SECS[s][0] + ' ' + SECS[s][1] + hi(SECS[s][2]) + '</legend><div class="grid"></div>';
+    fs.className = 'sec' + (s === 5 ? ' unload' : '');
+    if (s === 5) fs.id = 'secUnload';
+    fs.innerHTML = '<legend>' + SECS[s][0] + ' ' + SECS[s][1] + hi(SECS[s][2]) + '</legend>' +
+      (s === 5 ? '<p class="unnote">Fill when the vehicle is unloaded. Loading quantity stays as it is <span class="hi">(गाड़ी खाली होने पर भरें, लोडिंग वाली मात्रा वैसी ही रहेगी)</span></p>' : '') + '<div class="grid"></div>';
     var grid = fs.querySelector('.grid');
     g.forEach(function (f) { grid.appendChild(fieldEl(f)); FIELDS.push(f); if (f.sp.role && !F[f.sp.role]) F[f.sp.role] = f; });
     box.appendChild(fs);
   });
   fillLists();
   bindFieldEvents();
+  showUnload(MODE.kind === 'update');
 }
 
 function fieldEl(f) {
   var id = 'c' + f.i, sp = f.sp, w = document.createElement('div'), ctl;
   w.className = 'fld';
   var lab = '<label for="' + id + '">' + esc(labelOf(f)) + hi(sp.hi) + (sp.req ? ' <i class="req">*</i>' : '') + '</label>';
-  if (sp.calc) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="' + (sp.calc === 'bag' ? 'Auto: Quantity × 2.5 (अपने आप)' : 'Auto: Quantity ÷ 10 (अपने आप)') + '">';
+  if (sp.calc) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="' + CALC_PH[sp.calc] + '">';
   else if (f.formula) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Auto from sheet formula (अपने आप)">';
   else if (sp.auto) ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Auto when saved (सेव होने पर अपने आप)">';
   else if (sp.role === 'by') ctl = '<select id="' + id + '"></select><input id="' + id + 'x" class="other" placeholder="Type your name (अपना नाम लिखें)" hidden>';
@@ -467,7 +492,29 @@ function calcQty() {
   var q = parseFloat(getVal(F.qty)), ok = isFinite(q) && q > 0;
   if (F.bag && F.bag.sp.calc) F.bag.el.value = ok ? String(roundTo(q * 2.5, 2)) : '';
   if (F.mt && F.mt.sp.calc) F.mt.el.value = ok ? String(roundTo(q / 10, 3)) : '';
+  calcUnload();
 }
+// Unloading: Bags = Parchi WT x 2.5, MT = Parchi WT / 10, Difference = Loading Quantity - Parchi WT
+function calcUnload() {
+  if (!F.unqty) return;
+  var u = parseFloat(getVal(F.unqty)), q = F.qty ? parseFloat(getVal(F.qty)) : NaN;
+  var okU = isFinite(u) && u > 0, okQ = isFinite(q) && q > 0;
+  var setCalc = function (f, v) { if (f && f.sp.calc && !f.formula) f.el.value = v; };
+  setCalc(F.unbag, okU ? String(roundTo(u * 2.5, 2)) : '');
+  setCalc(F.unmt, okU ? String(roundTo(u / 10, 3)) : '');
+  var d = okU && okQ ? roundTo(q - u, 3) : null;
+  setCalc(F.diff, d == null ? '' : String(d));
+  var h = '';
+  if (d != null) {
+    var pct = roundTo(Math.abs(d) * 100 / q, 2);
+    var line = 'Loading (लोडिंग) <b>' + q + '</b> − Unloading (उतराई) <b>' + u + '</b> = <b>' + d + '</b>';
+    if (d > 0) h = '<div class="diffbox short">' + line + '<br>⚠ Shortage (कमी): ' + d + ' = ' + pct + '% · ' + roundTo(d / 10, 3) + ' MT · ' + roundTo(d * 2.5, 2) + ' bags (बोरी)</div>';
+    else if (d < 0) h = '<div class="diffbox extra">' + line + '<br>Extra at unloading (ज़्यादा उतरा): ' + (-d) + ' = ' + pct + '% · ' + roundTo(-d / 10, 3) + ' MT</div>';
+    else h = '<div class="diffbox same">' + line + '<br>✔ No difference (कोई अंतर नहीं)</div>';
+  } else if (okU && !okQ) h = '<div class="w">Loading quantity is empty - difference cannot be worked out (लोडिंग मात्रा खाली है)</div>';
+  F.unqty.help.innerHTML = h;
+}
+function showUnload(on) { var s = $('#secUnload'); if (s) s.hidden = !on; }
 function setSaveLabel(kind) {
   $('#saveBtn').innerHTML = kind === 'update' ? '✔ UPDATE <span class="hi">(अपडेट करें)</span>' : '✔ SAVE <span class="hi">(सेव करें)</span>';
 }
@@ -476,6 +523,7 @@ function openNew(keepDraft) {
   MODE = { kind: 'new' };
   $('#modebar').hidden = true;
   setSaveLabel('new');
+  showUnload(false);
   clearForm();
   if (keepDraft) {
     var d = LS.get('dd_draft', null);
@@ -497,6 +545,8 @@ function openUpdate(row, fromLocal) {
   });
   // old trip with Bags / MT empty or 0: fill them from Quantity
   if (F.qty && getVal(F.qty) && [F.bag, F.mt].some(function (f) { return f && f.sp.calc && !parseFloat(f.el.value); })) calcQty();
+  showUnload(true);
+  calcUnload();
   showMode('Update trip (ट्रिप अपडेट): ' + (trip || ('row ' + row[0])) + ' · ' + veh);
   setSaveLabel('update');
   setTab('new');
@@ -505,6 +555,7 @@ function openUpdate(row, fromLocal) {
 function openLocal(e) {
   MODE = { kind: 'local', id: e.id };
   clearForm();
+  showUnload(false);
   restore(e.data);
   calcQty();
   if (F.trip) F.trip.el.value = '';
@@ -522,6 +573,7 @@ function bindFieldEvents() {
   });
   if (F.by) F.by.el.addEventListener('change', function () { F.by.other.hidden = F.by.el.value !== '__other'; if (!F.by.other.hidden) F.by.other.focus(); });
   if (F.qty) F.qty.el.addEventListener('input', calcQty);
+  if (F.unqty) F.unqty.el.addEventListener('input', calcUnload);
   if (F.veh) {
     F.veh.el.addEventListener('change', function () { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(true); });
     F.veh.el.addEventListener('blur', function () { if (F.veh.el.value) { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(false); } });
@@ -606,6 +658,7 @@ $('#form').addEventListener('submit', function (ev) {
   FIELDS.forEach(function (f) { f.el.classList.remove('bad'); if (f.sp.req && !getVal(f)) { bad.push(f); f.el.classList.add('bad'); } });
   if (F.dph && getVal(F.dph) && getVal(F.dph).replace(/\D/g, '').length < 10) { bad.push(F.dph); F.dph.el.classList.add('bad'); }
   if (F.qty && getVal(F.qty) && !/^\d+(\.\d+)?$/.test(getVal(F.qty))) { bad.push(F.qty); F.qty.el.classList.add('bad'); }
+  if (F.unqty && getVal(F.unqty) && !/^\d+(\.\d+)?$/.test(getVal(F.unqty))) { bad.push(F.unqty); F.unqty.el.classList.add('bad'); }
   if (bad.length) {
     toast('Please fill / check (भरें या जाँचें): ' + bad.map(labelOf).join(', '), 'bad');
     bad[0].el.focus();
@@ -658,8 +711,14 @@ $('#finishTrip').addEventListener('click', function () {
   if (F.edate && !F.edate.formula) setVal(F.edate, today());
   if (F.etime && !F.etime.formula) setVal(F.etime, nowTime());
   if (F.tstat) { var o = pickOpt(F.tstat, /COMPLET|DONE|पूर्ण|CLOSE|FINISH/i); setVal(F.tstat, o || 'COMPLETED'); }
-  toast('End date, time and status filled - now press UPDATE (अब अपडेट दबाएँ)');
-  if (F.edate) F.edate.wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  if (F.unqty && MODE.kind === 'update' && !getVal(F.unqty)) {
+    toast('End time filled. Now enter Parchi WT for unloading, then press UPDATE (उतराई पर्ची वजन भरें, फिर अपडेट दबाएँ)');
+    F.unqty.wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setTimeout(function () { F.unqty.el.focus({ preventScroll: true }); }, 350);
+  } else {
+    toast('End date, time and status filled - now press UPDATE (अब अपडेट दबाएँ)');
+    if (F.edate) F.edate.wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  }
 });
 
 /* ---------- network ---------- */
@@ -773,7 +832,7 @@ function refreshInit(manual, lite) {
     if (structChanged) {
       var snap = snapshot(), mode = MODE;
       renderForm();
-      if (mode.kind === 'new') { clearForm(); restore(snap); } else { MODE = mode; restore(snap); showMode($('#modeTitle').textContent); }
+      if (mode.kind === 'new') { clearForm(); restore(snap); calcQty(); } else { MODE = mode; restore(snap); showMode($('#modeTitle').textContent); calcUnload(); }
     } else {
       fillLists();
     }

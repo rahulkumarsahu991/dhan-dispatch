@@ -84,6 +84,7 @@ main{padding:16px 20px 60px}
 .tile .v{font-size:clamp(22px,2.4vw,30px);font-weight:600;line-height:1.15;overflow-wrap:anywhere;color:var(--leaf-dark)}
 .tile .s{font-size:12px;color:var(--muted)}
 .tile.bad{border-top-color:var(--bad)}
+.tiles.t10{grid-template-columns:repeat(5,1fr)}
 .tile.bad .s{color:var(--bad);font-weight:600}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0;box-shadow:0 1px 6px rgba(60,80,30,.07)}
@@ -141,7 +142,7 @@ td.r,th.r{text-align:right}
 .msg.bad{border-left-color:var(--bad)}
 #tip{position:fixed;z-index:60;pointer-events:none;background:#24361a;color:#fff;font-size:13px;padding:6px 9px;border-radius:6px;max-width:280px;box-shadow:0 4px 14px rgba(0,0,0,.2)}
 @media (max-width:900px){.lr{grid-template-columns:100px 1fr}.lr-r,.lr-d{grid-column:2;white-space:normal}}
-@media (max-width:640px){header{padding:12px 12px 0}main{padding:12px 12px 50px}nav button{padding:10px 11px;font-size:15px}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.filters{grid-template-columns:1fr 1fr}.f.grow{grid-column:1/-1}}
+@media (max-width:640px){header{padding:12px 12px 0}main{padding:12px 12px 50px}nav button{padding:10px 11px;font-size:15px}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tiles.t10{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.filters{grid-template-columns:1fr 1fr}.f.grow{grid-column:1/-1}}
 /* Delete entry */
 td.dc{padding:4px 8px}
 .delbtn{background:#fff;border:1px solid #e8b4ae;color:var(--bad);border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
@@ -167,7 +168,7 @@ td.dc{padding:4px 8px}
 header{padding-left:max(20px,env(safe-area-inset-left),calc((100% - 1480px) / 2));padding-right:max(20px,env(safe-area-inset-right),calc((100% - 1480px) / 2))}
 main{max-width:1520px;margin:0 auto}
 header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;font-weight:600}
-@media (min-width:641px) and (max-width:1000px){.tiles{grid-template-columns:repeat(4,1fr)}.tile .v{font-size:24px}}
+@media (min-width:641px) and (max-width:1000px){.tiles{grid-template-columns:repeat(4,1fr)}.tiles.t10{grid-template-columns:repeat(5,1fr)}.tile .v{font-size:24px}.tiles.t10 .tile{padding:10px}}
 @media (max-width:640px){
   header{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
   .top{gap:8px 10px}.top img{width:38px;height:38px}h1{font-size:22px}
@@ -328,7 +329,8 @@ var COLS = {
   sr: /^SR\.? ?NO/, veh: /^VEHICLE ?(NO|NUMBER)/, trip: /^TRIP ?(NUMBER|NO)/, by: /^ENTER(ED)? ?BY/,
   dname: /^DRIVER ?(\(AUTO\)|NAME|NAME ?\(AUTO\))?$/, did: /^DRIVER ?ID/, dph: /^DRIVER ?(PHONE|MOBILE|NUMBER)/,
   gpno: /गेट ?पास ?न|GATE ?PASS ?(NO|NUM)/, gpdate: /गेट ?पास ?(दिनांक|तारीख)|GATE ?PASS ?DATE/,
-  qty: /^QTY\.?$|^QUANTITY$|^मात्रा$/, bag: /^BAGS?\.?$|^बोरी/, mt: /QTY ?IN ?MT|^MT$/,
+  qty: /^QTY\.?$|^QUANTITY$|^मात्रा$/, bag: /^BAGS?\.?$|^बोरी/, mt: /^(?!UN\b).*QTY ?IN ?MT|^MT$/,
+  unqty: /PARCHI ?WT|^UN ?LOAD(ING)? ?(WT|WEIGHT|QTY)/, unbag: /^UN ?BAGS?$|^UN ?LOAD(ING)? ?BAGS?/, unmt: /^UN ?(QTY ?IN ?)?MT$|^UN ?LOAD(ING)? ?(QTY ?IN ?)?MT/, diffc: /DIFF(ERENCE)?|SHORT(AGE)?|अंतर/,
   loc: /^LOC?A?TION|JILA|जिला/, from: /\(FROM\)|^FROM\b/, to: /\(TO\)|^TO$/, hamal: /HAMAL ?TOLI/,
   sdate: /^TRIP ?START ?DATE/, stime: /^TRIP ?START ?TIME/, edate: /^TRIP ?END ?DATE/, etime: /^TRIP ?END ?TIME/,
   tstat: /^TRIP ?STATUS/, vstat: /^VEHICLE ?STATUS/, hpay: /^HAMALI ?PAYMENT/
@@ -340,7 +342,8 @@ var COL_NAMES = {
   gpno: ['Gate Pass No.', 'गेट पास नं.'], gpdate: ['Gate Pass Date', 'गेट पास दिनांक'], qty: ['Quantity', 'मात्रा'], bag: ['Bags', 'बोरी'], mt: ['Qty in MT', 'मात्रा MT'],
   loc: ['District', 'जिला'], from: ['Society - From', 'समिति / उपार्जन केन्द्र'], to: ['Warehouse - To', 'गोदाम / संग्रहण केन्द्र'], hamal: ['Hamal Toli', 'हमाल टोली'],
   sdate: ['Start Date', 'शुरू तारीख'], stime: ['Start Time', 'शुरू समय'], edate: ['End Date', 'खत्म तारीख'], etime: ['End Time', 'खत्म समय'],
-  tstat: ['Trip Status', 'ट्रिप स्थिति'], vstat: ['Vehicle Status', 'गाड़ी स्थिति'], hpay: ['Hamali Payment', 'हमाली भुगतान']
+  tstat: ['Trip Status', 'ट्रिप स्थिति'], vstat: ['Vehicle Status', 'गाड़ी स्थिति'], hpay: ['Hamali Payment', 'हमाली भुगतान'],
+  unqty: ['Parchi WT for UN', 'उतराई पर्ची वजन'], unbag: ['Unloading Bags', 'उतराई बोरी'], unmt: ['Unloading MT', 'उतराई MT'], diffc: ['Difference', 'अंतर']
 };
 var TO_KR = /^T\.?O\.? ?(क्र|KR|NO|NUM)/;
 var GROUP_NAMES = { from: 'Society (समिति)', loc: 'District (जिला)', to: 'Warehouse (गोदाम)', veh: 'Vehicle (गाड़ी)', dname: 'Driver (ड्राइवर)', by: 'Entered By (एंट्री करने वाला)', hamal: 'Hamal Toli (हमाल टोली)', date: 'Day (दिन)' };
@@ -427,6 +430,10 @@ function build() {
     o.nbag = o.bag !== '' && (num(o.bag) || !o.nqty) ? num(o.bag) : o.nqty * 2.5;
     o.nmt = o.mt !== '' && (num(o.mt) || !o.nqty) ? num(o.mt) : o.nqty / 10;
     o.hpend = !!o.veh && !o.cancel && !PAID_RE.test(o.hpay);
+    // unloading: Parchi WT at the warehouse, Difference = loading Quantity - Parchi WT
+    o.nunq = num(o.unqty);
+    o.hasUn = o.nunq > 0;
+    o.ndiff = o.hasUn && o.nqty ? o.nqty - o.nunq : 0;
     var sd = toIso(o.sdate);
     if (sd) {
       var end = o.done && toIso(o.edate) ? new Date(toIso(o.edate) + 'T' + (toHm(o.etime) || '00:00') + ':00').getTime() : now;
@@ -563,6 +570,14 @@ function renderDash() {
     ['Completed', 'पूरी हुई', done, L.length ? Math.round(done * 100 / L.length) + '% of trips' : 'of trips'],
     ['Hamali Pending', 'हमाली बाकी', L.filter(function (o) { return o.hpend; }).length, 'payment not done yet']
   ];
+  if (C.unqty >= 0) {
+    // unloading weight (Parchi WT) and the difference from the loading quantity
+    var W = L.filter(function (o) { return o.hasUn; }), wq = sum(W, 'nqty'), wd = sum(W, 'ndiff');
+    tiles.splice(5, 0,
+      ['Unloaded', 'उतराई', nfmt(sum(W, 'nunq')), W.length + ' of ' + done + ' completed trips weighed'],
+      ['Difference', 'अंतर', nfmt(wd), W.length ? (wd > 0 ? 'shortage ' : wd < 0 ? 'extra ' : '') + (wq ? nfmt(Math.abs(wd) * 100 / wq) : 0) + '% · ' + nfmt(wd / 10) + ' MT' : 'no Parchi WT yet', wd > 0 ? 'bad' : '']);
+  }
+  $('#tiles').className = 'tiles' + (tiles.length > 8 ? ' t10' : '');
   $('#tiles').innerHTML = tiles.map(function (t) {
     return '<div class="tile' + (t[4] ? ' ' + t[4] : '') + '"' + (t[5] ? ' data-goto="' + t[5] + '" role="button" tabindex="0"' : '') + '><div class="l">' + esc(t[0]) + hi(t[1]) + '</div><div class="v num">' + esc(t[2]) + '</div><div class="s">' + esc(t[3]) + '</div></div>';
   }).join('');
@@ -588,9 +603,10 @@ function groupBy(list, key) {
     var name = key === 'date' ? o.date : String(o[key] || '').replace(/\s+/g, ' ').trim();
     if (key !== 'date' && key !== 'veh') name = name.toUpperCase();
     if (!name) name = '(blank)';
-    var x = m[name] || (m[name] = { name: name, trips: 0, done: 0, run: 0, cancel: 0, qty: 0, mt: 0, bag: 0, hpend: 0, last: '', gps: {} });
+    var x = m[name] || (m[name] = { name: name, trips: 0, done: 0, run: 0, cancel: 0, qty: 0, mt: 0, bag: 0, unq: 0, diff: 0, weighed: 0, hpend: 0, last: '', gps: {} });
     x.trips++; if (o.cancel) x.cancel++; else if (o.done) x.done++; else x.run++;
     x.qty += o.nqty; x.mt += o.nmt; x.bag += o.nbag; if (o.hpend) x.hpend++;
+    if (o.hasUn) { x.unq += o.nunq; x.diff += o.ndiff; x.weighed++; }
     if (o.gp) x.gps[o.gp] = 1;
     if (o.date > x.last) x.last = o.date;
   });
@@ -692,7 +708,7 @@ function renderAllTrips() {
   $('#allMore').textContent = 'Show more (और दिखाएँ) - ' + (L.length - S.page) + ' left';
 }
 
-var REP_COLS = [['name', 'Name'], ['trips', 'Trips'], ['gp', 'Gate Passes (गेट पास)'], ['qty', 'Quantity (मात्रा)'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['run', 'Running (चालू)'], ['done', 'Completed (पूरी)'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
+var REP_ALL = [['name', 'Name'], ['trips', 'Trips'], ['gp', 'Gate Passes (गेट पास)'], ['qty', 'Quantity (मात्रा)'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['unq', 'Unloaded (उतराई)', 1], ['diff', 'Difference (अंतर)', 1], ['run', 'Running (चालू)'], ['done', 'Completed (पूरी)'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
 function repList() {
   var g = groupBy(filtered(), S.group);
   var k = S.sortKey, d = S.sortDir;
@@ -700,21 +716,24 @@ function repList() {
   g.sort(function (a, b) { var x = a[k], y = b[k]; if (typeof x === 'string') return d * x.localeCompare(y); return d * (x - y) || a.name.localeCompare(b.name); });
   return g;
 }
-function repRow(x) { return [S.group === 'date' ? fmtD(x.name) : x.name, x.trips, x.gp, x.qty, x.bag, x.mt, x.run, x.done, x.hpend, fmtD(x.last)]; }
+// Unloaded and Difference columns show only when the sheet has the unloading weight column
+function repCols() { return REP_ALL.filter(function (c) { return !c[2] || C.unqty >= 0; }); }
+function repRow(x) { return repCols().map(function (c) { return c[0] === 'name' ? (S.group === 'date' ? fmtD(x.name) : x.name) : c[0] === 'last' ? fmtD(x.last) : x[c[0]]; }); }
 function renderReport() {
   var g = repList();
-  $('#repHead').innerHTML = '<tr>' + REP_COLS.map(function (c, i) {
+  var cols = repCols();
+  $('#repHead').innerHTML = '<tr>' + cols.map(function (c, i) {
     var label = i === 0 ? GROUP_NAMES[S.group] : c[1];
     var arrow = S.sortKey === c[0] ? (S.sortDir < 0 ? ' ▼' : ' ▲') : '';
     return '<th data-sort="' + c[0] + '"' + (i ? ' class="r"' : '') + '>' + esc(label) + arrow + '</th>';
   }).join('') + '</tr>';
-  var tot = { trips: 0, gp: 0, qty: 0, bag: 0, mt: 0, run: 0, done: 0, hpend: 0 };
+  var tot = { trips: 0, gp: 0, qty: 0, bag: 0, mt: 0, unq: 0, diff: 0, run: 0, done: 0, hpend: 0 };
   g.forEach(function (x) { Object.keys(tot).forEach(function (k) { tot[k] += x[k]; }); });
   tot.gp = uniq(filtered().map(function (o) { return o.gp; })).length;
   var cell = function (v, i) { return i === 0 ? '<td><b>' + esc(v) + '</b></td>' : '<td class="r num">' + esc(typeof v === 'number' ? nfmt(v) : v) + '</td>'; };
   $('#repBody').innerHTML = g.length ? g.map(function (x) { return '<tr>' + repRow(x).map(cell).join('') + '</tr>'; }).join('') +
-    '<tr style="font-weight:600"><td>Total (कुल) · ' + g.length + '</td><td class="r num">' + tot.trips + '</td><td class="r num">' + tot.gp + '</td><td class="r num">' + nfmt(tot.qty) + '</td><td class="r num">' + nfmt(tot.bag) + '</td><td class="r num">' + nfmt(tot.mt) + '</td><td class="r num">' + tot.run + '</td><td class="r num">' + tot.done + '</td><td class="r num">' + tot.hpend + '</td><td></td></tr>'
-    : '<tr><td colspan="10" class="empty">No data (कोई डेटा नहीं)</td></tr>';
+    '<tr style="font-weight:600">' + cols.map(function (c, i) { return i === 0 ? '<td>Total (कुल) · ' + g.length + '</td>' : c[0] === 'last' ? '<td></td>' : '<td class="r num">' + esc(nfmt(tot[c[0]])) + '</td>'; }).join('') + '</tr>'
+    : '<tr><td colspan="' + cols.length + '" class="empty">No data (कोई डेटा नहीं)</td></tr>';
 }
 
 function csv(rows, name) {
@@ -753,7 +772,7 @@ $('#csvAll').addEventListener('click', function () {
 });
 $('#csvRep').addEventListener('click', function () {
   var g = repList();
-  csv([REP_COLS.map(function (c, i) { return i ? c[1] : GROUP_NAMES[S.group]; })].concat(g.map(repRow)), 'dhan-dispatch-report-' + S.group);
+  csv([repCols().map(function (c, i) { return i ? c[1] : GROUP_NAMES[S.group]; })].concat(g.map(repRow)), 'dhan-dispatch-report-' + S.group);
 });
 $('#refresh').addEventListener('click', function () { load(true); });
 $('#logout').addEventListener('click', function () { PIN = ''; LS.del('dd_admin_pin'); LS.del('dd_admin_data'); DATA = null; showGate(''); });
