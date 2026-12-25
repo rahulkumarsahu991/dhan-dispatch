@@ -892,7 +892,10 @@ var lastInit = 0, refreshT = 0, initBusy = null;
 function refreshInit(manual, lite) {
   if (!API) { if (manual) toast('Setup pending - add the URL in config.js (सेटअप बाकी)', 'bad'); return Promise.resolve(); }
   if (initBusy) return initBusy;   // one request at a time (saves data on slow net)
-  var useLite = lite && INIT && INIT.drivers && (Date.now() - (INIT.fullAt || 0) < 6 * 3600000) && (INIT.societies || !INIT.tripSeq);   // new server but no society list yet: get the full list once
+  // full list (drivers, vehicles, societies) every 6 hours; if the society list is still empty, try again after 30 minutes
+  var fullAge = Date.now() - ((INIT && INIT.fullAt) || 0);
+  var socOk = INIT && INIT.societies && (INIT.societies.length || fullAge < 30 * 60000);
+  var useLite = lite && INIT && INIT.drivers && fullAge < 6 * 3600000 && (socOk || !INIT.tripSeq);
   initBusy = call('GET', 'action=init' + (useLite ? '&lite=1' : '') + '&t=' + Date.now(), null, 40000).then(function (r) {
     initBusy = null;
     if (!r || !r.ok) { if (manual) toast((r && r.error) || 'List did not load (लिस्ट नहीं आई)', 'bad'); return; }
@@ -1052,7 +1055,8 @@ function renderBanners() {
   var errs = pend.filter(function (e) { return e.status === 'error'; });
   if (errs.length) h += '<div class="banner bad">⚠ ' + errs.length + ' entry error (गलती): ' + esc(errs[0].err || '') + '<button type="button" data-goto="mine">View (देखें)</button></div>';
   else if (pend.length && API) h += '<div class="banner warn">⏳ ' + pend.length + ' entry waiting on phone (फोन में बाकी) - it goes to the sheet automatically when internet returns.<button type="button" data-send="1">Send now (अभी भेजें)</button></div>';
-  if (INIT && INIT.warn && INIT.warn.length) h += '<div class="banner info">ℹ️ ' + esc(INIT.warn.join(' · ')) + '</div>';
+  var warns = INIT && INIT.warn ? INIT.warn.filter(function (w) { return !/^Society sheet/.test(w); }) : [];   // society list problem: only for the admin (Apps Script testSetup), not for staff
+  if (warns.length) h += '<div class="banner info">ℹ️ ' + esc(warns.join(' · ')) + '</div>';
   $('#banners').innerHTML = h;
 }
 $('#banners').addEventListener('click', function (ev) {
