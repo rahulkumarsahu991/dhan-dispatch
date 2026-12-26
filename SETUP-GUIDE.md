@@ -115,8 +115,8 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
 
 ## Admin panel kaise padhein
 
-- **4 hare box:** Dashboard (सारांश), Running Vehicles (चालू गाड़ी, upar ginti), All Trips (सभी ट्रिप), Report (रिपोर्ट). Computer par ye upar dikhte hain; phone par neeche tab bar ki tarah (jaise mobile apps me), aur kuch type karte waqt bar chhup jaata hai.
-  Jo box khula hai uska kinara peela hota hai. Phone par box 2 x 2 me aate hain.
+- **5 hare box:** Dashboard (सारांश), Running Vehicles (चालू गाड़ी, upar ginti), Completed Trips (पूरी ट्रिप), All Trips (सभी ट्रिप), Report (रिपोर्ट). Computer par ye upar dikhte hain; phone par neeche tab bar ki tarah (jaise mobile apps me), aur kuch type karte waqt bar chhup jaata hai.
+  Jo box khula hai uska kinara peela hota hai.
 - **Upar filter:** (phone par "🔍 Filters" button dabane par khulte hain; button par likha rehta hai kya chuna hai) Days (aaj / kal / 7 din …), District (जिला), Society (समिति), Warehouse (गोदाम), Entered By aur Search.
   District chunoge to Society aur Warehouse ki list me sirf usi jile ke naam aayenge. Warehouse chunoge to Society me
   sirf us warehouse me jaane wali samitiyan aayengi, aur Society chunoge to Warehouse me sirf uske warehouse. "✕ Clear filters" se sab hat jaata hai.
@@ -125,6 +125,10 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
 - **8 box:** Trips, Gate Passes (alag-alag gate pass number), Quantity, Bags, MT, Running now, Completed, Hamali Pending.
   Unloading wale column hon to 2 box aur: **Unloaded** (kitni trip tauli gayi) aur **Difference** (kul kami, % aur MT).
   Report tab me bhi **Unloaded** aur **Difference** column aate hain.
+- **Completed Trips tab:** sirf woh trip jinka **Parchi WT for Unloading** bhar diya gaya. Har trip ki puri hone ki
+  tarikh-samay, gaadi, From → To, Loading, Unloading, **Difference** (kami ho to laal ⚠ aur %), trip me laga samay,
+  driver, hamali bhugtan. Upar kul Loading / Unloading / Difference. Din ka filter yahan **trip khatam hone ki tarikh**
+  se chalta hai (aaj = aaj puri hui trip). Naya sabse upar. CSV download bhi.
 - **Report tab:** Society, District, Warehouse, Vehicle, Driver … ke hisaab se total, aur CSV download.
 
 ## Unloading wajan (Parchi WT) - sheet ke column

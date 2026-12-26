@@ -67,7 +67,7 @@ header .hbtn:hover{background:rgba(255,255,255,.22)}
 .intro b{color:var(--leaf-dark)}
 .intro .hi{display:block;color:var(--muted);opacity:1;font-size:13px;margin-top:2px}
 /* the 4 sections as dark green boxes */
-#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}
 #tabs button{position:relative;display:grid;grid-template-columns:auto 1fr;column-gap:9px;align-items:center;text-align:left;padding:7px 11px;min-height:0;border-radius:11px;border:2px solid #17380e;background:linear-gradient(160deg,#2e6320,#1b4011);color:#fff;cursor:pointer;box-shadow:0 2px 0 #10290a,0 4px 10px rgba(20,45,10,.2);transition:transform .12s,box-shadow .12s,background .12s}
 #tabs .ic{grid-row:1/3;font-size:18px;width:32px;height:32px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.13);border-radius:9px}
 #tabs .tt{font:700 15px/1.1 var(--display);letter-spacing:.04em;text-transform:uppercase;align-self:end}
@@ -83,6 +83,9 @@ header .hbtn:hover{background:rgba(255,255,255,.22)}
 #tabs .dot{position:absolute;top:7px;right:10px;margin:0;width:9px;height:9px;box-shadow:0 0 0 2px #fffbec}
 @media (min-width:641px){#tabs button[aria-selected="true"]::after{content:"";position:absolute;left:50%;bottom:-10px;transform:translateX(-50%);border:7px solid transparent;border-top-color:var(--grain);border-bottom:0}}
 @media (max-width:1250px){#tabs .ds .hi{display:none}}
+/* 5 boxes on a small computer / tablet: short names, no second line, so the boxes stay small */
+@media (min-width:641px) and (max-width:1250px){#tabs .tt .lg{display:none}}
+@media (min-width:641px) and (max-width:1100px){#tabs .ds{display:none}#tabs .tt{align-self:center}#tabs .ic{grid-row:auto}}
 
 main{padding:16px 20px 60px}
 .view{display:none}.view.on{display:block}
@@ -159,6 +162,7 @@ td.r,th.r{text-align:right}
 .pill.warn{color:var(--warn);border-color:currentColor}
 .pill.bad{color:var(--bad);border-color:currentColor}
 .count{color:var(--ink);font-size:14px}
+td.dshort{color:var(--bad);font-weight:700}td.dextra{color:#1f4f8f;font-weight:600}td.dsame{color:var(--good);font-weight:600}
 .more{margin-top:12px;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer}
 .empty{color:var(--muted);padding:26px 0;text-align:center}
 .msg{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--grain);border-radius:6px;padding:8px 12px;margin:0 0 14px;font-size:14px}
@@ -198,7 +202,7 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   .top .sp{flex-basis:100%;height:0}
   .top .hbtn{flex:1 1 calc(50% - 5px);text-align:center;padding:7px 8px}
   /* Phone: the 4 green boxes become a tab bar fixed at the bottom, like phone apps */
-  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:0;padding:5px max(5px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));background:linear-gradient(180deg,#2e6320,#173a0e);border-top:2px solid var(--grain);box-shadow:0 -4px 16px rgba(20,45,10,.3)}
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:0;padding:5px max(5px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));background:linear-gradient(180deg,#2e6320,#173a0e);border-top:2px solid var(--grain);box-shadow:0 -4px 16px rgba(20,45,10,.3)}
   #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;text-align:center;padding:4px 2px 3px;min-height:56px;border:0;border-radius:10px;background:transparent;box-shadow:none;transition:background .12s}
   #tabs button:hover,#tabs button:active{transform:none;box-shadow:none}
   #tabs button:active{background:rgba(255,255,255,.08)}
@@ -291,6 +295,7 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   <nav role="tablist" id="tabs" aria-label="Admin sections">
     <button role="tab" data-tab="dash"><span class="ic" aria-hidden="true">📊</span><span class="tt">Dashboard <span class="hi">(डैशबोर्ड)</span></span><span class="ds">Summary at a glance <span class="hi">(एक नज़र में सब)</span></span></button>
     <button role="tab" data-tab="open"><span class="ic" aria-hidden="true">🚚</span><span class="tt">Running <span class="lg">Vehicles </span><span class="hi">(चालू गाड़ी)</span></span><span class="ds">On the road now <span class="hi">(अभी रास्ते में)</span></span><span class="n" id="openN"></span><span class="dot" id="openDot" hidden></span></button>
+    <button role="tab" data-tab="done"><span class="ic" aria-hidden="true">✅</span><span class="tt">Completed <span class="lg">Trips </span><span class="hi">(पूरी ट्रिप)</span></span><span class="ds">Unloaded, Parchi WT entered <span class="hi">(उतराई हो गई)</span></span></button>
     <button role="tab" data-tab="all"><span class="ic" aria-hidden="true">📋</span><span class="tt">All Trips <span class="hi">(सभी ट्रिप)</span></span><span class="ds">Full list, search, delete <span class="hi">(पूरी सूची)</span></span></button>
     <button role="tab" data-tab="report"><span class="ic" aria-hidden="true">📈</span><span class="tt">Report <span class="hi">(रिपोर्ट)</span></span><span class="ds">Totals by society, warehouse, day <span class="hi">(कुल हिसाब)</span></span></button>
   </nav>
@@ -336,6 +341,12 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   <section class="view" id="v-open">
     <div class="panel row between"><span class="count" id="openCount"></span><span id="openBlink"></span></div>
     <div class="tw tall"><table><thead id="openHead"></thead><tbody id="openBody"></tbody></table></div>
+  </section>
+
+  <section class="view" id="v-done">
+    <div class="panel row between"><span class="count" id="doneCount"></span><button class="hbtn" type="button" id="csvDone">⬇ Download CSV</button></div>
+    <div class="tw tall"><table><thead id="doneHead"></thead><tbody id="doneBody"></tbody></table></div>
+    <button class="more" type="button" id="doneMore" hidden></button>
   </section>
 
   <section class="view" id="v-all">
@@ -510,6 +521,9 @@ function build() {
     o.nunq = num(o.unqty);
     o.hasUn = o.nunq > 0;
     o.ndiff = o.hasUn && o.nqty ? o.nqty - o.nunq : 0;
+    // completed trip = Parchi WT for unloading entered (sheet without that column: trip has an end date / done status)
+    o.comp = !o.cancel && (C.unqty >= 0 ? o.hasUn : o.done);
+    o.edIso = toIso(o.edate);
     var sd = toIso(o.sdate);
     if (sd) {
       var end = o.done && toIso(o.edate) ? new Date(toIso(o.edate) + 'T' + (toHm(o.etime) || '00:00') + ':00').getTime() : now;
@@ -625,6 +639,7 @@ function renderAll() {
   $('#fToggle').innerHTML = '🔍 <b>Filters <span class="hi">(फ़िल्टर)</span></b><span class="fs">' + esc((S.tab === 'open' ? 'Running now' : rangeText()) + filterText()) + '</span><span class="chev" aria-hidden="true">▾</span>';
   if (S.tab === 'dash') renderDash();
   if (S.tab === 'open') renderOpen();
+  if (S.tab === 'done') renderDone();
   if (S.tab === 'all') renderAllTrips();
   if (S.tab === 'report') renderReport();
 }
@@ -795,6 +810,55 @@ function renderAllTrips() {
   $('#allMore').textContent = 'Show more (और दिखाएँ) - ' + (L.length - S.page) + ' left';
 }
 
+/* ---------- completed trips: Parchi WT for unloading entered ---------- */
+// the day filter goes by the day the trip ended (start day if the end date is empty); newest completed on top
+function doneList() {
+  var b = rangeBounds();
+  return ROWS.filter(function (o) { return o.comp && keep(o) && inRange({ date: o.edIso || o.date }, b); }).sort(function (a, c) {
+    return ((c.edIso || c.date || '') + ' ' + toHm(c.etime)).localeCompare((a.edIso || a.date || '') + ' ' + toHm(a.etime)) || c.r - a.r;
+  });
+}
+function diffText(o) {
+  if (!o.hasUn || !o.nqty) return '';
+  var d = o.ndiff, pct = nfmt(Math.abs(d) * 100 / o.nqty) + '%';
+  return d > 0 ? nfmt(d) + ' ⚠ short ' + pct : d < 0 ? nfmt(d) + ' extra ' + pct : '0 ✔';
+}
+// [key, English, Hindi, value, right-aligned number]
+function doneCols() {
+  var has = function (k) { return C[k] >= 0; };
+  var c = [['end', 'Completed On', 'पूरी हुई', function (o) { return o.edIso ? fmtD(o.edIso) + (o.etime ? ' ' + o.etime : '') : ''; }],
+    ['veh', 'Vehicle', 'गाड़ी', function (o) { return o.veh; }],
+    ['trip', 'Trip No.', 'ट्रिप', function (o) { return o.trip; }],
+    ['from', 'Society - From', 'समिति', function (o) { return o.from; }],
+    ['to', 'Warehouse - To', 'गोदाम', function (o) { return o.to; }],
+    ['qty', 'Loading Qty', 'लोडिंग', function (o) { return o.qty; }, 1],
+    ['unqty', 'Parchi WT (Unloading)', 'उतराई', function (o) { return o.unqty; }, 1],
+    ['diffc', 'Difference', 'अंतर', diffText, 1],
+    ['hrs', 'Trip Time', 'कितना समय', function (o) { return o.done ? hrsText(o.hrs) : ''; }],
+    ['dname', 'Driver', 'ड्राइवर', function (o) { return o.dname; }],
+    ['loc', 'District', 'जिला', function (o) { return o.loc; }],
+    ['hpay', 'Hamali Payment', 'हमाली भुगतान', function (o) { return o.hpay ? optLabel(o.hpay) : ''; }],
+    ['by', 'Entered By', 'एंट्री', function (o) { return o.by; }]];
+  return c.filter(function (x) { return x[0] === 'end' || x[0] === 'hrs' || (x[0] === 'diffc' ? has('unqty') : has(x[0])); });
+}
+function renderDone() {
+  var L = doneList(), cols = doneCols();
+  var q = sum(L, 'nqty'), u = sum(L, 'nunq'), d = sum(L, 'ndiff');
+  $('#doneCount').innerHTML = '<b>' + L.length + '</b> completed trips <span class="hi">(पूरी ट्रिप)</span> · ' + esc(rangeText() + filterText()) + ' · by end date' +
+    (C.unqty >= 0 && L.length ? ' · Loading <b>' + nfmt(q) + '</b> · Unloading <b>' + nfmt(u) + '</b> · Difference <b' + (d > 0 ? ' style="color:var(--bad)"' : '') + '>' + nfmt(d) + '</b>' + (q ? ' (' + nfmt(Math.abs(d) * 100 / q) + '%)' : '') : '');
+  $('#doneHead').innerHTML = '<tr><th>Delete' + hi('हटाएँ') + '</th>' + cols.map(function (c) { return '<th' + (c[4] ? ' class="r"' : '') + '>' + esc(c[1]) + hi(c[2]) + '</th>'; }).join('') + '</tr>';
+  $('#doneBody').innerHTML = L.length ? L.slice(0, S.page).map(function (o) {
+    return '<tr>' + delCell(o) + cols.map(function (c) {
+      var v = esc(c[3](o));
+      if (c[0] === 'veh') return '<td><b>' + v + '</b></td>';
+      if (c[0] === 'diffc') return '<td class="r num ' + (o.ndiff > 0 ? 'dshort' : o.ndiff < 0 ? 'dextra' : 'dsame') + '">' + v + '</td>';
+      return '<td' + (c[4] ? ' class="r num"' : c[0] === 'end' || c[0] === 'hrs' ? ' class="num"' : '') + '>' + v + '</td>';
+    }).join('') + '</tr>';
+  }).join('') : '<tr><td colspan="' + (cols.length + 1) + '" class="empty">No completed trips for these filters <span class="hi">(इन फ़िल्टर में कोई पूरी ट्रिप नहीं)</span><br><small>A trip shows here after its Parchi WT for unloading is entered <span class="hi">(उतराई पर्ची वजन भरने के बाद ट्रिप यहाँ दिखेगी)</span></small></td></tr>';
+  $('#doneMore').hidden = L.length <= S.page;
+  $('#doneMore').textContent = 'Show more (और दिखाएँ) - ' + (L.length - S.page) + ' left';
+}
+
 var REP_ALL = [['name', 'Name'], ['trips', 'Trips'], ['gp', 'Gate Passes (गेट पास)'], ['qty', 'Quantity (मात्रा)'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['unq', 'Unloaded (उतराई)', 1], ['diff', 'Difference (अंतर)', 1], ['run', 'Running (चालू)'], ['done', 'Completed (पूरी)'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
 function repList() {
   var g = groupBy(filtered(), S.group);
@@ -854,6 +918,13 @@ $('#group').addEventListener('click', function (e) { var b = e.target.closest('b
 $('#ranks').addEventListener('click', function (e) { var b = e.target.closest('[data-report]'); if (!b) return; S.group = b.getAttribute('data-report'); S.sortKey = 'trips'; S.sortDir = -1; goTab('report'); });
 $('#repHead').addEventListener('click', function (e) { var th = e.target.closest('[data-sort]'); if (!th) return; var k = th.getAttribute('data-sort'); if (S.sortKey === k) S.sortDir = -S.sortDir; else { S.sortKey = k; S.sortDir = k === 'name' ? 1 : -1; } S.userSorted = true; renderReport(); });
 $('#allMore').addEventListener('click', function () { S.page += 300; renderAllTrips(); });
+$('#doneMore').addEventListener('click', function () { S.page += 300; renderDone(); });
+$('#csvDone').addEventListener('click', function () {
+  var cols = doneCols();
+  csv([['Row'].concat(cols.map(function (c) { return c[1] + ' (' + c[2] + ')'; }))].concat(doneList().map(function (o) {
+    return [o.r].concat(cols.map(function (c) { return c[0] === 'diffc' ? (o.hasUn && o.nqty ? Math.round(o.ndiff * 1000) / 1000 : '') : c[3](o); }));
+  })), 'dhan-dispatch-completed-trips');
+});
 $('#dayTableBtn').addEventListener('click', function () { var t = $('#dayTable'); t.hidden = !t.hidden; this.textContent = t.hidden ? 'Show table (टेबल देखें)' : 'Hide table (टेबल छुपाएँ)'; });
 $('#csvAll').addEventListener('click', function () {
   var L = allList();
