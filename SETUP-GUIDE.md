@@ -112,7 +112,8 @@ sirf "Enter By" ka naam yaad rehta hai. Jo trip SAVE ho chuki hai wo kabhi nahi 
 **✅ Completed** tab: sirf **puri hui trip** (jinka Parchi WT for Unloading bhar diya gaya), chhote card me:
 gaadi, trip number, From → To, Loading, Unloading, Diff (अंतर) aur khatam hone ka samay.
 **🔒 Puri hui trip lock ho jaati hai:** entry app se na badal sakte, na Running me dikhti. Galti ho to **admin**
-panel me "✎ Edit" se theek hoti hai. Ye list sirf **is phone** se puri ki gayi trip dikhati hai; sab trip admin panel me hain.
+panel me "✎ Edit" se theek hoti hai. Yahan **sheet ki haal ki 60 puri trip** (sab phone ki) dikhti hain, naya sabse upar; upar search box aur ↻ Refresh.
+(Ye list naye `Code.gs` deploy ke baad aati hai. Kitni trip dikhein: `Code.gs` me `DONE_ROWS: 60`.)
 Jo entry net na hone se abhi sheet me nahi gayi (⏳ Waiting / ⚠ Error), woh upar "Not in sheet yet"
 me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte ho.
 

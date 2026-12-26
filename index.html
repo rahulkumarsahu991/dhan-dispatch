@@ -228,6 +228,7 @@ main{max-width:var(--w)}
 
   <section id="v-mine" hidden>
     <div class="toolbar"><button type="button" id="sendNow" style="flex:1">⇪ Send pending entries now <small class="hi">(बाकी एंट्री अभी भेजें)</small></button></div>
+    <div class="toolbar"><input type="search" id="mineSearch" placeholder="Search vehicle / trip / society (खोजें)" aria-label="Search completed trips"><button type="button" id="mineRefresh">↻ Refresh</button></div>
     <div class="list" id="mineList"></div>
   </section>
 
@@ -1287,6 +1288,7 @@ function doneCard(g) {
   var dn = parseFloat(df), cls = !isFinite(dn) ? '' : dn > 0 ? 'short' : dn < 0 ? 'extra' : 'same';
   var from = cell(d, F.from), to = cell(d, F.to), tno = g.tripNo || g.pre;
   var ed = cell(d, F.edate), et = cell(d, F.etime);
+  et = toInput({ sp: { type: 'time' } }, et) || et;   // 5:05:00 PM -> 17:05 (short)
   var wts = (q ? '<span>Load <b>' + esc(q) + '</b></span>' : '') + '<span>Unload <b>' + esc(u || '-') + '</b></span>' +
     (df !== '' ? '<span class="' + cls + '">Diff <b>' + esc(df) + '</b>' + (cls === 'short' ? ' ⚠' : cls === 'same' ? ' ✔' : '') + '</span>' : '') +
     '<span class="when">🏁 ' + (ed ? esc(fmtDate(ed).slice(0, 5)) + (et ? ' ' + esc(et) : '') : fmtWhen(g.at)) + '</span>';
@@ -1297,18 +1299,48 @@ function doneCard(g) {
     '<div class="wts">' + wts + '</div>' + errLine(g.act) +
     (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
 }
+// when the trip was completed (end date + time), for sorting newest first
+function doneAt(d) {
+  var ed = toInput({ sp: { type: 'date' } }, cell(d, F.edate));
+  if (!ed) return 0;
+  var t = new Date(ed + 'T' + (toInput({ sp: { type: 'time' } }, cell(d, F.etime)) || '00:00') + ':00').getTime();
+  return isFinite(t) ? t : 0;
+}
+// latest completed trips from the sheet (all phones) - view only, only admin can change them
+function sheetDone() {
+  return ((INIT && INIT.done) || []).map(function (r) {
+    var d = {};
+    META.keys.forEach(function (k, i) { d[k] = r[i + 1] == null ? '' : String(r[i + 1]); });
+    var tno = cell(d, F.trip);
+    return { key: tno ? 't' + tno : 'r' + r[0], data: d, list: [], row: r[0], tripNo: tno, pre: '', veh: normVeh(cell(d, F.veh)), by: cell(d, F.by), at: doneAt(d), st: 'sent', act: null, done: true };
+  });
+}
+function completedTrips(trips) {
+  var all = sheetDone(), byKey = {};
+  all.forEach(function (g) { byKey[g.key] = g; byKey['r' + g.row] = g; });
+  trips.forEach(function (g) {
+    if (!g.done) return;
+    var s = byKey[g.key] || (g.row && byKey['r' + g.row]);
+    if (s) { if (g.act) { s.act = g.act; s.st = g.st; } return; }   // the sheet copy wins; an entry still on this phone stays visible
+    g.at = doneAt(g.data) || g.at;
+    all.push(g);
+  });
+  return all.sort(function (a, b) { return b.at - a.at; });
+}
 function renderMine() {
   var box = $('#mineList'), trips = mineTrips();
-  var done = trips.filter(function (g) { return g.done; }).sort(function (a, b) { return b.at - a.at; });
+  var done = completedTrips(trips), total = done.length, q = norm($('#mineSearch').value);
+  if (q) done = done.filter(function (g) { return (g.veh + ' ' + (g.tripNo || g.pre) + ' ' + cell(g.data, F.from) + ' ' + cell(g.data, F.to) + ' ' + g.by).toUpperCase().indexOf(q) >= 0; });
   var wait = [];
   trips.forEach(function (g) { if (!g.done) g.list.forEach(function (e) { if (e.status !== 'sent') wait.push(e); }); });
   wait.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
   $('#sendNow').parentNode.hidden = !ENTRIES.some(function (e) { return e.status !== 'sent' && !e.locked; });
   var h = '';
   if (wait.length) h += '<div class="mhead">⏳ Not in sheet yet <span class="hi">(अभी शीट में नहीं गई)</span> · ' + wait.length + '</div>' + wait.map(waitCard).join('');
-  h += '<div class="mhead">✅ Completed trips <span class="hi">(पूरी हुई ट्रिप)</span>' + (done.length ? ' · ' + done.length : '') +
-    '<small>🔒 Locked - to change, ask the admin <span class="hi">(लॉक है, बदलना हो तो एडमिन से कहें)</span></small></div>';
-  h += done.length ? done.map(doneCard).join('') : '<div class="empty">No completed trips yet <span class="hi">(अभी कोई पूरी ट्रिप नहीं)</span><br><small>A trip shows here after its Parchi WT for unloading is entered <span class="hi">(उतराई पर्ची वजन भरने के बाद ट्रिप यहाँ दिखेगी)</span></small></div>';
+  h += '<div class="mhead">✅ Completed trips <span class="hi">(पूरी हुई ट्रिप)</span>' + (total ? ' · ' + (q ? done.length + ' / ' : '') + total : '') +
+    '<small>Latest trips from the sheet · 🔒 Locked - to change, ask the admin <span class="hi">(शीट की हाल की ट्रिप · लॉक है, बदलना हो तो एडमिन से कहें)</span></small></div>';
+  h += done.length ? done.slice(0, 120).map(doneCard).join('') : q && total ? '<div class="empty">Nothing found (कुछ नहीं मिला)</div>' :
+    '<div class="empty">No completed trips yet <span class="hi">(अभी कोई पूरी ट्रिप नहीं)</span><br><small>A trip shows here after its Parchi WT for unloading is entered <span class="hi">(उतराई पर्ची वजन भरने के बाद ट्रिप यहाँ दिखेगी)</span></small></div>';
   box.innerHTML = h;
 }
 function headerOf(k) { var f = FIELDS.filter(function (x) { return x.k === k; })[0]; if (f) return labelOf(f); var i = META.keys.indexOf(k); return i >= 0 ? META.headers[i] : k; }
@@ -1333,10 +1365,12 @@ function setTab(t) {
   document.querySelectorAll('.tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === t)); });
   ['new', 'open', 'mine'].forEach(function (x) { $('#v-' + x).hidden = x !== t; });
   if (t === 'open') { renderOpen(); if (Date.now() - lastInit > 60000) refreshInit(false, true); }
-  if (t === 'mine') renderMine();
+  if (t === 'mine') { renderMine(); if (Date.now() - lastInit > 60000) refreshInit(false, true); }
 }
 document.querySelector('.tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) setTab(b.getAttribute('data-tab')); });
 $('#openSearch').addEventListener('input', renderOpen);
+$('#mineSearch').addEventListener('input', renderMine);
+$('#mineRefresh').addEventListener('click', function () { refreshInit(true, true); });
 $('#openRefresh').addEventListener('click', function () { refreshInit(true, true); });
 
 function renderBanners() {
