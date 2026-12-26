@@ -101,7 +101,12 @@ sirf "Enter By" ka naam yaad rehta hai. Jo trip SAVE ho chuki hai wo kabhi nahi 
 **Trip khatam (gaadi warehouse pahunch gayi):**
 1. **Running** tab → gaadi par tap karo.
    Form me **⚖️ Unloading at Warehouse (गोदाम में उतराई)** ka hissa dikhega (ye sirf chalti trip kholne par aata hai).
-2. **Parchi WT for Unloading** me warehouse ki parchi ka wajan daalo. Loading wali Quantity waisi hi rehti hai.
+2. **Parchi Net Weight in Kg** box me warehouse ki parchi ka **Net (Kg)** wala number daalo (jaise 40720).
+   Gross (truck + maal) ya Tare (khaali truck) nahi. App khud **Parchi WT in Quintal** = Kg ÷ 100 bhar deta hai
+   (40720 → 407.2), kyunki Loading Quantity bhi quintal me hai (400 quintal = 1000 bori). Loading wali Quantity waisi hi rehti hai.
+   Quintal pata ho to seedha Parchi WT in Quintal me bhi likh sakte ho. Galti se Kg wala number (1500 se bada)
+   quintal box me daala to app rok deta hai aur "Use 407.2" button deta hai.
+   Dhyan do: parchi ka Net khaali bori ka wajan bhi jodta hai, isliye Unloading thoda zyada (jaise +7.2) dikh sakta hai.
    Apne aap bhar jaata hai: **Unloading Bags** (× 2.5), **Unloading MT** (÷ 10) aur **Difference** (Loading − Unloading).
    Neeche laal box me kami (shortage) %, MT aur bori me dikhti hai; hara box = koi antar nahi.
 3. **✔ Trip Completed** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.

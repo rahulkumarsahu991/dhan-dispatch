@@ -100,6 +100,8 @@ fieldset.sec.unload{border:2px solid var(--grain);background:#fffaf0}
 .help:empty{display:none}
 .help .w{color:var(--warn);font-weight:600}
 .help .g{color:var(--ok);font-weight:600}
+.fld.kg input{border-color:var(--grain);background:#fffaea;font-weight:700}
+.kgfix{margin-left:6px;border:1.5px solid #d3c99c;background:#fbf3d6;border-radius:8px;padding:3px 9px;font-weight:700;font-size:12.5px;color:var(--leaf-dark);cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chips button{border:1px solid #d3c99c;background:#fffdf5;border-radius:999px;padding:5px 11px;font-size:13px}
 .chips button[aria-pressed="true"]{background:var(--leaf);border-color:var(--leaf);color:#fff}
@@ -264,7 +266,7 @@ var DEFAULT_HEADERS = ['Sr No.', 'Vehicle No', 'Trip Number (Auto)', 'Driver(Aut
 // Box type and English (Hindi) label for each known sheet column
 var SPECS = [
   // Unloading at the warehouse (shown only when a running trip is opened). Keep these first: "UN QTY IN MT" also looks like "QTY IN MT".
-  [/PARCHI ?WT|^UN ?LOAD(ING)? ?(WT|WEIGHT|QTY)/, { sec: 5, type: 'num', role: 'unqty', ord: 1, en: 'Parchi WT for Unloading', hi: 'उतराई पर्ची वजन' }],
+  [/PARCHI ?WT|^UN ?LOAD(ING)? ?(WT|WEIGHT|QTY)/, { sec: 5, type: 'num', role: 'unqty', ord: 1, en: 'Parchi WT in Quintal', hi: 'उतराई पर्ची वजन क्विंटल में' }],
   [/^UN ?BAGS?$|^UN ?LOAD(ING)? ?BAGS?/, { sec: 5, type: 'num', role: 'unbag', calc: 'unbag', ord: 2, en: 'Unloading Bags', hi: 'उतराई बोरी' }],
   [/^UN ?(QTY ?IN ?)?MT$|^UN ?LOAD(ING)? ?(QTY ?IN ?)?MT/, { sec: 5, type: 'num', role: 'unmt', calc: 'unmt', ord: 3, en: 'Unloading Qty in MT', hi: 'उतराई मात्रा MT में' }],
   [/DIFF(ERENCE)?|SHORT(AGE)?|अंतर/, { sec: 5, type: 'num', role: 'diff', calc: 'diff', ord: 4, en: 'Difference (Loading − Unloading)', hi: 'अंतर' }],
@@ -278,7 +280,7 @@ var SPECS = [
   [/गेट ?पास ?न|GATE ?PASS ?(NO|NUM)/, { sec: 1, caps: 1, en: 'Gate Pass No.', hi: 'गेट पास नं.' }],
   [/^T\.?O\.? ?(क्र|KR|NO|NUM)/, { sec: 1, caps: 1, en: 'TO No.', hi: 'टीओ क्रमांक' }],
   [/गेट ?पास ?(दिनांक|तारीख)|GATE ?PASS ?DATE/, { sec: 1, type: 'date', en: 'Gate Pass Date', hi: 'गेट पास दिनांक' }],
-  [/^QTY\.?$|^QUANTITY$|^मात्रा$/, { sec: 1, type: 'num', role: 'qty', en: 'Quantity', hi: 'मात्रा' }],
+  [/^QTY\.?$|^QUANTITY$|^मात्रा$/, { sec: 1, type: 'num', role: 'qty', en: 'Quantity in Quintal', hi: 'मात्रा क्विंटल में' }],
   [/^BAGS?\.?$|^बोरी/, { sec: 1, type: 'num', role: 'bag', calc: 'bag', en: 'Bags', hi: 'बोरी' }],
   [/QTY ?IN ?MT|^MT$/, { sec: 1, type: 'num', role: 'mt', calc: 'mt', en: 'Quantity in MT', hi: 'मात्रा MT में' }],
   [/^LOC?A?TION|JILA|जिला/, { sec: 2, caps: 1, en: 'Location / District', hi: 'जिला' }],
@@ -320,6 +322,8 @@ function specFor(k) {
 var INIT = LS.get('dd_init', null);
 var ENTRIES = LS.get('dd_entries', []);
 var META, FIELDS = [], F = {}, MODE = { kind: 'new' };
+// Parchi Net weight in Kg: a helper box on the phone only (not a sheet column). Kg / 100 goes into Parchi WT (quintal).
+var KG = null, KG_MAX_Q = 1500;   // more than 1500 quintal in Parchi WT = someone typed Kg there
 var DEV = LS.get('dd_dev', '') || (function () { var d = Math.random().toString(36).slice(2, 8); LS.set('dd_dev', d); return d; })();
 
 function metaFrom(init) {
@@ -345,7 +349,7 @@ function labelOf(f) { return f.sp.en || f.h; }
 function renderForm() {
   var box = $('#fields');
   box.innerHTML = '';
-  FIELDS = []; F = {};
+  FIELDS = []; F = {}; KG = null;
   var groups = SECS.map(function () { return []; });
   META.keys.forEach(function (k, i) {
     if (!k) return;
@@ -373,6 +377,7 @@ function renderForm() {
       (s === 5 ? '<p class="unnote">Fill when the vehicle is unloaded. Loading quantity stays as it is <span class="hi">(गाड़ी खाली होने पर भरें, लोडिंग वाली मात्रा वैसी ही रहेगी)</span></p>' : '') + '<div class="grid"></div>';
     var grid = fs.querySelector('.grid');
     g.forEach(function (f) { grid.appendChild(fieldEl(f)); FIELDS.push(f); if (f.sp.role && !F[f.sp.role]) F[f.sp.role] = f; });
+    if (s === 5 && F.unqty) grid.insertBefore(kgEl(), grid.firstChild);
     box.appendChild(fs);
   });
   fillLists();
@@ -390,7 +395,7 @@ function fieldEl(f) {
   else if (sp.role === 'by') ctl = '<select id="' + id + '"></select><input id="' + id + 'x" class="other" placeholder="Type your name (अपना नाम लिखें)" hidden>';
   else if (sp.type === 'sel') ctl = '<select id="' + id + '"></select>';
   else if (sp.type === 'date' || sp.type === 'time') ctl = '<div class="row2"><input id="' + id + '" type="' + sp.type + '"><button type="button" class="now" data-now="' + id + '">' + (sp.type === 'date' ? 'Today<br>(आज)' : 'Now<br>(अभी)') + '</button></div>';
-  else if (sp.type === 'num' || sp.type === 'int') ctl = '<input id="' + id + '" type="text" inputmode="' + (sp.type === 'int' ? 'numeric' : 'decimal') + '" autocomplete="off">';
+  else if (sp.type === 'num' || sp.type === 'int') ctl = '<input id="' + id + '" type="text" inputmode="' + (sp.type === 'int' ? 'numeric' : 'decimal') + '" autocomplete="off"' + (sp.role === 'unqty' ? ' placeholder="Auto: Kg ÷ 100 (अपने आप)"' : '') + '>';
   else if (sp.type === 'tel') ctl = '<input id="' + id + '" type="tel" inputmode="tel" autocomplete="off" maxlength="15">';
   else {
     var list = sp.role === 'veh' ? 'dl-veh' : sp.role === 'dname' ? 'dl-drv' : sp.role === 'did' ? 'dl-did' : 'dl' + f.i;
@@ -404,6 +409,33 @@ function fieldEl(f) {
   f.help = w.querySelector('.help');
   f.wrap = w;
   return w;
+}
+
+// the Kg box, shown first in the unloading section
+var KG_TIP = 'Write the <b>Net (Kg)</b> number from the parchi, not Gross or Tare <span class="hi">(पर्ची का Net (Kg) वाला नंबर लिखें)</span>';
+function kgEl() {
+  var w = document.createElement('div');
+  w.className = 'fld kg';
+  w.innerHTML = '<label for="parchiKg">Parchi Net Weight in Kg' + hi('पर्ची का Net वजन किलो में') + '</label>' +
+    '<input id="parchiKg" type="text" inputmode="decimal" autocomplete="off" placeholder="e.g. 40720">' +
+    '<div class="help">' + KG_TIP + '</div>';
+  KG = { el: w.querySelector('#parchiKg'), help: w.querySelector('.help'), wrap: w, sp: { en: 'Parchi Net Weight in Kg' } };
+  return w;
+}
+function kgNum() { var t = KG ? KG.el.value.trim().replace(/,/g, '') : ''; return /^\d+(\.\d+)?$/.test(t) ? parseFloat(t) : (t ? NaN : null); }
+function kgHelp() {
+  if (!KG) return;
+  var k = kgNum();
+  KG.help.innerHTML = KG_TIP + (k != null && isFinite(k) && k > 0 && k < 1000 ? '<div class="w">⚠ ' + k + ' Kg is very little - is this really Kg? (क्या ये सच में किलो है?)</div>' : '');
+}
+// Kg typed: Parchi WT (quintal) = Kg / 100
+function kgInput() {
+  var k = kgNum();
+  KG.el.classList.remove('bad');
+  F.unqty.el.classList.remove('bad');
+  F.unqty.el.value = k != null && isFinite(k) && k > 0 ? String(roundTo(k / 100, 3)) : '';
+  calcUnload(true);
+  kgHelp();
 }
 
 function opt(v, label) { var o = document.createElement('option'); o.value = v; o.textContent = label == null ? v : label; return o; }
@@ -711,6 +743,7 @@ function snapshot() { var o = {}; FIELDS.forEach(function (f) { if (!f.formula &
 function restore(o) { FIELDS.forEach(function (f) { if (o && Object.prototype.hasOwnProperty.call(o, f.k) && !f.formula && !f.sp.auto) setVal(f, o[f.k]); }); toList(); }
 function clearForm() {
   FIELDS.forEach(function (f) { if (f.el.tagName === 'SELECT') setVal(f, ''); else f.el.value = ''; f.el.classList.remove('bad'); f.help.innerHTML = ''; f.autoFilled = false; });
+  if (KG) { KG.el.value = ''; KG.el.classList.remove('bad'); kgHelp(); }
   setDefaults();
 }
 // Bags = Quantity x 2.5, MT = Quantity / 10 (filled as soon as Quantity is typed)
@@ -723,10 +756,13 @@ function calcQty() {
   calcUnload();
 }
 // Unloading: Bags = Parchi WT x 2.5, MT = Parchi WT / 10, Difference = Loading Quantity - Parchi WT
-function calcUnload() {
+function calcUnload(fromKg) {
   if (!F.unqty) return;
   var u = parseFloat(getVal(F.unqty)), q = F.qty ? parseFloat(getVal(F.qty)) : NaN;
   var okU = isFinite(u) && u > 0, okQ = isFinite(q) && q > 0;
+  var kgLike = okU && u > KG_MAX_Q;   // a Kg number typed straight into the quintal box
+  // quintal typed (or opened from the sheet): show the same weight in the Kg box
+  if (KG && fromKg !== true) { KG.el.value = okU && !kgLike ? String(roundTo(u * 100, 2)) : ''; KG.el.classList.remove('bad'); kgHelp(); }
   var setCalc = function (f, v) { if (f && f.sp.calc && !f.formula) f.el.value = v; };
   setCalc(F.unbag, okU ? String(roundTo(u * 2.5, 2)) : '');
   setCalc(F.unmt, okU ? String(roundTo(u / 10, 3)) : '');
@@ -740,7 +776,11 @@ function calcUnload() {
     else if (d < 0) h = '<div class="diffbox extra">' + line + '<br>Extra at unloading (ज़्यादा उतरा): ' + (-d) + ' = ' + pct + '% · ' + roundTo(-d / 10, 3) + ' MT</div>';
     else h = '<div class="diffbox same">' + line + '<br>✔ No difference (कोई अंतर नहीं)</div>';
   } else if (okU && !okQ) h = '<div class="w">Loading quantity is empty - difference cannot be worked out (लोडिंग मात्रा खाली है)</div>';
+  if (kgLike) h = '<div class="w">⚠ ' + u + ' looks like Kg, not quintal (ये किलो लगता है). Quintal = ' + u + ' ÷ 100 = ' + roundTo(u / 100, 2) +
+    (KG ? ' <button type="button" class="kgfix" id="kgFix">Use ' + roundTo(u / 100, 2) + '</button>' : '') + '</div>';
   F.unqty.help.innerHTML = h;
+  var fix = kgLike && KG ? F.unqty.help.querySelector('#kgFix') : null;
+  if (fix) fix.addEventListener('click', function () { KG.el.value = String(u); kgInput(); });
 }
 function showUnload(on) { var s = $('#secUnload'); if (s) s.hidden = !on; }
 function setSaveLabel(kind) {
@@ -810,7 +850,8 @@ function bindFieldEvents() {
   if (F.from) { F.from.el.addEventListener('input', fromChanged); F.from.el.addEventListener('change', fromChanged); }
   if (F.to) F.to.el.addEventListener('input', function () { if (F.from && whFor(getVal(F.from)).length > 1) fromChanged(); else F.to.help.innerHTML = ''; });
   if (F.qty) F.qty.el.addEventListener('input', calcQty);
-  if (F.unqty) F.unqty.el.addEventListener('input', calcUnload);
+  if (F.unqty) F.unqty.el.addEventListener('input', function () { calcUnload(); });
+  if (KG) KG.el.addEventListener('input', kgInput);
   if (F.veh) {
     F.veh.el.addEventListener('input', showTripNo);
     F.veh.el.addEventListener('change', function () { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(true); showTripNo(); });
@@ -955,14 +996,22 @@ $('#form').addEventListener('submit', function (ev) {
   if (F.dph && getVal(F.dph) && getVal(F.dph).replace(/\D/g, '').length < 10) { bad.push(F.dph); F.dph.el.classList.add('bad'); }
   if (F.qty && getVal(F.qty) && !/^\d+(\.\d+)?$/.test(getVal(F.qty))) { bad.push(F.qty); F.qty.el.classList.add('bad'); }
   if (F.unqty && getVal(F.unqty) && !/^\d+(\.\d+)?$/.test(getVal(F.unqty))) { bad.push(F.unqty); F.unqty.el.classList.add('bad'); }
+  if (KG && !F.unqty.wrap.closest('[hidden]') && kgNum() !== null && !(kgNum() > 0)) { bad.push(KG); KG.el.classList.add('bad'); }
   if (bad.length) {
     toast('Please fill / check (भरें या जाँचें): ' + bad.map(labelOf).join(', '), 'bad');
     bad[0].el.focus();
     return;
   }
+  // a Kg number in the quintal box would save a weight 100 times too big
+  if (F.unqty && parseFloat(getVal(F.unqty)) > KG_MAX_Q) {
+    F.unqty.el.classList.add('bad');
+    toast('Parchi WT ' + getVal(F.unqty) + ' looks like Kg - write it in the Kg box (ये किलो है, Kg वाले बॉक्स में लिखें)', 'bad');
+    (KG || F.unqty).el.focus();
+    return;
+  }
   // Parchi WT entered now: the trip becomes completed and locked. Ask once, and fill end date / time / status if empty.
   if (MODE.kind === 'update' && F.unqty && getVal(F.unqty) && !MODE.orig[F.unqty.k]) {
-    if (!confirm('Parchi WT ' + getVal(F.unqty) + ': after saving, this trip is completed and LOCKED. Only admin can change it. Save?\n(सेव के बाद ट्रिप पूरी और लॉक हो जाएगी, सिर्फ एडमिन बदल सकते हैं। सेव करें?)')) return;
+    if (!confirm('Parchi WT ' + getVal(F.unqty) + ' quintal (' + roundTo(parseFloat(getVal(F.unqty)) * 100, 2) + ' kg): after saving, this trip is completed and LOCKED. Only admin can change it. Save?\n(सेव के बाद ट्रिप पूरी और लॉक हो जाएगी, सिर्फ एडमिन बदल सकते हैं। सेव करें?)')) return;
     if (F.edate && !F.edate.formula && !getVal(F.edate)) setVal(F.edate, today());
     if (F.etime && !F.etime.formula && !getVal(F.etime)) setVal(F.etime, nowTime());
     if (F.tstat && !F.tstat.formula && !DONE_RE.test(getVal(F.tstat))) { var co = pickOpt(F.tstat, /COMPLET|DONE|पूर्ण|CLOSE|FINISH/i); setVal(F.tstat, co || 'COMPLETED'); }
