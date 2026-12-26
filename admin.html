@@ -545,11 +545,11 @@ function build() {
     o.nbag = o.bag !== '' && (num(o.bag) || !o.nqty) ? num(o.bag) : o.nqty * 2.5;
     o.nmt = o.mt !== '' && (num(o.mt) || !o.nqty) ? num(o.mt) : o.nqty / 10;
     o.hpend = !!o.veh && !o.cancel && !PAID_RE.test(o.hpay);
-    // unloading: Parchi WT at the warehouse, Difference = loading Quantity - Parchi WT
+    // unloading: Parchi WT (quintal) at the warehouse, Difference in MT = loading MT - unloading MT (bags stay the same)
     o.nunq = num(o.unqty);
     o.hasUn = o.nunq > 0;
     if (o.hasUn) o.done = true;     // Parchi WT entered = trip completed (locked in the entry app)
-    o.ndiff = o.hasUn && o.nqty ? o.nqty - o.nunq : 0;
+    o.ndiff = o.hasUn && o.nqty ? Math.round((o.nqty - o.nunq) * 100) / 1000 : 0;
     // completed trip = Parchi WT for unloading entered (sheet without that column: trip has an end date / done status)
     o.comp = !o.cancel && (C.unqty >= 0 ? o.hasUn : o.done);
     o.edIso = toIso(o.edate);
@@ -703,10 +703,11 @@ function renderDash() {
   ];
   if (C.unqty >= 0) {
     // unloading weight (Parchi WT) and the difference from the loading quantity
-    var W = L.filter(function (o) { return o.hasUn; }), wq = sum(W, 'nqty'), wd = sum(W, 'ndiff');
+    // in MT: loading quintal / 10; difference is already MT
+    var W = L.filter(function (o) { return o.hasUn; }), wqm = sum(W, 'nqty') / 10, wd = sum(W, 'ndiff');
     tiles.splice(5, 0,
-      ['Unloaded', 'उतराई', nfmt(sum(W, 'nunq')), W.length + ' of ' + done + ' completed trips weighed'],
-      ['Difference', 'अंतर', nfmt(wd), W.length ? (wd > 0 ? 'shortage ' : wd < 0 ? 'extra ' : '') + (wq ? nfmt(Math.abs(wd) * 100 / wq) : 0) + '% · ' + nfmt(wd / 10) + ' MT' : 'no Parchi WT yet', wd > 0 ? 'bad' : '']);
+      ['Unloaded MT', 'उतराई MT', nfmt(sum(W, 'nunq') / 10), W.length + ' of ' + done + ' completed trips weighed'],
+      ['Difference MT', 'अंतर MT', nfmt(wd), W.length ? (wd > 0 ? 'shortage ' : wd < 0 ? 'extra ' : '') + (wqm ? nfmt(Math.abs(wd) * 100 / wqm) : 0) + '% · ' + nfmt(Math.abs(wd) * 1000) + ' kg' : 'no Parchi WT yet', wd > 0 ? 'bad' : '']);
   }
   $('#tiles').className = 'tiles' + (tiles.length > 8 ? ' t10' : '');
   $('#tiles').innerHTML = tiles.map(function (t) {
@@ -849,7 +850,7 @@ function doneList() {
 }
 function diffText(o) {
   if (!o.hasUn || !o.nqty) return '';
-  var d = o.ndiff, pct = nfmt(Math.abs(d) * 100 / o.nqty) + '%';
+  var d = o.ndiff, pct = nfmt(Math.abs(d) * 1000 / o.nqty) + '%';   // MT vs loading MT (quintal / 10)
   return d > 0 ? nfmt(d) + ' ⚠ short ' + pct : d < 0 ? nfmt(d) + ' extra ' + pct : '0 ✔';
 }
 // [key, English, Hindi, value, right-aligned number]
@@ -860,9 +861,9 @@ function doneCols() {
     ['trip', 'Trip No.', 'ट्रिप', function (o) { return o.trip; }],
     ['from', 'Society - From', 'समिति', function (o) { return o.from; }],
     ['to', 'Warehouse - To', 'गोदाम', function (o) { return o.to; }],
-    ['qty', 'Loading Qty', 'लोडिंग', function (o) { return o.qty; }, 1],
-    ['unqty', 'Parchi WT (Unloading)', 'उतराई', function (o) { return o.unqty; }, 1],
-    ['diffc', 'Difference', 'अंतर', diffText, 1],
+    ['qty', 'Loading Quintal', 'लोडिंग क्विंटल', function (o) { return o.qty; }, 1],
+    ['unqty', 'Parchi WT Quintal', 'उतराई क्विंटल', function (o) { return o.unqty; }, 1],
+    ['diffc', 'Difference MT', 'अंतर MT', diffText, 1],
     ['hrs', 'Trip Time', 'कितना समय', function (o) { return o.done ? hrsText(o.hrs) : ''; }],
     ['dname', 'Driver', 'ड्राइवर', function (o) { return o.dname; }],
     ['loc', 'District', 'जिला', function (o) { return o.loc; }],
@@ -874,7 +875,7 @@ function renderDone() {
   var L = doneList(), cols = doneCols();
   var q = sum(L, 'nqty'), u = sum(L, 'nunq'), d = sum(L, 'ndiff');
   $('#doneCount').innerHTML = '<b>' + L.length + '</b> completed trips <span class="hi">(पूरी ट्रिप)</span> · ' + esc(rangeText() + filterText()) + ' · by end date' +
-    (C.unqty >= 0 && L.length ? ' · Loading <b>' + nfmt(q) + '</b> · Unloading <b>' + nfmt(u) + '</b> · Difference <b' + (d > 0 ? ' style="color:var(--bad)"' : '') + '>' + nfmt(d) + '</b>' + (q ? ' (' + nfmt(Math.abs(d) * 100 / q) + '%)' : '') : '') +
+    (C.unqty >= 0 && L.length ? ' · Loading <b>' + nfmt(q / 10) + ' MT</b> · Unloading <b>' + nfmt(u / 10) + ' MT</b> · Difference <b' + (d > 0 ? ' style="color:var(--bad)"' : '') + '>' + nfmt(d) + ' MT</b>' + (q ? ' (' + nfmt(Math.abs(d) * 1000 / q) + '%)' : '') : '') +
     '<br><small>🔒 Locked in the entry app - to change a trip use ✎ Edit <span class="hi">(एंट्री ऐप में लॉक है, बदलने के लिए ✎ Edit दबाएँ)</span></small>';
   $('#doneHead').innerHTML = '<tr><th>Edit / Delete' + hi('बदलें / हटाएँ') + '</th>' + cols.map(function (c) { return '<th' + (c[4] ? ' class="r"' : '') + '>' + esc(c[1]) + hi(c[2]) + '</th>'; }).join('') + '</tr>';
   $('#doneBody').innerHTML = L.length ? L.slice(0, S.page).map(function (o) {
@@ -889,7 +890,7 @@ function renderDone() {
   $('#doneMore').textContent = 'Show more (और दिखाएँ) - ' + (L.length - S.page) + ' left';
 }
 
-var REP_ALL = [['name', 'Name'], ['trips', 'Trips'], ['gp', 'Gate Passes (गेट पास)'], ['qty', 'Quantity (मात्रा)'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['unq', 'Unloaded (उतराई)', 1], ['diff', 'Difference (अंतर)', 1], ['run', 'Running (चालू)'], ['done', 'Completed (पूरी)'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
+var REP_ALL = [['name', 'Name'], ['trips', 'Trips'], ['gp', 'Gate Passes (गेट पास)'], ['qty', 'Quantity (मात्रा)'], ['bag', 'Bags (बोरी)'], ['mt', 'MT'], ['unq', 'Unloaded (उतराई)', 1], ['diff', 'Difference MT (अंतर)', 1], ['run', 'Running (चालू)'], ['done', 'Completed (पूरी)'], ['hpend', 'Hamali Pending (हमाली बाकी)'], ['last', 'Last Trip (आखिरी ट्रिप)']];
 function repList() {
   var g = groupBy(filtered(), S.group);
   var k = S.sortKey, d = S.sortDir;
@@ -1085,15 +1086,18 @@ function closeEdit() {
   if (edFocus && document.body.contains(edFocus)) try { edFocus.focus(); } catch (e) {}
 }
 function edMark(el) { var i = +el.getAttribute('data-i'); el.closest('label').classList.toggle('chg', el.value.trim() !== String(ED.orig[i]).trim()); }
-// same rules as the entry app: Bags = Qty x 2.5, MT = Qty / 10, unloading the same from Parchi WT, Difference = Qty - Parchi WT
+// same rules as the entry app: Bags = Qty x 2.5, MT = Qty / 10; unloading Bags = loading Bags (a bag is 40 kg),
+// unloading MT = Parchi WT / 10, Difference in MT = loading MT - unloading MT
 function edCalc() {
   var el = function (k) { return C[k] >= 0 ? $('#ed' + C[k]) : null; };
   var set = function (k, v) { var e = el(k); if (e && (DATA.formulaCols || []).indexOf(C[k]) < 0) { e.value = v; edMark(e); } };
   var q = parseFloat((el('qty') || {}).value), u = parseFloat((el('unqty') || {}).value);
   var okQ = isFinite(q) && q > 0, okU = isFinite(u) && u > 0;
   set('bag', okQ ? String(rnd(q * 2.5, 2)) : ''); set('mt', okQ ? String(rnd(q / 10, 3)) : '');
-  set('unbag', okU ? String(rnd(u * 2.5, 2)) : ''); set('unmt', okU ? String(rnd(u / 10, 3)) : '');
-  set('diffc', okU && okQ ? String(rnd(q - u, 3)) : '');
+  var lb = parseFloat((el('bag') || {}).value);
+  if (!(isFinite(lb) && lb > 0)) lb = okQ ? rnd(q * 2.5, 2) : NaN;
+  set('unbag', okU && isFinite(lb) ? String(lb) : ''); set('unmt', okU ? String(rnd(u / 10, 3)) : '');
+  set('diffc', okU && okQ ? String(rnd(rnd(q / 10, 3) - rnd(u / 10, 3), 3)) : '');
 }
 $('#edFields').addEventListener('input', function (e) {
   var el = e.target.closest('[data-i]');

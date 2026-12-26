@@ -269,7 +269,7 @@ var SPECS = [
   [/PARCHI ?WT|^UN ?LOAD(ING)? ?(WT|WEIGHT|QTY)/, { sec: 5, type: 'num', role: 'unqty', ord: 1, en: 'Parchi WT in Quintal', hi: 'उतराई पर्ची वजन क्विंटल में' }],
   [/^UN ?BAGS?$|^UN ?LOAD(ING)? ?BAGS?/, { sec: 5, type: 'num', role: 'unbag', calc: 'unbag', ord: 2, en: 'Unloading Bags', hi: 'उतराई बोरी' }],
   [/^UN ?(QTY ?IN ?)?MT$|^UN ?LOAD(ING)? ?(QTY ?IN ?)?MT/, { sec: 5, type: 'num', role: 'unmt', calc: 'unmt', ord: 3, en: 'Unloading Qty in MT', hi: 'उतराई मात्रा MT में' }],
-  [/DIFF(ERENCE)?|SHORT(AGE)?|अंतर/, { sec: 5, type: 'num', role: 'diff', calc: 'diff', ord: 4, en: 'Difference (Loading − Unloading)', hi: 'अंतर' }],
+  [/DIFF(ERENCE)?|SHORT(AGE)?|अंतर/, { sec: 5, type: 'num', role: 'diff', calc: 'diff', ord: 4, en: 'Difference in MT (Loading − Unloading)', hi: 'अंतर MT में' }],
   [/^SR\.? ?NO/, { sec: 0, role: 'sr', auto: 1, hide: 1, en: 'Sr No.', hi: 'क्रमांक' }],
   [/^VEHICLE ?(NO|NUMBER)/, { sec: 0, role: 'veh', req: 1, caps: 1, en: 'Vehicle No.', hi: 'गाड़ी नंबर' }],
   [/^TRIP ?(NUMBER|NO)/, { sec: 0, role: 'trip', auto: 1, en: 'Trip Number', hi: 'ट्रिप नंबर' }],
@@ -309,7 +309,7 @@ var SECS = [
 var SEC_ORDER = [0, 1, 5, 2, 3, 4];
 var CALC_PH = {
   bag: 'Auto: Quantity × 2.5 (अपने आप)', mt: 'Auto: Quantity ÷ 10 (अपने आप)',
-  unbag: 'Auto: Parchi WT × 2.5 (अपने आप)', unmt: 'Auto: Parchi WT ÷ 10 (अपने आप)', diff: 'Auto: Loading − Unloading (अपने आप)'
+  unbag: 'Auto: same as loading Bags (अपने आप)', unmt: 'Auto: Parchi WT ÷ 10 (अपने आप)', diff: 'Auto: Loading MT − Unloading MT (अपने आप)'
 };
 // Hindi shown next to dropdown values (the value saved in the sheet stays the same)
 var OPT_HI = { RUNNING: 'चालू', COMPLETED: 'पूरी', CANCELLED: 'रद्द', REACHED: 'पहुँची', PENDING: 'बाकी', PAID: 'भुगतान हो गया', LOADING: 'लोडिंग', LOADED: 'माल भरा', UNLOADING: 'माल उतर रहा', EMPTY: 'खाली', HALTED: 'रुकी', BREAKDOWN: 'खराब' };
@@ -755,7 +755,8 @@ function calcQty() {
   if (F.mt && F.mt.sp.calc) F.mt.el.value = ok ? String(roundTo(q / 10, 3)) : '';
   calcUnload();
 }
-// Unloading: Bags = Parchi WT x 2.5, MT = Parchi WT / 10, Difference = Loading Quantity - Parchi WT
+// Unloading: Bags = the same as loading (a bag is 40 kg; the count does not change), MT = Parchi WT / 10,
+// Difference in MT = Loading MT - Unloading MT (only the weight differs)
 function calcUnload(fromKg) {
   if (!F.unqty) return;
   var u = parseFloat(getVal(F.unqty)), q = F.qty ? parseFloat(getVal(F.qty)) : NaN;
@@ -764,17 +765,21 @@ function calcUnload(fromKg) {
   // quintal typed (or opened from the sheet): show the same weight in the Kg box
   if (KG && fromKg !== true) { KG.el.value = okU && !kgLike ? String(roundTo(u * 100, 2)) : ''; KG.el.classList.remove('bad'); kgHelp(); }
   var setCalc = function (f, v) { if (f && f.sp.calc && !f.formula) f.el.value = v; };
-  setCalc(F.unbag, okU ? String(roundTo(u * 2.5, 2)) : '');
+  var lb = F.bag ? parseFloat(getVal(F.bag)) : NaN;
+  if (!(isFinite(lb) && lb > 0)) lb = okQ ? roundTo(q * 2.5, 2) : NaN;   // loading bags
+  setCalc(F.unbag, okU && isFinite(lb) ? String(lb) : '');
   setCalc(F.unmt, okU ? String(roundTo(u / 10, 3)) : '');
-  var d = okU && okQ ? roundTo(q - u, 3) : null;
+  var qm = okQ ? roundTo(q / 10, 3) : 0, um = okU ? roundTo(u / 10, 3) : 0;
+  var d = okU && okQ ? roundTo(qm - um, 3) : null;   // MT
   setCalc(F.diff, d == null ? '' : String(d));
   var h = '';
   if (d != null) {
-    var pct = roundTo(Math.abs(d) * 100 / q, 2);
-    var line = 'Loading (लोडिंग) <b>' + q + '</b> − Unloading (उतराई) <b>' + u + '</b> = <b>' + d + '</b>';
-    if (d > 0) h = '<div class="diffbox short">' + line + '<br>⚠ Shortage (कमी): ' + d + ' = ' + pct + '% · ' + roundTo(d / 10, 3) + ' MT · ' + roundTo(d * 2.5, 2) + ' bags (बोरी)</div>';
-    else if (d < 0) h = '<div class="diffbox extra">' + line + '<br>Extra at unloading (ज़्यादा उतरा): ' + (-d) + ' = ' + pct + '% · ' + roundTo(-d / 10, 3) + ' MT</div>';
-    else h = '<div class="diffbox same">' + line + '<br>✔ No difference (कोई अंतर नहीं)</div>';
+    var pct = roundTo(Math.abs(d) * 100 / qm, 2), kg = roundTo(Math.abs(d) * 1000, 1);
+    var line = 'Loading (लोडिंग) <b>' + qm + ' MT</b> − Unloading (उतराई) <b>' + um + ' MT</b> = <b>' + d + ' MT</b>';
+    var bags = isFinite(lb) ? '<br>Bags same as loading (बोरी उतनी ही): ' + lb : '';
+    if (d > 0) h = '<div class="diffbox short">' + line + '<br>⚠ Shortage (कमी): ' + d + ' MT = ' + kg + ' kg · ' + pct + '%' + bags + '</div>';
+    else if (d < 0) h = '<div class="diffbox extra">' + line + '<br>Extra at unloading (ज़्यादा उतरा): ' + (-d) + ' MT = ' + kg + ' kg · ' + pct + '%' + bags + '</div>';
+    else h = '<div class="diffbox same">' + line + '<br>✔ No difference (कोई अंतर नहीं)' + bags + '</div>';
   } else if (okU && !okQ) h = '<div class="w">Loading quantity is empty - difference cannot be worked out (लोडिंग मात्रा खाली है)</div>';
   if (kgLike) h = '<div class="w">⚠ ' + u + ' looks like Kg, not quintal (ये किलो लगता है). Quintal = ' + u + ' ÷ 100 = ' + roundTo(u / 100, 2) +
     (KG ? ' <button type="button" class="kgfix" id="kgFix">Use ' + roundTo(u / 100, 2) + '</button>' : '') + '</div>';
@@ -1333,8 +1338,12 @@ function waitCard(e) {
 function doneCard(g) {
   var d = g.data, q = cell(d, F.qty), u = cell(d, F.unqty), df = cell(d, F.diff);
   var qn = parseFloat(q), un = parseFloat(u);
-  if (df === '' && isFinite(qn) && isFinite(un)) df = String(roundTo(qn - un, 3));
+  // shown in MT: Load / Unload = quintal / 10, Diff = Load MT - Unload MT (worked out here, so old sheet rows show the same way)
+  if (isFinite(qn)) q = String(roundTo(qn / 10, 3)) + ' MT';
+  if (isFinite(un)) u = String(roundTo(un / 10, 3)) + ' MT';
+  if (isFinite(qn) && isFinite(un)) df = String(roundTo(roundTo(qn / 10, 3) - roundTo(un / 10, 3), 3));
   var dn = parseFloat(df), cls = !isFinite(dn) ? '' : dn > 0 ? 'short' : dn < 0 ? 'extra' : 'same';
+  if (df !== '' && isFinite(qn) && isFinite(un)) df += ' MT';
   var from = cell(d, F.from), to = cell(d, F.to), tno = g.tripNo || g.pre;
   var ed = cell(d, F.edate), et = cell(d, F.etime);
   et = toInput({ sp: { type: 'time' } }, et) || et;   // 5:05:00 PM -> 17:05 (short)

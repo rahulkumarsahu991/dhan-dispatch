@@ -106,9 +106,10 @@ sirf "Enter By" ka naam yaad rehta hai. Jo trip SAVE ho chuki hai wo kabhi nahi 
    (40720 → 407.2), kyunki Loading Quantity bhi quintal me hai (400 quintal = 1000 bori). Loading wali Quantity waisi hi rehti hai.
    Quintal pata ho to seedha Parchi WT in Quintal me bhi likh sakte ho. Galti se Kg wala number (1500 se bada)
    quintal box me daala to app rok deta hai aur "Use 407.2" button deta hai.
-   Dhyan do: parchi ka Net khaali bori ka wajan bhi jodta hai, isliye Unloading thoda zyada (jaise +7.2) dikh sakta hai.
-   Apne aap bhar jaata hai: **Unloading Bags** (× 2.5), **Unloading MT** (÷ 10) aur **Difference** (Loading − Unloading).
-   Neeche laal box me kami (shortage) %, MT aur bori me dikhti hai; hara box = koi antar nahi.
+   Apne aap bhar jaata hai: **Unloading Bags** = loading wali Bags hi (bora 40 kg ka, ginti nahi badalti),
+   **Unloading MT** (Parchi WT ÷ 10) aur **Difference in MT** = Loading MT − Unloading MT (fark sirf wajan me).
+   Jaise loading 40 MT, parchi 40720 kg = 40.72 MT: Difference = −0.72 MT (720 kg zyada utra, 1.8%).
+   Neeche laal box = kami (shortage), peela = zyada utra, hara = koi antar nahi; teeno me MT, kg aur % dikhta hai.
 3. **✔ Trip Completed** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.
 4. **✔ UPDATE** dabao. Sirf badle hue box sheet me jaate hain.
    Parchi WT pehli baar bhara hai to app ek baar poochta hai: "save ke baad trip lock ho jayegi". OK dabao.
@@ -132,8 +133,8 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
 - **Longest running trips:** sabse der se chal rahi 5 trips. Jo trip chune hue ghante (6 / 12 / 24 / 48) se zyada
   der se chal rahi hai wo **laal hokar blink** karti hai. Running Vehicles tab ke upar laal dot bhi dikhta hai.
 - **8 box:** Trips, Gate Passes (alag-alag gate pass number), Quantity, Bags, MT, Running now, Completed, Hamali Pending.
-  Unloading wale column hon to 2 box aur: **Unloaded** (kitni trip tauli gayi) aur **Difference** (kul kami, % aur MT).
-  Report tab me bhi **Unloaded** aur **Difference** column aate hain.
+  Unloading wale column hon to 2 box aur: **Unloaded MT** (kitni trip tauli gayi) aur **Difference MT** (kul kami MT me, % aur kg).
+  Report tab me bhi **Unloaded** aur **Difference MT** column aate hain.
 - **Completed Trips tab:** sirf woh trip jinka **Parchi WT for Unloading** bhar diya gaya. Har trip ki puri hone ki
   tarikh-samay, gaadi, From → To, Loading, Unloading, **Difference** (kami ho to laal ⚠ aur %), trip me laga samay,
   driver, hamali bhugtan. Upar kul Loading / Unloading / Difference. Din ka filter yahan **trip khatam hone ki tarikh**
@@ -149,7 +150,8 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
 
 Naya `Code.gs` deploy karne ke baad server DISPATCH SHEET ke aakhir me ye 4 column khud jod deta hai (sirf ek baar):
 `PARCHI WT FOR UN`, `UN BAG`, `UN QTY IN MT`, `WT DIFFERENCE`. Inka naam mat badalna. Agar column khud banana chaho to
-sheet me inhi naam se heading daal do; tab server dobara nahi banayega. Jab tak ye column sheet me nahi hain, form me
+sheet me inhi naam se heading daal do; tab server dobara nahi banayega. `UN BAG` = loading wali bori (wahi ginti),
+`WT DIFFERENCE` = Loading MT − Unloading MT (MT me). Jab tak ye column sheet me nahi hain, form me
 Unloading ka hissa nahi dikhta (taaki wajan kahin kho na jaaye).
 
 ## Entry delete karna (admin)
