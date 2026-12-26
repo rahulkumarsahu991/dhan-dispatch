@@ -135,6 +135,11 @@ button.item{cursor:pointer}
 .st{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:2px 9px}
 .st.pending{background:#fff1cc;color:#7a5200}.st.sending{background:#e3eefc;color:#1f4f8f}.st.sent{background:#e3f3e1;color:#1e6a22}.st.error{background:#fde2df;color:#8c1d15}
 .late{color:var(--bad);font-weight:700}
+.mhead{grid-column:1/-1;font-weight:700;font-size:14px;color:var(--leaf-dark);background:rgba(255,251,236,.92);border-radius:10px;padding:6px 11px;margin-top:2px}
+.item.done{border-left:4px solid var(--ok)}
+.item .wts{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px;color:#3c4733}
+.item .wts b{font-size:14.5px;color:var(--ink)}
+.item .wts .short b{color:var(--bad)}.item .wts .extra b{color:#1f4f8f}.item .wts .same b{color:var(--ok)}
 .empty{background:var(--straw);border-radius:14px;padding:22px;text-align:center;color:var(--muted);border:1px dashed #d4ccaa}
 
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;width:min(94vw,520px);pointer-events:none}
@@ -965,7 +970,8 @@ $('#form').addEventListener('submit', function (ev) {
     var diff = {};
     Object.keys(data).forEach(function (k) { if (data[k] !== (MODE.orig[k] || '')) diff[k] = data[k]; });
     if (!Object.keys(diff).length) { toast('Nothing changed (कुछ नहीं बदला)'); return; }
-    ENTRIES.push({ id: uid(), kind: 'update', data: diff, tripNo: MODE.tripNo, row: MODE.row, veh: veh || MODE.veh, by: by, at: Date.now(), era: LS.get('dd_reset_seen', 0), status: 'pending', tries: 0, ver: 1 });
+    // snap: the whole trip as it is now, so My Entries can show it after it leaves the running list (only diff goes to the sheet)
+    ENTRIES.push({ id: uid(), kind: 'update', data: diff, snap: data, tripNo: MODE.tripNo, row: MODE.row, veh: veh || MODE.veh, by: by, at: Date.now(), era: LS.get('dd_reset_seen', 0), status: 'pending', tries: 0, ver: 1 });
     saveEntries();
     patchOpen(MODE.tripNo, MODE.row, diff);
     toast('✔ Update saved on phone - sending to sheet (शीट में भेज रहे हैं)…', 'good');
@@ -1198,46 +1204,104 @@ function patchOpen(tripNo, row, diff) {
   LS.set('dd_init', INIT);
 }
 
-/* ---------- my entries ---------- */
+/* ---------- my entries: only completed trips (Parchi WT for unloading filled) ---------- */
+var ST_LABEL = { pending: '⏳ Waiting (बाकी)', sending: '⇪ Sending (भेज रहे)', sent: '✔ In sheet (शीट में)', error: '⚠ Error (गलती)' };
+var ST_RANK = { sent: 0, pending: 1, sending: 2, error: 3 };
+function stOf(e) { return e.sending ? 'sending' : e.status; }
+function cell(d, f) { return f && d[f.k] != null ? String(d[f.k]).trim() : ''; }
+function isDoneData(d) {
+  if (F.unqty) return cell(d, F.unqty) !== '';
+  return !!(cell(d, F.edate) || DONE_RE.test(cell(d, F.tstat)));
+}
+// the new-trip entry and its updates (same trip number) joined into one trip
+function mineTrips() {
+  var map = {}, out = [];
+  ENTRIES.slice().sort(function (a, b) { return (a.at || 0) - (b.at || 0); }).forEach(function (e) {
+    var key = e.tripNo ? 't' + e.tripNo : e.row ? 'r' + e.row : 'e' + e.id;
+    var g = map[key];
+    if (!g) { g = map[key] = { key: key, data: {}, list: [], row: 0, tripNo: '', pre: '', veh: '', by: '', at: 0 }; out.push(g); }
+    Object.assign(g.data, e.kind === 'update' && e.snap ? e.snap : {}, e.data || {});
+    g.list.push(e);
+    g.row = e.row || g.row; g.tripNo = e.tripNo || g.tripNo; g.pre = g.pre || e.pre || '';
+    g.veh = e.veh || g.veh; g.by = e.by || g.by; g.at = Math.max(g.at, e.at || 0);
+  });
+  out.forEach(function (g) {
+    g.st = 'sent'; g.act = null;   // act: the entry of this trip not in the sheet yet (worst one)
+    g.list.forEach(function (e) { var s = stOf(e); if (s !== 'sent' && (!g.act || ST_RANK[s] > ST_RANK[g.st])) { g.st = s; g.act = e; } });
+    g.done = isDoneData(g.data);
+  });
+  return out;
+}
+function fmtWhen(t) { var d = new Date(t); return pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+function errLine(e) { return e && e.err && e.status !== 'sent' ? '<div class="meta" style="color:var(--bad)">' + esc(e.err) + (e.next ? ' - retry in ' + Math.max(0, Math.round((e.next - Date.now()) / 1000)) + ' sec' : '') + '</div>' : ''; }
+function fixActs(e) {
+  var a = '';
+  if (!e || e.sending || e.status === 'sent') return a;
+  if (e.kind === 'add') a += '<button type="button" data-edit="' + e.id + '">✎ Edit (बदलें)</button>';
+  a += '<button type="button" data-retry="' + e.id + '">⇪ Send now (अभी भेजें)</button>';
+  if (e.status === 'error') a += '<button type="button" data-del="' + e.id + '">🗑 Delete (हटाएँ)</button>';
+  return a;
+}
+// an entry that is not in the sheet yet (new trip or a small update) - kept in view so it is never lost
+function waitCard(e) {
+  var info = e.data || {}, st = stOf(e), tno = e.tripNo || (e.kind === 'add' ? e.pre : '');
+  var acts = fixActs(e);
+  return '<div class="item"><div class="h"><span class="veh">' + esc(e.veh || '-') + '</span>' + (tno ? '<span class="tno">' + esc(tno) + '</span>' : '') + '<span class="st ' + st + '">' + ST_LABEL[st] + '</span></div>' +
+    '<div class="sub">' + (e.kind === 'add' ? 'New trip (नई ट्रिप)' : 'Update (अपडेट): ' + esc(Object.keys(info).map(function (k) { return headerOf(k) + ' = ' + info[k]; }).join(', '))) +
+    (e.kind === 'add' && F.from && F.to ? ' · ' + esc(info[F.from.k] || '?') + ' → ' + esc(info[F.to.k] || '?') : '') + '</div>' +
+    '<div class="meta">🕒 ' + fmtWhen(e.at) + (e.by ? ' · ' + esc(e.by) : '') + '</div>' + errLine(e) +
+    (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
+}
+function doneCard(g) {
+  var d = g.data, q = cell(d, F.qty), u = cell(d, F.unqty), df = cell(d, F.diff);
+  var qn = parseFloat(q), un = parseFloat(u);
+  if (df === '' && isFinite(qn) && isFinite(un)) df = String(roundTo(qn - un, 3));
+  var dn = parseFloat(df), cls = !isFinite(dn) ? '' : dn > 0 ? 'short' : dn < 0 ? 'extra' : 'same';
+  var from = cell(d, F.from), to = cell(d, F.to), tno = g.tripNo || g.pre;
+  var ed = cell(d, F.edate), et = cell(d, F.etime);
+  var wts = (q ? '<span>Loading (लोडिंग) <b>' + esc(q) + '</b></span>' : '') + '<span>Unloading (उतराई) <b>' + esc(u || '-') + '</b></span>' +
+    (df !== '' ? '<span class="' + cls + '">Diff (अंतर) <b>' + esc(df) + '</b>' + (cls === 'short' ? ' ⚠' : cls === 'same' ? ' ✔' : '') + '</span>' : '');
+  var acts = g.act ? fixActs(g.act) : (g.tripNo || g.row ? '<button type="button" data-upd="' + esc(g.key) + '">✎ Update (अपडेट)</button>' : '');
+  return '<div class="item done"><div class="h"><span class="veh">' + esc(g.veh || '-') + '</span>' + (tno ? '<span class="tno">' + esc(tno) + '</span>' : '') + '<span class="st ' + g.st + '">' + (g.st === 'sent' ? '✔ Completed (पूरी)' : ST_LABEL[g.st]) + '</span></div>' +
+    (from || to ? '<div class="sub">' + esc(from || '?') + ' → ' + esc(to || '?') + '</div>' : '') +
+    (F.unqty ? '<div class="wts">' + wts + '</div>' : '') +
+    '<div class="meta">🏁 ' + (ed ? esc(fmtDate(ed)) + (et ? ' ' + esc(et) : '') : fmtWhen(g.at)) + (g.by ? ' · ' + esc(g.by) : '') + '</div>' + errLine(g.act) +
+    (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
+}
 function renderMine() {
-  var box = $('#mineList');
-  if (!ENTRIES.length) { box.innerHTML = '<div class="empty">No entries yet (अभी कोई एंट्री नहीं)</div>'; return; }
-  var label = { pending: '⏳ Waiting (बाकी)', sending: '⇪ Sending (भेज रहे)', sent: '✔ In sheet (शीट में)', error: '⚠ Error (गलती)' };
-  box.innerHTML = ENTRIES.slice().reverse().map(function (e) {
-    var st = e.sending ? 'sending' : e.status;
-    var d = new Date(e.at), when = pad(d.getDate()) + '-' + pad(d.getMonth() + 1) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    var info = e.data || {};
-    var acts = '';
-    if (e.status !== 'sent' && e.kind === 'add' && !e.sending) acts += '<button type="button" data-edit="' + e.id + '">✎ Edit (बदलें)</button>';
-    if (e.status !== 'sent' && !e.sending) acts += '<button type="button" data-retry="' + e.id + '">⇪ Send now (अभी भेजें)</button>';
-    if (e.status === 'error') acts += '<button type="button" data-del="' + e.id + '">🗑 Delete (हटाएँ)</button>';
-    if (e.status === 'sent' && e.kind === 'add' && e.tripNo) acts += '<button type="button" data-upd="' + e.id + '">✎ Update (अपडेट)</button>';
-    var tno = e.tripNo || (e.kind === 'add' ? e.pre : '');
-    return '<div class="item"><div class="h"><span class="veh">' + esc(e.veh || '-') + '</span>' + (tno ? '<span class="tno">' + esc(tno) + '</span>' : '') + '<span class="st ' + st + '">' + label[st] + '</span></div>' +
-      '<div class="sub">' + (e.kind === 'add' ? 'New trip (नई ट्रिप)' : 'Update (अपडेट): ' + esc(Object.keys(info).map(function (k) { return headerOf(k) + ' = ' + info[k]; }).join(', '))) +
-      (e.kind === 'add' && F.from && F.to ? ' · ' + esc(info[F.from.k] || '?') + ' → ' + esc(info[F.to.k] || '?') : '') + '</div>' +
-      '<div class="meta">🕒 ' + when + (e.by ? ' · ' + esc(e.by) : '') + (e.row && e.status === 'sent' ? ' · sheet row ' + e.row : '') + '</div>' +
-      (e.err && e.status !== 'sent' ? '<div class="meta" style="color:var(--bad)">' + esc(e.err) + (e.next ? ' - retry in ' + Math.max(0, Math.round((e.next - Date.now()) / 1000)) + ' sec' : '') + '</div>' : '') +
-      (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
-  }).join('');
+  var box = $('#mineList'), trips = mineTrips();
+  var done = trips.filter(function (g) { return g.done; }).sort(function (a, b) { return b.at - a.at; });
+  var wait = [];
+  trips.forEach(function (g) { if (!g.done) g.list.forEach(function (e) { if (e.status !== 'sent') wait.push(e); }); });
+  wait.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
+  $('#sendNow').parentNode.hidden = !ENTRIES.some(function (e) { return e.status !== 'sent'; });
+  var h = '';
+  if (wait.length) h += '<div class="mhead">⏳ Not in sheet yet <span class="hi">(अभी शीट में नहीं गई)</span> · ' + wait.length + '</div>' + wait.map(waitCard).join('');
+  h += '<div class="mhead">✅ Completed trips <span class="hi">(पूरी हुई ट्रिप)</span>' + (done.length ? ' · ' + done.length : '') + '</div>';
+  h += done.length ? done.map(doneCard).join('') : '<div class="empty">No completed trips yet <span class="hi">(अभी कोई पूरी ट्रिप नहीं)</span><br><small>A trip shows here after its Parchi WT for unloading is entered <span class="hi">(उतराई पर्ची वजन भरने के बाद ट्रिप यहाँ दिखेगी)</span></small></div>';
+  box.innerHTML = h;
 }
 function headerOf(k) { var f = FIELDS.filter(function (x) { return x.k === k; })[0]; if (f) return labelOf(f); var i = META.keys.indexOf(k); return i >= 0 ? META.headers[i] : k; }
 $('#mineList').addEventListener('click', function (ev) {
   var b = ev.target.closest('button');
   if (!b) return;
-  var id = b.getAttribute('data-edit') || b.getAttribute('data-retry') || b.getAttribute('data-del') || b.getAttribute('data-upd');
+  if (b.hasAttribute('data-upd')) {
+    // completed trip: open it with everything this phone knows about it
+    var g = mineTrips().filter(function (x) { return x.key === b.getAttribute('data-upd'); })[0];
+    if (!g) return;
+    var srv = ((INIT && INIT.open) || []).filter(function (r) { return F.trip && g.tripNo && r[F.trip.i + 1] === g.tripNo; })[0];
+    if (srv) { openUpdate(srv); return; }
+    var row = [g.row]; META.keys.forEach(function (k) { row.push(g.data[k] == null ? '' : g.data[k]); });
+    if (F.trip) row[F.trip.i + 1] = g.tripNo;
+    openUpdate(row);
+    return;
+  }
+  var id = b.getAttribute('data-edit') || b.getAttribute('data-retry') || b.getAttribute('data-del');
   var e = ENTRIES.filter(function (x) { return x.id === id; })[0];
   if (!e) return;
   if (b.hasAttribute('data-edit')) openLocal(e);
   else if (b.hasAttribute('data-retry')) { e.next = 0; if (e.status === 'error') e.status = 'pending'; saveEntries(); flush(true); }
   else if (b.hasAttribute('data-del')) { if (confirm('Delete this entry? It will not go to the sheet. (ये एंट्री हटाएँ? ये शीट में नहीं जाएगी)')) { ENTRIES = ENTRIES.filter(function (x) { return x.id !== id; }); saveEntries(); renderAll(); } }
-  else if (b.hasAttribute('data-upd')) {
-    var srv = ((INIT && INIT.open) || []).filter(function (r) { return F.trip && r[F.trip.i + 1] === e.tripNo; })[0];
-    if (srv) { openUpdate(srv); return; }
-    var row = [e.row]; META.keys.forEach(function (k) { row.push((e.data || {})[k] || ''); });
-    if (F.trip) row[F.trip.i + 1] = e.tripNo;
-    openUpdate(row);
-  }
 });
 $('#sendNow').addEventListener('click', function () {
   if (!API) { toast('Setup pending - add the URL in config.js (सेटअप बाकी)', 'bad'); return; }

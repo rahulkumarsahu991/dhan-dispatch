@@ -107,8 +107,11 @@ sirf "Enter By" ka naam yaad rehta hai. Jo trip SAVE ho chuki hai wo kabhi nahi 
 3. **✔ Trip Completed** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.
 4. **✔ UPDATE** dabao. Sirf badle hue box sheet me jaate hain.
 
-**My Entries** tab: har entry ka haal (⏳ Waiting / ✔ In sheet / ⚠ Error). Jo entry abhi sheet me
-nahi gayi, use badal bhi sakte ho.
+**My Entries** tab: sirf **puri hui trip** (jinka Parchi WT for Unloading bhar diya gaya) dikhti hain.
+Har trip ek card me: gaadi, trip number, From → To, Loading, Unloading aur Diff (अंतर). Galti ho to
+"✎ Update" se theek kar sakte ho. Chalti trip "Running" tab me hi rehti hain.
+Jo entry net na hone se abhi sheet me nahi gayi (⏳ Waiting / ⚠ Error), woh upar "Not in sheet yet"
+me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte ho.
 
 ## Admin panel kaise padhein
 
