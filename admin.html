@@ -60,6 +60,7 @@ h1{font:700 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;
 header .hbtn{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.35);color:#fff}
 header .hbtn:hover{background:rgba(255,255,255,.22)}
 .ftog{display:none}
+.on-m{display:none}
 /* what this page is: one short line under the header */
 .intro{display:flex;gap:10px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-left:5px solid var(--grain);border-radius:12px;padding:9px 13px;margin:0 0 12px;font-size:14px;box-shadow:0 1px 6px rgba(60,80,30,.07)}
 .intro .ii{font-size:20px;line-height:1.2}
@@ -196,12 +197,26 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   .top{gap:8px 10px}.top img{width:38px;height:38px}h1{font-size:22px}
   .top .sp{flex-basis:100%;height:0}
   .top .hbtn{flex:1 1 calc(50% - 5px);text-align:center;padding:7px 8px}
-  #tabs{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
-  #tabs button{grid-template-columns:auto 1fr;column-gap:7px;padding:7px 8px;min-height:0;align-items:center}
-  #tabs .ic{grid-row:1/3;width:28px;height:28px;font-size:16px;border-radius:8px}
-  #tabs .tt{font-size:13.5px;line-height:1.05}
-  #tabs .tt .hi{display:block;margin:1px 0 0;font-size:11.5px}
+  /* Phone: the 4 green boxes become a tab bar fixed at the bottom, like phone apps */
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;margin:0;padding:5px max(5px,env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(5px,env(safe-area-inset-left));background:linear-gradient(180deg,#2e6320,#173a0e);border-top:2px solid var(--grain);box-shadow:0 -4px 16px rgba(20,45,10,.3)}
+  #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;text-align:center;padding:4px 2px 3px;min-height:56px;border:0;border-radius:10px;background:transparent;box-shadow:none;transition:background .12s}
+  #tabs button:hover,#tabs button:active{transform:none;box-shadow:none}
+  #tabs button:active{background:rgba(255,255,255,.08)}
+  #tabs button[aria-selected="true"]{background:rgba(255,255,255,.13);border:0;box-shadow:none}
+  #tabs button[aria-selected="true"]::before{content:"";position:absolute;top:-5px;left:22%;right:22%;height:3px;border-radius:0 0 4px 4px;background:var(--grain)}
+  #tabs .ic{width:34px;height:26px;font-size:17px;border-radius:9px;background:transparent}
+  #tabs button[aria-selected="true"] .ic{background:var(--grain)}
+  #tabs .tt{font-size:12px;line-height:1.05;letter-spacing:.03em;align-self:center;color:rgba(255,255,255,.92)}
+  #tabs .tt .lg{display:none}
+  #tabs .tt .hi{display:block;margin:2px 0 0;font-size:10.5px;color:rgba(255,255,255,.72)}
+  #tabs button[aria-selected="true"] .tt{color:var(--grain-2)}
+  #tabs button[aria-selected="true"] .tt .hi{color:#fff}
   #tabs .ds{display:none}
+  #tabs .n{top:-2px;right:calc(50% - 32px);min-width:20px;font-size:11px;padding:0 5px}
+  #tabs .dot{top:3px;left:calc(50% - 24px);right:auto}
+  main{padding-bottom:calc(86px + env(safe-area-inset-bottom))}
+  body.kb #tabs{display:none}
+  .on-d{display:none}.on-m{display:inline}
   .intro{font-size:13px;padding:7px 10px;margin-bottom:10px}
   .intro .hi{font-size:12.5px}
   .ftog{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 10px;padding:10px 12px;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;font-size:14px;text-align:left;cursor:pointer;box-shadow:0 1px 6px rgba(60,80,30,.07)}
@@ -215,10 +230,10 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   main{padding-left:8px;padding-right:8px}
   h1{font-size:19px}.co{font-size:11.5px}.asof{font-size:12px}
   .top .hbtn{font-size:13px;padding:8px 6px}
-  #tabs{gap:6px}
-  #tabs button{padding:6px 6px;column-gap:5px}
-  #tabs .ic{width:25px;height:25px;font-size:14px}
-  #tabs .tt{font-size:12.5px}
+  #tabs{gap:0;padding-left:max(3px,env(safe-area-inset-left));padding-right:max(3px,env(safe-area-inset-right))}
+  #tabs button{padding:4px 1px 3px}
+  #tabs .tt{font-size:11px;letter-spacing:.02em}
+  #tabs .tt .hi{font-size:10px}
 }
 @media (max-width:340px){
   .filters{grid-template-columns:1fr}
@@ -271,11 +286,11 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
 </header>
 
 <main>
-  <p class="intro"><span class="ii" aria-hidden="true">🌾</span><span><b>Admin Panel</b> - all paddy trips, society → warehouse. Tap a green box to open.
-    <span class="hi">समिति से गोदाम तक की सभी धान ट्रिप यहाँ हैं। देखने के लिए हरे बॉक्स पर टैप करें।</span></span></p>
+  <p class="intro"><span class="ii" aria-hidden="true">🌾</span><span><b>Admin Panel</b> - all paddy trips, society → warehouse. <span class="on-d">Tap a green box to open.</span><span class="on-m">Use the green tabs at the bottom.</span>
+    <span class="hi">समिति से गोदाम तक की सभी धान ट्रिप यहाँ हैं। <span class="on-d">देखने के लिए हरे बॉक्स पर टैप करें।</span><span class="on-m">नीचे के हरे टैब से खोलें।</span></span></span></p>
   <nav role="tablist" id="tabs" aria-label="Admin sections">
     <button role="tab" data-tab="dash"><span class="ic" aria-hidden="true">📊</span><span class="tt">Dashboard <span class="hi">(डैशबोर्ड)</span></span><span class="ds">Summary at a glance <span class="hi">(एक नज़र में सब)</span></span></button>
-    <button role="tab" data-tab="open"><span class="ic" aria-hidden="true">🚚</span><span class="tt">Running Vehicles <span class="hi">(चालू गाड़ी)</span></span><span class="ds">On the road now <span class="hi">(अभी रास्ते में)</span></span><span class="n" id="openN"></span><span class="dot" id="openDot" hidden></span></button>
+    <button role="tab" data-tab="open"><span class="ic" aria-hidden="true">🚚</span><span class="tt">Running <span class="lg">Vehicles </span><span class="hi">(चालू गाड़ी)</span></span><span class="ds">On the road now <span class="hi">(अभी रास्ते में)</span></span><span class="n" id="openN"></span><span class="dot" id="openDot" hidden></span></button>
     <button role="tab" data-tab="all"><span class="ic" aria-hidden="true">📋</span><span class="tt">All Trips <span class="hi">(सभी ट्रिप)</span></span><span class="ds">Full list, search, delete <span class="hi">(पूरी सूची)</span></span></button>
     <button role="tab" data-tab="report"><span class="ic" aria-hidden="true">📈</span><span class="tt">Report <span class="hi">(रिपोर्ट)</span></span><span class="ds">Totals by society, warehouse, day <span class="hi">(कुल हिसाब)</span></span></button>
   </nav>
@@ -850,6 +865,9 @@ $('#csvRep').addEventListener('click', function () {
 });
 $('#refresh').addEventListener('click', function () { load(true); });
 $('#logout').addEventListener('click', function () { PIN = ''; LS.del('dd_admin_pin'); LS.del('dd_admin_data'); DATA = null; showGate(''); });
+// phone: hide the bottom tab bar while typing, so it does not sit on top of the keyboard
+document.addEventListener('focusin', function (e) { var t = e.target; if (t.matches && t.matches('input:not([type=checkbox]):not([type=radio]),textarea')) document.body.classList.add('kb'); });
+document.addEventListener('focusout', function () { document.body.classList.remove('kb'); });
 
 // tooltip
 var tip = $('#tip');

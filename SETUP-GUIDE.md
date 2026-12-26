@@ -112,7 +112,7 @@ nahi gayi, use badal bhi sakte ho.
 
 ## Admin panel kaise padhein
 
-- **4 hare box:** Dashboard (सारांश), Running Vehicles (चालू गाड़ी, upar ginti), All Trips (सभी ट्रिप), Report (रिपोर्ट).
+- **4 hare box:** Dashboard (सारांश), Running Vehicles (चालू गाड़ी, upar ginti), All Trips (सभी ट्रिप), Report (रिपोर्ट). Computer par ye upar dikhte hain; phone par neeche tab bar ki tarah (jaise mobile apps me), aur kuch type karte waqt bar chhup jaata hai.
   Jo box khula hai uska kinara peela hota hai. Phone par box 2 x 2 me aate hain.
 - **Upar filter:** (phone par "🔍 Filters" button dabane par khulte hain; button par likha rehta hai kya chuna hai) Days (aaj / kal / 7 din …), District (जिला), Society (समिति), Warehouse (गोदाम), Entered By aur Search.
   District chunoge to Society aur Warehouse ki list me sirf usi jile ke naam aayenge. Warehouse chunoge to Society me
