@@ -140,6 +140,18 @@ button.item{cursor:pointer}
 .item .wts{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:13px;color:#3c4733}
 .item .wts b{font-size:14.5px;color:var(--ink)}
 .item .wts .short b{color:var(--bad)}.item .wts .extra b{color:#1f4f8f}.item .wts .same b{color:var(--ok)}
+.mhead small{display:block;font-weight:500;font-size:12px;color:var(--muted);margin-top:1px}
+/* completed trips: small, view-only cards */
+.item.sm{padding:7px 11px;gap:2px;border-radius:11px}
+.item.sm .veh{font-size:14.5px}
+.item.sm .tno{font-size:11.5px;padding:0 6px}
+.item.sm .st{font-size:11px;padding:1px 7px}
+.item.sm .sub{font-size:12.5px;line-height:1.3}
+.item.sm .wts{font-size:12px;gap:2px 10px}
+.item.sm .wts b{font-size:13px}
+.item.sm .wts .when{color:var(--muted);margin-left:auto}
+.item.sm .acts button{padding:4px 10px;font-size:12px}
+@media (min-width:900px){#mineList{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}}
 .empty{background:var(--straw);border-radius:14px;padding:22px;text-align:center;color:var(--muted);border:1px dashed #d4ccaa}
 
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;width:min(94vw,520px);pointer-events:none}
@@ -188,7 +200,7 @@ main{max-width:var(--w)}
   <nav class="tabs" role="tablist">
     <button role="tab" data-tab="new" aria-selected="true">➕ New Trip <small class="hi">(नई ट्रिप)</small></button>
     <button role="tab" data-tab="open" aria-selected="false">🚚 Running <small class="hi">(चालू)</small> <span class="n" id="openN"></span></button>
-    <button role="tab" data-tab="mine" aria-selected="false">📋 My Entries <small class="hi">(मेरी एंट्री)</small> <span class="n" id="mineN"></span></button>
+    <button role="tab" data-tab="mine" aria-selected="false">✅ Completed <small class="hi">(पूरी ट्रिप)</small> <span class="n" id="mineN"></span></button>
   </nav>
 
   <div id="banners"></div>
@@ -750,6 +762,10 @@ function openUpdate(row, fromLocal) {
   // row: [sheetRow, ...values]
   var vals = {};
   META.keys.forEach(function (k, i) { vals[k] = row[i + 1]; });
+  if (F.unqty && String(vals[F.unqty.k] == null ? '' : vals[F.unqty.k]).trim()) {
+    toast('🔒 Trip completed - locked. Only admin can change it (ट्रिप पूरी - लॉक है, सिर्फ एडमिन बदल सकते हैं)', 'bad');
+    return;
+  }
   var trip = F.trip ? String(vals[F.trip.k] || '') : '';
   var veh = F.veh ? normVeh(vals[F.veh.k]) : '';
   MODE = { kind: 'update', row: row[0], tripNo: trip, veh: veh, orig: {}, local: fromLocal || null };
@@ -943,6 +959,14 @@ $('#form').addEventListener('submit', function (ev) {
     bad[0].el.focus();
     return;
   }
+  // Parchi WT entered now: the trip becomes completed and locked. Ask once, and fill end date / time / status if empty.
+  if (MODE.kind === 'update' && F.unqty && getVal(F.unqty) && !MODE.orig[F.unqty.k]) {
+    if (!confirm('Parchi WT ' + getVal(F.unqty) + ': after saving, this trip is completed and LOCKED. Only admin can change it. Save?\n(सेव के बाद ट्रिप पूरी और लॉक हो जाएगी, सिर्फ एडमिन बदल सकते हैं। सेव करें?)')) return;
+    if (F.edate && !F.edate.formula && !getVal(F.edate)) setVal(F.edate, today());
+    if (F.etime && !F.etime.formula && !getVal(F.etime)) setVal(F.etime, nowTime());
+    if (F.tstat && !F.tstat.formula && !DONE_RE.test(getVal(F.tstat))) { var co = pickOpt(F.tstat, /COMPLET|DONE|पूर्ण|CLOSE|FINISH/i); setVal(F.tstat, co || 'COMPLETED'); }
+    calcUnload();
+  }
   var data = snapshot(), by = F.by ? getVal(F.by) : '', veh = F.veh ? getVal(F.veh) : '';
   if (by) LS.set('dd_by', by);
 
@@ -970,7 +994,7 @@ $('#form').addEventListener('submit', function (ev) {
     var diff = {};
     Object.keys(data).forEach(function (k) { if (data[k] !== (MODE.orig[k] || '')) diff[k] = data[k]; });
     if (!Object.keys(diff).length) { toast('Nothing changed (कुछ नहीं बदला)'); return; }
-    // snap: the whole trip as it is now, so My Entries can show it after it leaves the running list (only diff goes to the sheet)
+    // snap: the whole trip as it is now, so the Completed tab can show it after it leaves the running list (only diff goes to the sheet)
     ENTRIES.push({ id: uid(), kind: 'update', data: diff, snap: data, tripNo: MODE.tripNo, row: MODE.row, veh: veh || MODE.veh, by: by, at: Date.now(), era: LS.get('dd_reset_seen', 0), status: 'pending', tries: 0, ver: 1 });
     saveEntries();
     patchOpen(MODE.tripNo, MODE.row, diff);
@@ -1039,7 +1063,7 @@ function flush(force) {
   if (flushing || !API) return Promise.resolve();
   flushing = true;
   clearTimeout(flushTimer);
-  var list = ENTRIES.filter(function (e) { return e.status !== 'sent' && (force || !e.next || Date.now() >= e.next); });
+  var list = ENTRIES.filter(function (e) { return e.status !== 'sent' && !e.locked && (force || !e.next || Date.now() >= e.next); });
   var i = 0, stop = false;
   function next() {
     if (stop || i >= list.length) return Promise.resolve();
@@ -1062,6 +1086,7 @@ function flush(force) {
         e.next = Date.now() + BACKOFF[Math.min(e.tries - 1, BACKOFF.length - 1)] * 1000;
         e.err = (res && res.error) || 'Error';
         e.status = res && res.network ? 'pending' : 'error';
+        if (res && res.locked) { e.locked = true; e.next = 0; refreshSoon(); }   // trip completed in the sheet: only admin can change it
         if (res && res.network) stop = true;
       }
       saveEntries(); renderAll();
@@ -1072,7 +1097,7 @@ function flush(force) {
 }
 function scheduleFlush() {
   clearTimeout(flushTimer);
-  var pend = ENTRIES.filter(function (e) { return e.status !== 'sent'; });
+  var pend = ENTRIES.filter(function (e) { return e.status !== 'sent' && !e.locked; });
   if (!pend.length || !API) return;
   var nxt = Math.min.apply(null, pend.map(function (e) { return e.next || 0; }));
   flushTimer = setTimeout(function () { flush(false); }, Math.max(3000, nxt - Date.now()));
@@ -1096,7 +1121,7 @@ function onSent(e) {
 function beaconAll() {
   if (!API || !navigator.sendBeacon) return;
   ENTRIES.forEach(function (e) {
-    if (e.status === 'sent' || e.sending) return;
+    if (e.status === 'sent' || e.sending || e.locked) return;
     try { navigator.sendBeacon(API, new Blob([JSON.stringify({ action: e.kind, id: e.id, data: e.data, tripNo: e.tripNo || '', row: e.row || 0, vehicle: e.veh, by: e.by, at: e.at })], { type: 'text/plain;charset=utf-8' })); } catch (x) {}
   });
 }
@@ -1145,6 +1170,7 @@ function openRows() {
   var pendUpd = {};
   ENTRIES.forEach(function (e) { if (e.kind === 'update' && e.status !== 'sent') pendUpd[e.tripNo || ('#' + e.row)] = 1; });
   ((INIT && INIT.open) || []).forEach(function (r) {
+    if (F.unqty && col(F.unqty, r)) return;   // Parchi WT filled = completed and locked: not a running trip
     var trip = col(F.trip, r);
     out.push({ key: 'r' + r[0], row: r, veh: normVeh(col(F.veh, r)), trip: trip, drv: col(F.dname, r), from: col(F.from, r), to: col(F.to, r), sd: col(F.sdate, r), st: col(F.stime, r), stat: col(F.tstat, r), pend: !!pendUpd[trip || ('#' + r[0])] });
   });
@@ -1198,7 +1224,7 @@ function patchOpen(tripNo, row, diff) {
     var match = (tripNo && F.trip && r[F.trip.i + 1] === tripNo) || (!tripNo && r[0] === row);
     if (!match) return true;
     META.keys.forEach(function (k, i) { if (Object.prototype.hasOwnProperty.call(diff, k)) r[i + 1] = diff[k]; });
-    var done = (F.edate && r[F.edate.i + 1]) || (F.tstat && DONE_RE.test(r[F.tstat.i + 1] || ''));
+    var done = (F.unqty && String(r[F.unqty.i + 1] || '').trim()) || (F.edate && r[F.edate.i + 1]) || (F.tstat && DONE_RE.test(r[F.tstat.i + 1] || ''));
     return !done;
   });
   LS.set('dd_init', INIT);
@@ -1220,7 +1246,7 @@ function mineTrips() {
     var key = e.tripNo ? 't' + e.tripNo : e.row ? 'r' + e.row : 'e' + e.id;
     var g = map[key];
     if (!g) { g = map[key] = { key: key, data: {}, list: [], row: 0, tripNo: '', pre: '', veh: '', by: '', at: 0 }; out.push(g); }
-    Object.assign(g.data, e.kind === 'update' && e.snap ? e.snap : {}, e.data || {});
+    if (!e.locked) Object.assign(g.data, e.kind === 'update' && e.snap ? e.snap : {}, e.data || {});   // refused by the sheet: not shown as the trip's data
     g.list.push(e);
     g.row = e.row || g.row; g.tripNo = e.tripNo || g.tripNo; g.pre = g.pre || e.pre || '';
     g.veh = e.veh || g.veh; g.by = e.by || g.by; g.at = Math.max(g.at, e.at || 0);
@@ -1237,6 +1263,8 @@ function errLine(e) { return e && e.err && e.status !== 'sent' ? '<div class="me
 function fixActs(e) {
   var a = '';
   if (!e || e.sending || e.status === 'sent') return a;
+  // the sheet refused it because the trip is completed (locked): it can only be removed from this phone
+  if (e.locked) return '<button type="button" data-del="' + e.id + '">🗑 Delete (हटाएँ)</button>';
   if (e.kind === 'add') a += '<button type="button" data-edit="' + e.id + '">✎ Edit (बदलें)</button>';
   a += '<button type="button" data-retry="' + e.id + '">⇪ Send now (अभी भेजें)</button>';
   if (e.status === 'error') a += '<button type="button" data-del="' + e.id + '">🗑 Delete (हटाएँ)</button>';
@@ -1259,13 +1287,14 @@ function doneCard(g) {
   var dn = parseFloat(df), cls = !isFinite(dn) ? '' : dn > 0 ? 'short' : dn < 0 ? 'extra' : 'same';
   var from = cell(d, F.from), to = cell(d, F.to), tno = g.tripNo || g.pre;
   var ed = cell(d, F.edate), et = cell(d, F.etime);
-  var wts = (q ? '<span>Loading (लोडिंग) <b>' + esc(q) + '</b></span>' : '') + '<span>Unloading (उतराई) <b>' + esc(u || '-') + '</b></span>' +
-    (df !== '' ? '<span class="' + cls + '">Diff (अंतर) <b>' + esc(df) + '</b>' + (cls === 'short' ? ' ⚠' : cls === 'same' ? ' ✔' : '') + '</span>' : '');
-  var acts = g.act ? fixActs(g.act) : (g.tripNo || g.row ? '<button type="button" data-upd="' + esc(g.key) + '">✎ Update (अपडेट)</button>' : '');
-  return '<div class="item done"><div class="h"><span class="veh">' + esc(g.veh || '-') + '</span>' + (tno ? '<span class="tno">' + esc(tno) + '</span>' : '') + '<span class="st ' + g.st + '">' + (g.st === 'sent' ? '✔ Completed (पूरी)' : ST_LABEL[g.st]) + '</span></div>' +
+  var wts = (q ? '<span>Load <b>' + esc(q) + '</b></span>' : '') + '<span>Unload <b>' + esc(u || '-') + '</b></span>' +
+    (df !== '' ? '<span class="' + cls + '">Diff <b>' + esc(df) + '</b>' + (cls === 'short' ? ' ⚠' : cls === 'same' ? ' ✔' : '') + '</span>' : '') +
+    '<span class="when">🏁 ' + (ed ? esc(fmtDate(ed).slice(0, 5)) + (et ? ' ' + esc(et) : '') : fmtWhen(g.at)) + '</span>';
+  // completed = locked: view only, no edit button (only admin can change it)
+  var acts = g.act ? fixActs(g.act) : '';
+  return '<div class="item done sm"><div class="h"><span class="veh">' + esc(g.veh || '-') + '</span>' + (tno ? '<span class="tno">' + esc(tno) + '</span>' : '') + '<span class="st ' + g.st + '">' + (g.st === 'sent' ? '🔒 Completed (पूरी)' : ST_LABEL[g.st]) + '</span></div>' +
     (from || to ? '<div class="sub">' + esc(from || '?') + ' → ' + esc(to || '?') + '</div>' : '') +
-    (F.unqty ? '<div class="wts">' + wts + '</div>' : '') +
-    '<div class="meta">🏁 ' + (ed ? esc(fmtDate(ed)) + (et ? ' ' + esc(et) : '') : fmtWhen(g.at)) + (g.by ? ' · ' + esc(g.by) : '') + '</div>' + errLine(g.act) +
+    '<div class="wts">' + wts + '</div>' + errLine(g.act) +
     (acts ? '<div class="acts">' + acts + '</div>' : '') + '</div>';
 }
 function renderMine() {
@@ -1274,10 +1303,11 @@ function renderMine() {
   var wait = [];
   trips.forEach(function (g) { if (!g.done) g.list.forEach(function (e) { if (e.status !== 'sent') wait.push(e); }); });
   wait.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
-  $('#sendNow').parentNode.hidden = !ENTRIES.some(function (e) { return e.status !== 'sent'; });
+  $('#sendNow').parentNode.hidden = !ENTRIES.some(function (e) { return e.status !== 'sent' && !e.locked; });
   var h = '';
   if (wait.length) h += '<div class="mhead">⏳ Not in sheet yet <span class="hi">(अभी शीट में नहीं गई)</span> · ' + wait.length + '</div>' + wait.map(waitCard).join('');
-  h += '<div class="mhead">✅ Completed trips <span class="hi">(पूरी हुई ट्रिप)</span>' + (done.length ? ' · ' + done.length : '') + '</div>';
+  h += '<div class="mhead">✅ Completed trips <span class="hi">(पूरी हुई ट्रिप)</span>' + (done.length ? ' · ' + done.length : '') +
+    '<small>🔒 Locked - to change, ask the admin <span class="hi">(लॉक है, बदलना हो तो एडमिन से कहें)</span></small></div>';
   h += done.length ? done.map(doneCard).join('') : '<div class="empty">No completed trips yet <span class="hi">(अभी कोई पूरी ट्रिप नहीं)</span><br><small>A trip shows here after its Parchi WT for unloading is entered <span class="hi">(उतराई पर्ची वजन भरने के बाद ट्रिप यहाँ दिखेगी)</span></small></div>';
   box.innerHTML = h;
 }
@@ -1285,17 +1315,6 @@ function headerOf(k) { var f = FIELDS.filter(function (x) { return x.k === k; })
 $('#mineList').addEventListener('click', function (ev) {
   var b = ev.target.closest('button');
   if (!b) return;
-  if (b.hasAttribute('data-upd')) {
-    // completed trip: open it with everything this phone knows about it
-    var g = mineTrips().filter(function (x) { return x.key === b.getAttribute('data-upd'); })[0];
-    if (!g) return;
-    var srv = ((INIT && INIT.open) || []).filter(function (r) { return F.trip && g.tripNo && r[F.trip.i + 1] === g.tripNo; })[0];
-    if (srv) { openUpdate(srv); return; }
-    var row = [g.row]; META.keys.forEach(function (k) { row.push(g.data[k] == null ? '' : g.data[k]); });
-    if (F.trip) row[F.trip.i + 1] = g.tripNo;
-    openUpdate(row);
-    return;
-  }
   var id = b.getAttribute('data-edit') || b.getAttribute('data-retry') || b.getAttribute('data-del');
   var e = ENTRIES.filter(function (x) { return x.id === id; })[0];
   if (!e) return;
@@ -1305,7 +1324,7 @@ $('#mineList').addEventListener('click', function (ev) {
 });
 $('#sendNow').addEventListener('click', function () {
   if (!API) { toast('Setup pending - add the URL in config.js (सेटअप बाकी)', 'bad'); return; }
-  ENTRIES.forEach(function (e) { if (e.status !== 'sent') { e.next = 0; if (e.status === 'error') e.status = 'pending'; } });
+  ENTRIES.forEach(function (e) { if (e.status !== 'sent' && !e.locked) { e.next = 0; if (e.status === 'error') e.status = 'pending'; } });
   flush(true);
 });
 

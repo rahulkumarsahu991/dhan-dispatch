@@ -8,7 +8,7 @@ hai aur net milte hi apne aap sheet me chali jaati hai.
 
 | File | Kaam |
 |---|---|
-| `index.html` | Entry wala page (phone, tablet, computer sab par apne aap adjust). 3 tab: New Trip, Running, My Entries |
+| `index.html` | Entry wala page (phone, tablet, computer sab par apne aap adjust). 3 tab: New Trip, Running, Completed |
 | `admin.html` | Admin panel (PIN se khulta hai): Dashboard, Running Vehicles, All Trips, Report |
 | `config.js` | Yahan Apps Script ka URL daalna hai (ek line) |
 | `apps-script/Code.gs` | Google Sheet ke andar lagne wala code (server) |
@@ -93,7 +93,7 @@ Play Store ki zaroorat nahi. App icon se seedha khulega, aur net na ho tab bhi k
 2. Enter By me apna naam chuno (agli baar yaad rehta hai).
 3. Gate pass, Quantity, jila, kahan se, kahan tak, hamal toli bharo. Quantity daalte hi **Bags (Quantity × 2.5)** aur
    **MT (Quantity ÷ 10)** apne aap bhar jaate hain. Trip start date/time pehle se bhara hota hai.
-4. **✔ SAVE** dabao. "My Entries" tab par number dikhe to matlab entry abhi phone me hai, net aate hi jayegi.
+4. **✔ SAVE** dabao. "Completed" tab ke upar "Not in sheet yet" me number dikhe to matlab entry abhi phone me hai, net aate hi jayegi.
 
 Page refresh karne (ya app band karke kholne) par New Trip ka form khaali milta hai. Adhoora bhara form wapas nahi aata,
 sirf "Enter By" ka naam yaad rehta hai. Jo trip SAVE ho chuki hai wo kabhi nahi mitti.
@@ -106,10 +106,13 @@ sirf "Enter By" ka naam yaad rehta hai. Jo trip SAVE ho chuki hai wo kabhi nahi 
    Neeche laal box me kami (shortage) %, MT aur bori me dikhti hai; hara box = koi antar nahi.
 3. **✔ Trip Completed** dabao (end date, time aur status bhar jaata hai), hamali payment badlo.
 4. **✔ UPDATE** dabao. Sirf badle hue box sheet me jaate hain.
+   Parchi WT pehli baar bhara hai to app ek baar poochta hai: "save ke baad trip lock ho jayegi". OK dabao.
+   End date / time / status khaali hon to apne aap bhar jaate hain.
 
-**My Entries** tab: sirf **puri hui trip** (jinka Parchi WT for Unloading bhar diya gaya) dikhti hain.
-Har trip ek card me: gaadi, trip number, From → To, Loading, Unloading aur Diff (अंतर). Galti ho to
-"✎ Update" se theek kar sakte ho. Chalti trip "Running" tab me hi rehti hain.
+**✅ Completed** tab: sirf **puri hui trip** (jinka Parchi WT for Unloading bhar diya gaya), chhote card me:
+gaadi, trip number, From → To, Loading, Unloading, Diff (अंतर) aur khatam hone ka samay.
+**🔒 Puri hui trip lock ho jaati hai:** entry app se na badal sakte, na Running me dikhti. Galti ho to **admin**
+panel me "✎ Edit" se theek hoti hai. Ye list sirf **is phone** se puri ki gayi trip dikhati hai; sab trip admin panel me hain.
 Jo entry net na hone se abhi sheet me nahi gayi (⏳ Waiting / ⚠ Error), woh upar "Not in sheet yet"
 me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte ho.
 
@@ -129,6 +132,11 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
   tarikh-samay, gaadi, From → To, Loading, Unloading, **Difference** (kami ho to laal ⚠ aur %), trip me laga samay,
   driver, hamali bhugtan. Upar kul Loading / Unloading / Difference. Din ka filter yahan **trip khatam hone ki tarikh**
   se chalta hai (aaj = aaj puri hui trip). Naya sabse upar. CSV download bhi.
+- **✎ Edit (admin):** Running, Completed aur All Trips me har trip ke aage **✎ Edit** button. Form me sheet ke saare box
+  aate hain; badla hua box peela ho jaata hai aur **sirf badle box** sheet me jaate hain. Gaadi number, trip number,
+  Sr No. aur sheet formula wale box nahi badalte. Parchi WT / Quantity badloge to Bags, MT aur Difference apne aap.
+  Agar usi waqt kisi aur ne wahi box badal diya ho to save nahi hota, "Refresh karke phir karo" aata hai.
+  Is ke liye naya `Code.gs` deploy hona zaroori hai (neeche "Lock aur Admin Edit").
 - **Report tab:** Society, District, Warehouse, Vehicle, Driver … ke hisaab se total, aur CSV download.
 
 ## Unloading wajan (Parchi WT) - sheet ke column
@@ -231,8 +239,17 @@ version aata hai.
 | "Server se sahi jawab nahi aaya" | Deploy me "Who has access" **Anyone** rakho, naya version deploy karo |
 | "Tab nahi mila: DISPATCH SHEET" | Tab ka naam sheet me bilkul same hona chahiye (CONFIG me badal sakte ho) |
 | "Attendance sheet: ..." | Jis Google account se script deploy kiya, us account ke paas attendance sheet kholne ki permission honi chahiye |
-| Entry "⏳ Waiting" me ruki hai | Net check karo. My Entries → "Send now" |
+| Entry "⏳ Waiting" me ruki hai | Net check karo. Completed → "Send now" |
+| "Trip completed - locked" | Puri hui trip entry app se nahi badalti. Admin panel → ✎ Edit. Atki entry ko 🗑 Delete karo |
+| Admin Edit par "Server is old" | Naya `Code.gs` paste karke New version deploy karo |
 | Admin "Wrong PIN" | Code.gs me ADMIN_PIN dekho. 15 baar galat PIN par 10 minute ke liye band ho jaata hai |
+
+## Lock aur Admin Edit (naya Code.gs zaroori)
+
+Puri hui trip ka lock aur admin ka ✎ Edit server (Apps Script) me bhi hai. Iske liye `apps-script/Code.gs`
+ko Apps Script me paste karo → Save → **Deploy → Manage deployments → ✏️ Edit → Version: New version → Deploy**.
+Paste karte waqt apna asli `ADMIN_PIN` aur delete password wapas daalna mat bhoolna.
+Deploy na karo to bhi entry app me lock chalega, bas admin ka ✎ Edit "Server is old" bolega.
 
 ## Server message English me (jab time mile)
 

@@ -171,7 +171,7 @@ td.dshort{color:var(--bad);font-weight:700}td.dextra{color:#1f4f8f;font-weight:6
 @media (max-width:900px){.lr{grid-template-columns:100px 1fr}.lr-r,.lr-d{grid-column:2;white-space:normal}}
 @media (max-width:640px){header{padding:12px}main{padding:12px 12px 50px}.grid2{grid-template-columns:1fr}.tiles{grid-template-columns:1fr 1fr}.tiles.t10{grid-template-columns:1fr 1fr}.tile .v{font-size:24px}.filters{grid-template-columns:1fr 1fr}.f.grow{grid-column:1/-1}}
 /* Delete entry */
-td.dc{padding:4px 8px}
+td.dc{padding:4px 8px;white-space:nowrap}
 .delbtn{background:#fff;border:1px solid #e8b4ae;color:var(--bad);border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap}
 .delbtn:hover{background:#fdecea}
 .msg.good{border-left-color:var(--good)}
@@ -190,6 +190,23 @@ td.dc{padding:4px 8px}
 .danger{background:var(--bad);color:#fff;border:0;font-weight:600}
 .danger[disabled]{opacity:.65;cursor:wait}
 @media (max-width:640px){#delBox{align-items:flex-end;padding:8px}.mbtns button{flex:1}}
+/* Edit trip (admin only) */
+.edbtn{background:#fff;border:1px solid #b9d3a6;color:var(--leaf-dark);border-radius:7px;padding:5px 10px;font-size:13px;cursor:pointer;white-space:nowrap;font-weight:600}
+.edbtn:hover{background:#eef6e6}
+#editBox{position:fixed;inset:0;z-index:120;background:rgba(15,20,10,.55);display:flex;align-items:center;justify-content:center;padding:12px}
+#editBox .mbox{background:var(--solid);border-radius:14px;max-width:780px;width:100%;padding:18px;box-shadow:0 10px 40px rgba(0,0,0,.3);max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:12px;margin:0}
+#editBox h3{margin:0;font:700 22px var(--display);letter-spacing:.03em;text-transform:uppercase;color:var(--leaf-dark)}
+.edinfo{margin:0;font-size:15px}
+.edgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px 12px}
+.edgrid .f input,.edgrid .f select{padding:9px 10px;font-size:15px}
+.edgrid .f small{font-weight:400;color:var(--muted)}
+.edgrid .f.ro input{background:#f1ecd9;color:var(--muted)}
+.edgrid .f.chg input,.edgrid .f.chg select{border-color:var(--grain);box-shadow:0 0 0 2px rgba(224,180,58,.4);background:#fffbe6}
+.edgrid .f.key input{font-weight:700}
+#editBox .err{color:var(--bad);font-size:14px;min-height:1.2em;font-weight:600}
+.savebtn{background:var(--leaf-dark);color:#fff;border:0;font-weight:600}
+.savebtn[disabled]{opacity:.65;cursor:wait}
+@media (max-width:640px){#editBox{align-items:flex-end;padding:8px}.edgrid{grid-template-columns:1fr}}
 
 /* Screen size: big computer screens keep the page centred, phones get bigger tap areas */
 header{padding-left:max(20px,env(safe-area-inset-left),calc((100% - 1480px) / 2));padding-right:max(20px,env(safe-area-inset-right),calc((100% - 1480px) / 2))}
@@ -380,6 +397,17 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   </form>
 </div>
 
+<div id="editBox" hidden role="dialog" aria-modal="true" aria-labelledby="edTitle">
+  <form class="mbox" id="edForm" novalidate autocomplete="off">
+    <h3 id="edTitle">✎ Edit trip <span class="hi">(ट्रिप बदलें)</span></h3>
+    <p class="edinfo" id="edInfo"></p>
+    <p class="delnote">🔒 Completed trips are locked in the entry app - only admin can change them here. Only the boxes you change are saved <span class="hi">(एंट्री ऐप में पूरी ट्रिप लॉक है, यहाँ से सिर्फ एडमिन बदल सकते हैं। सिर्फ बदले हुए बॉक्स सेव होंगे)</span>.</p>
+    <div class="edgrid" id="edFields"></div>
+    <div class="err" id="edErr" role="status"></div>
+    <div class="mbtns"><button type="button" class="hbtn" id="edCancel">Cancel <span class="hi">(रद्द)</span></button><button type="submit" class="savebtn" id="edGo"></button></div>
+  </form>
+</div>
+
 <script src="config.js"></script>
 <script src="install.js"></script>
 <script>
@@ -520,6 +548,7 @@ function build() {
     // unloading: Parchi WT at the warehouse, Difference = loading Quantity - Parchi WT
     o.nunq = num(o.unqty);
     o.hasUn = o.nunq > 0;
+    if (o.hasUn) o.done = true;     // Parchi WT entered = trip completed (locked in the entry app)
     o.ndiff = o.hasUn && o.nqty ? o.nqty - o.nunq : 0;
     // completed trip = Parchi WT for unloading entered (sheet without that column: trip has an end date / done status)
     o.comp = !o.cancel && (C.unqty >= 0 ? o.hasUn : o.done);
@@ -787,18 +816,18 @@ function renderOpen() {
   $('#openBlink').innerHTML = blinkCtl();
   var H = function (en, h, cls) { return '<th' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(en) + hi(h) + '</th>'; };
   var hasV = C.vstat >= 0;
-  $('#openHead').innerHTML = '<tr>' + H('Delete', 'हटाएँ') + H('Running For', 'कब से') + H('Vehicle', 'गाड़ी') + H('Trip No.', 'ट्रिप') + H('Society - From', 'समिति') + H('Warehouse - To', 'गोदाम') + H('District', 'जिला') + H('Driver', 'ड्राइवर') + H('Phone', 'फोन') + H('Started', 'शुरू') + (hasV ? H('Vehicle Status', 'गाड़ी स्थिति') : '') + H('Entered By', 'एंट्री') + '</tr>';
+  $('#openHead').innerHTML = '<tr>' + H('Edit / Delete', 'बदलें / हटाएँ') + H('Running For', 'कब से') + H('Vehicle', 'गाड़ी') + H('Trip No.', 'ट्रिप') + H('Society - From', 'समिति') + H('Warehouse - To', 'गोदाम') + H('District', 'जिला') + H('Driver', 'ड्राइवर') + H('Phone', 'फोन') + H('Started', 'शुरू') + (hasV ? H('Vehicle Status', 'गाड़ी स्थिति') : '') + H('Entered By', 'एंट्री') + '</tr>';
   $('#openBody').innerHTML = L.length ? L.map(function (o) {
     return '<tr' + (isLate(o) ? ' class="blink"' : '') + '>' + delCell(o) + '<td class="num age">' + esc(hrsText(o.hrs)) + '</td><td><b>' + esc(o.veh) + '</b></td><td>' + esc(o.trip) + '</td><td>' + esc(o.from) + '</td><td>' + esc(o.to) + '</td><td>' + esc(o.loc) + '</td><td>' + esc(o.dname) + '</td><td>' + (o.dph ? '<a href="tel:' + esc(o.dph) + '">' + esc(o.dph) + '</a>' : '') + '</td><td class="num">' + esc(fmtD(toIso(o.sdate))) + ' ' + esc(o.stime) + '</td>' + (hasV ? '<td>' + esc(o.vstat ? optLabel(o.vstat) : '') + '</td>' : '') + '<td>' + esc(o.by) + '</td></tr>';
   }).join('') : '<tr><td colspan="13" class="empty">No running trips (कोई चालू ट्रिप नहीं) 🌾</td></tr>';
 }
-function delCell(o) { return '<td class="dc"><button class="delbtn" type="button" data-del="' + o.r + '" aria-label="Delete row ' + o.r + ' ' + esc(o.veh) + '">🗑 Delete</button></td>'; }
+function delCell(o) { return '<td class="dc"><button class="edbtn" type="button" data-edit="' + o.r + '" aria-label="Edit row ' + o.r + ' ' + esc(o.veh) + '">✎ Edit</button> <button class="delbtn" type="button" data-del="' + o.r + '" aria-label="Delete row ' + o.r + ' ' + esc(o.veh) + '">🗑 Delete</button></td>'; }
 
 function allList() { return filtered().sort(function (a, b) { return b.r - a.r; }); }
 function renderAllTrips() {
   var L = allList();
   $('#allCount').innerHTML = '<b>' + L.length + '</b> trips · ' + esc(rangeText() + filterText()) + ' · newest on top';
-  $('#allHead').innerHTML = '<tr><th>Delete' + hi('हटाएँ') + '</th><th>Row</th>' + DATA.headers.map(function (h, i) { return '<th>' + colHead(i) + '</th>'; }).join('') + '</tr>';
+  $('#allHead').innerHTML = '<tr><th>Edit / Delete' + hi('बदलें / हटाएँ') + '</th><th>Row</th>' + DATA.headers.map(function (h, i) { return '<th>' + colHead(i) + '</th>'; }).join('') + '</tr>';
   var dateCols = DATA.keys.map(function (k) { return /DATE|दिनांक|तारीख/.test(k); });
   $('#allBody').innerHTML = L.length ? L.slice(0, S.page).map(function (o) {
     return '<tr>' + delCell(o) + '<td class="num">' + o.r + '</td>' + o.v.map(function (v, i) {
@@ -845,8 +874,9 @@ function renderDone() {
   var L = doneList(), cols = doneCols();
   var q = sum(L, 'nqty'), u = sum(L, 'nunq'), d = sum(L, 'ndiff');
   $('#doneCount').innerHTML = '<b>' + L.length + '</b> completed trips <span class="hi">(पूरी ट्रिप)</span> · ' + esc(rangeText() + filterText()) + ' · by end date' +
-    (C.unqty >= 0 && L.length ? ' · Loading <b>' + nfmt(q) + '</b> · Unloading <b>' + nfmt(u) + '</b> · Difference <b' + (d > 0 ? ' style="color:var(--bad)"' : '') + '>' + nfmt(d) + '</b>' + (q ? ' (' + nfmt(Math.abs(d) * 100 / q) + '%)' : '') : '');
-  $('#doneHead').innerHTML = '<tr><th>Delete' + hi('हटाएँ') + '</th>' + cols.map(function (c) { return '<th' + (c[4] ? ' class="r"' : '') + '>' + esc(c[1]) + hi(c[2]) + '</th>'; }).join('') + '</tr>';
+    (C.unqty >= 0 && L.length ? ' · Loading <b>' + nfmt(q) + '</b> · Unloading <b>' + nfmt(u) + '</b> · Difference <b' + (d > 0 ? ' style="color:var(--bad)"' : '') + '>' + nfmt(d) + '</b>' + (q ? ' (' + nfmt(Math.abs(d) * 100 / q) + '%)' : '') : '') +
+    '<br><small>🔒 Locked in the entry app - to change a trip use ✎ Edit <span class="hi">(एंट्री ऐप में लॉक है, बदलने के लिए ✎ Edit दबाएँ)</span></small>';
+  $('#doneHead').innerHTML = '<tr><th>Edit / Delete' + hi('बदलें / हटाएँ') + '</th>' + cols.map(function (c) { return '<th' + (c[4] ? ' class="r"' : '') + '>' + esc(c[1]) + hi(c[2]) + '</th>'; }).join('') + '</tr>';
   $('#doneBody').innerHTML = L.length ? L.slice(0, S.page).map(function (o) {
     return '<tr>' + delCell(o) + cols.map(function (c) {
       var v = esc(c[3](o));
@@ -1002,6 +1032,114 @@ $('#delForm').addEventListener('submit', function (e) {
     if (r.moved) { closeDel(); setMsg('⚠ ' + err, true); load(true); return; }
     $('#delErr').textContent = '⚠ ' + err;
     if (r.badPass) { $('#delPass').value = ''; $('#delPass').focus(); }
+  });
+});
+
+/* ---------- edit a trip (completed trips are locked in the entry app; only admin changes them, PIN checked on the server) ---------- */
+var ED = null, edBusy = false, edFocus = null;
+var ED_BTN = '✔ Save changes <span class="hi">(बदलाव सेव करें)</span>';
+var ED_CALC = { bag: 1, mt: 1, unbag: 1, unmt: 1, diffc: 1 };          // worked out from Quantity / Parchi WT
+var ED_LIST = { from: 1, to: 1, loc: 1, hamal: 1, dname: 1, by: 1 };    // suggestions from earlier trips
+function colKind(i) { for (var k in C) if (C[k] === i) return k; return ''; }
+function rnd(n, d) { var p = Math.pow(10, d); return Math.round(n * p) / p; }
+function setEdBusy(b) { edBusy = b; $('#edGo').disabled = b; $('#edCancel').disabled = b; $('#edGo').innerHTML = b ? 'Saving… <span class="hi">(सेव हो रहा है)</span>' : ED_BTN; }
+function openEdit(r) {
+  if (loading) { setMsg('Please wait - data is refreshing, then try again (डेटा आ रहा है, थोड़ा रुकें)'); return; }
+  var o = rowByNum(r);
+  if (!o) return;
+  ED = { o: o, orig: {} };
+  var fc = DATA.formulaCols || [], opts = DATA.options || {}, lists = '';
+  var html = DATA.headers.map(function (h, i) {
+    var k = colKind(i), key = DATA.keys[i] || '', v = o.v[i] == null ? '' : String(o.v[i]);
+    var formula = fc.indexOf(i) >= 0, calc = !!ED_CALC[k];
+    var ro = formula || calc || k === 'sr' || k === 'trip' || k === 'veh';
+    var isDate = /DATE|दिनांक|तारीख/.test(key) && (v === '' || !!toIso(v));
+    var val = isDate ? toIso(v) : v;
+    ED.orig[i] = val;
+    var ctl, attr = ' id="ed' + i + '" data-i="' + i + '"';
+    var list = !ro && opts[i] && opts[i].length ? opts[i] : null;
+    if (list) {
+      if (v && list.indexOf(v) < 0) list = [v].concat(list);
+      ctl = '<select' + attr + '><option value=""></option>' + list.map(function (x) { return '<option value="' + esc(x) + '"' + (x === v ? ' selected' : '') + '>' + esc(optLabel(x)) + '</option>'; }).join('') + '</select>';
+    } else {
+      var dl = '';
+      if (!ro && ED_LIST[k]) { dl = ' list="edl' + i + '"'; lists += '<datalist id="edl' + i + '">' + uniq(ROWS.map(function (x) { return x[k]; })).slice(0, 400).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>'; }
+      ctl = '<input' + attr + ' type="' + (isDate && !ro ? 'date' : 'text') + '" value="' + esc(val) + '"' + dl + (ro ? ' readonly tabindex="-1"' : '') + (k === 'qty' || k === 'unqty' ? ' inputmode="decimal"' : '') + '>';
+    }
+    var tag = formula ? ' <small>(sheet formula)</small>' : calc ? ' <small>(auto)</small>' : ro ? ' <small>(fixed)</small>' : '';
+    return '<label class="f' + (ro ? ' ro' : '') + (k === 'unqty' || k === 'qty' ? ' key' : '') + '">' + '<span>' + colHead(i) + tag + '</span>' + ctl + '</label>';
+  }).join('');
+  $('#edFields').innerHTML = html + lists;
+  $('#edInfo').innerHTML = '<b>' + esc(o.veh) + '</b>' + (o.trip ? ' · ' + esc(o.trip) : '') + ' · ' + esc([o.from, o.to].filter(Boolean).join(' → ')) + ' · sheet row ' + o.r + (o.comp ? ' · <b style="color:var(--good)">✔ Completed (पूरी)</b>' : '');
+  $('#edErr').textContent = '';
+  setEdBusy(false);
+  edFocus = document.activeElement;
+  $('#editBox').hidden = false;
+  $('#editBox .mbox').scrollTop = 0;
+  var first = C.unqty >= 0 ? $('#ed' + C.unqty) : null;
+  setTimeout(function () { if (first && !first.readOnly) first.focus({ preventScroll: true }); }, 50);
+}
+function closeEdit() {
+  if (edBusy) return;
+  $('#editBox').hidden = true; ED = null;
+  if (edFocus && document.body.contains(edFocus)) try { edFocus.focus(); } catch (e) {}
+}
+function edMark(el) { var i = +el.getAttribute('data-i'); el.closest('label').classList.toggle('chg', el.value.trim() !== String(ED.orig[i]).trim()); }
+// same rules as the entry app: Bags = Qty x 2.5, MT = Qty / 10, unloading the same from Parchi WT, Difference = Qty - Parchi WT
+function edCalc() {
+  var el = function (k) { return C[k] >= 0 ? $('#ed' + C[k]) : null; };
+  var set = function (k, v) { var e = el(k); if (e && (DATA.formulaCols || []).indexOf(C[k]) < 0) { e.value = v; edMark(e); } };
+  var q = parseFloat((el('qty') || {}).value), u = parseFloat((el('unqty') || {}).value);
+  var okQ = isFinite(q) && q > 0, okU = isFinite(u) && u > 0;
+  set('bag', okQ ? String(rnd(q * 2.5, 2)) : ''); set('mt', okQ ? String(rnd(q / 10, 3)) : '');
+  set('unbag', okU ? String(rnd(u * 2.5, 2)) : ''); set('unmt', okU ? String(rnd(u / 10, 3)) : '');
+  set('diffc', okU && okQ ? String(rnd(q - u, 3)) : '');
+}
+$('#edFields').addEventListener('input', function (e) {
+  var el = e.target.closest('[data-i]');
+  if (!el || !ED) return;
+  edMark(el);
+  var k = colKind(+el.getAttribute('data-i'));
+  if (k === 'qty' || k === 'unqty') edCalc();
+});
+$('#edFields').addEventListener('change', function (e) { var el = e.target.closest('[data-i]'); if (el && ED) edMark(el); });
+document.addEventListener('click', function (e) { var b = e.target.closest('[data-edit]'); if (b) openEdit(+b.getAttribute('data-edit')); });
+$('#edCancel').addEventListener('click', closeEdit);
+$('#editBox').addEventListener('click', function (e) { if (e.target === this) closeEdit(); });
+document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('#editBox').hidden) closeEdit(); });
+$('#edForm').addEventListener('submit', function (e) {
+  e.preventDefault();
+  if (!ED || edBusy) return;
+  var o = ED.o, data = {}, seen = {}, names = [], bad = '';
+  var fc = DATA.formulaCols || [];
+  document.querySelectorAll('#edFields [data-i]').forEach(function (el) {
+    var i = +el.getAttribute('data-i'), k = colKind(i);
+    if (fc.indexOf(i) >= 0 || k === 'sr' || k === 'trip' || k === 'veh') return;
+    var nv = el.value.trim();
+    if (nv === String(ED.orig[i]).trim()) return;
+    if ((k === 'qty' || k === 'unqty') && nv && !/^\d+(\.\d+)?$/.test(nv)) bad = DATA.headers[i];
+    data[DATA.keys[i]] = nv;
+    seen[DATA.keys[i]] = o.v[i] == null ? '' : String(o.v[i]);
+    names.push(DATA.headers[i]);
+  });
+  if (bad) { $('#edErr').textContent = '⚠ Numbers only in ' + bad + ' (सिर्फ अंक)'; return; }
+  if (!names.length) { $('#edErr').textContent = 'Nothing changed (कुछ नहीं बदला)'; return; }
+  $('#edErr').textContent = '';
+  setEdBusy(true);
+  call({ action: 'adminEdit', pin: PIN, row: o.r, tripNo: o.trip, vehicle: o.veh, data: data, seen: seen }).then(function (r) {
+    setEdBusy(false);
+    if (r.ok) {
+      closeEdit();
+      var okMsg = '✔ Trip changed (ट्रिप बदल दी): ' + (o.trip || 'row ' + o.r) + ' · ' + o.veh + ' - ' + names.join(', ');
+      setMsg(okMsg, false, true);
+      load(false).then(function () { if (!document.querySelector('#msg .bad')) setMsg(okMsg, false, true); });
+      return;
+    }
+    var err = srvMsg(r.error) || 'Could not save (सेव नहीं हुआ)';
+    if (/Unknown action/i.test(r.error || '')) err = 'The Apps Script on the server is old - paste the new Code.gs and deploy a new version (Apps Script नया डिप्लॉय करें)';
+    if (r.badPin) { closeEdit(); PIN = ''; LS.del('dd_admin_pin'); showGate(err); return; }
+    if (r.moved) { closeEdit(); setMsg('⚠ ' + err, true); load(true).then(function () { setMsg('⚠ ' + err, true); }); return; }
+    $('#edErr').textContent = '⚠ ' + err;
   });
 });
 
