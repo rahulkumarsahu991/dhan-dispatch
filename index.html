@@ -484,12 +484,14 @@ function whFor(soc) {   // warehouses of this society, most used first
   for (var s in m) if (socKey(s) === k) return m[s];
   return [];
 }
-// suggestions: From = societies, To = warehouses (this society's first); then values used before in the sheet / this phone
+// suggestions: From = societies, To = warehouses (this society's first), only the names of the "SOSAYATI NAME" tab.
+// Old names typed in the sheet / on this phone (KAUWGONDI, Hindi...) come up only while that tab list is not there.
 function listFor(f) {
   var base = f.sp.role === 'from' ? (INIT && INIT.societies) || []
     : f.sp.role === 'to' ? whFor(F.from ? getVal(F.from) : '').concat((INIT && INIT.warehouses) || []) : [];
+  var tab = (f.sp.role === 'from' || f.sp.role === 'to') && base.length;
   var seen = {}, vals = [];
-  base.concat(META.suggest[f.i] || [], localVals(f.k)).forEach(function (v) { var u = socKey(v); if (v && !seen[u]) { seen[u] = 1; vals.push(v); } });
+  base.concat(tab ? [] : META.suggest[f.i] || [], tab ? [] : localVals(f.k)).forEach(function (v) { var u = socKey(v); if (v && !seen[u]) { seen[u] = 1; vals.push(v); } });
   return vals.slice(0, base.length ? 6000 : 400);
 }
 // society chosen: put its warehouse in To (only one) or show its warehouses to tap (two or more)
@@ -519,7 +521,7 @@ function localVals(key) {
   return out;
 }
 
-/* ---------- From / To box: type in English or Hindi, the sheet's Hindi names come up ("kuwagondi" -> कुआगोंदी) ---------- */
+/* ---------- From / To box: type in English or Hindi, the tab's names come up ("kuwagondi" -> Kuagondi, also a Hindi list) ---------- */
 var DEV_C = { 'क': 'k', 'ख': 'kh', 'ग': 'g', 'घ': 'gh', 'ङ': 'n', 'च': 'ch', 'छ': 'chh', 'ज': 'j', 'झ': 'jh', 'ञ': 'n', 'ट': 't', 'ठ': 'th', 'ड': 'd', 'ढ': 'dh', 'ण': 'n',
   'त': 't', 'थ': 'th', 'द': 'd', 'ध': 'dh', 'न': 'n', 'प': 'p', 'फ': 'ph', 'ब': 'b', 'भ': 'bh', 'म': 'm', 'य': 'y', 'र': 'r', 'ल': 'l', 'ळ': 'l', 'व': 'v', 'श': 'sh', 'ष': 'sh', 'स': 's', 'ह': 'h' };
 var DEV_NUK = { 'क': 'k', 'ख': 'kh', 'ग': 'g', 'ज': 'z', 'ड': 'r', 'ढ': 'rh', 'फ': 'f', 'य': 'y' };   // with the dot below (ड़ ...)
@@ -601,10 +603,12 @@ function sugMatch(q, vals) {   // names that fit what was typed, best first
   out.sort(function (a, b) { return a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; });
   return out.slice(0, 40).map(function (x) { return x[3]; });
 }
-function sugExact(q, vals) {   // the one Hindi sheet name that is exactly what was typed in English, else ''
+function sugExact(q, vals) {   // the one sheet name that is what was typed in English (kuwagondi = Kuagondi = कुआगोंदी), else ''
   var qk = looseWords(q).join(''), hits = [], seen = {};
   if (HAS_DEV.test(q) || qk.length < 3) return '';
-  vals.forEach(function (v) { if (HAS_DEV.test(v) && !seen[socKey(v)] && fuzz(qk, lkey(v)[0] || '')[1] === 0) { seen[socKey(v)] = 1; hits.push(v); } });
+  vals.forEach(function (v) { if (!seen[socKey(v)] && fuzz(qk, lkey(v)[0] || '')[1] === 0) { seen[socKey(v)] = 1; hits.push(v); } });
+  var same = hits.filter(function (v) { return socKey(v) === socKey(q); });   // typed a list name (any capitals): use the tab's spelling
+  if (same.length) return same[0];
   if (hits.length > 1) hits = hits.filter(function (v) { return lkey(v).said === qk; });   // kotagaon = कोटागांव, kotgaon = कोटगांव
   return hits.length === 1 ? hits[0] : '';
 }
@@ -670,11 +674,11 @@ function acSetup(f) {
   });
   box.addEventListener('mousedown', function (e) { e.preventDefault(); });   // keep the cursor in the box
   box.addEventListener('click', function (e) { var o = e.target.closest('[data-j]'); if (o) pick(+o.getAttribute('data-j')); });
-  // typed in English and left the box: put the sheet's Hindi name if exactly one fits
+  // typed and left the box: put the tab's own spelling if exactly one name fits (kuwagondi -> Kuagondi)
   el.addEventListener('change', function () {
     if (busy) return;
     var hit = sugExact(el.value, listFor(f));
-    if (!hit) return;
+    if (!hit || hit === el.value.trim()) return;
     setVal(f, hit); fire();
     if (!f.help.innerHTML) f.help.innerHTML = '<span class="g">✔ Name from the sheet (शीट वाला नाम)</span>';
   });

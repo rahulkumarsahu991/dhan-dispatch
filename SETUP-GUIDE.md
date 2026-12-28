@@ -212,13 +212,14 @@ Isse kya hota hai:
   (trip delete ho jaye tab bhi nahi). Purani DT00001 jaisi trips waisi hi rehti hain. Gaadi number ajeeb ho (jaise
   CG08BE0911 jaisa na ho) to DT wala number milta hai. Do gaadiyon ka code same bane (jaise BE0911 aur BE0955 dono BE09)
   to dono ki ginti ek saath chalti hai, number phir bhi kabhi double nahi hota. Sr No. bhi apne aap.
-- **From / To suggestion**: sheet ke tab **SOSAYATI NAME** se aate hain. Usme do column hain:
-  **उपार्जन केन्द्र (FROM)** = society aur **संग्रहण केन्द्र (TO)** = warehouse (ek line = ye society is warehouse me jaati hai).
+- **From / To suggestion**: sirf sheet ke tab **SOSAYATI NAME** ke naam aate hain (ab English me). Usme do column hain:
+  **Procurement Centre (FROM)** = society aur **Collection Centre (TO)** = warehouse (ek line = ye society is warehouse me jaati hai).
+  Dispatch sheet me pehle bhare purane naam (jaise KAUWGONDI ya Hindi naam) ab suggestion me nahi aate.
   "From" box me society chuno: uska ek hi warehouse ho to "To" apne aap bhar jaata hai; do ya zyada hon to neeche
   unki chip dikhti hai, tap karke chuno. Nayi society ya warehouse jodna ho to bas us tab me nayi line likh do.
-  From / To box me **English me bhi likh sakte ho**: "kuwagondi" likhoge to "कुआगोंदी" suggestion me aata hai
-  (spelling thodi alag ho to bhi, jaise fundabhatha / phundabhata). English me poora naam likh kar box chhodoge aur
-  sheet me ek hi naam milta ho, to wo apne aap Hindi wala naam ban jaata hai.
+  Spelling thodi alag ho to bhi naam milta hai: "kuwagondi" likhoge to "Kuagondi" aata hai (Hindi me likhoge to bhi).
+  Poora naam likh kar box chhodoge aur tab me ek hi naam milta ho, to wo apne aap tab wali spelling ban jaata hai.
+  Sheet me naam CAPITAL me jaata hai (jaise KUAGONDI), pehle jaisa.
   List 30 minute yaad rehti hai; turant chahiye to Apps Script me `clearCache` Run karo.
 
 - **Dropdown**: sheet me TRIP STATUS, VEHICLE STATUS ya HAMALI PAYMENT STATUS par dropdown
