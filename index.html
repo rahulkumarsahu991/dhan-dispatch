@@ -395,7 +395,9 @@ function fieldEl(f) {
   else if (sp.role === 'by') ctl = '<select id="' + id + '"></select><input id="' + id + 'x" class="other" placeholder="Type your name (अपना नाम लिखें)" hidden>';
   else if (sp.type === 'sel') ctl = '<select id="' + id + '"></select>';
   else if (sp.type === 'date' || sp.type === 'time') ctl = '<div class="row2"><input id="' + id + '" type="' + sp.type + '"><button type="button" class="now" data-now="' + id + '">' + (sp.type === 'date' ? 'Today<br>(आज)' : 'Now<br>(अभी)') + '</button></div>';
-  else if (sp.type === 'num' || sp.type === 'int') ctl = '<input id="' + id + '" type="text" inputmode="' + (sp.type === 'int' ? 'numeric' : 'decimal') + '" autocomplete="off"' + (sp.role === 'unqty' ? ' placeholder="Auto: Kg ÷ 100 (अपने आप)"' : '') + '>';
+  // Parchi WT (quintal) is filled only from the Kg box above it, like the other unloading boxes (still saved to the sheet)
+  else if (sp.role === 'unqty') ctl = '<input id="' + id + '" class="auto" readonly tabindex="-1" placeholder="Auto: Kg ÷ 100 (अपने आप)">';
+  else if (sp.type === 'num' || sp.type === 'int') ctl = '<input id="' + id + '" type="text" inputmode="' + (sp.type === 'int' ? 'numeric' : 'decimal') + '" autocomplete="off">';
   else if (sp.type === 'tel') ctl = '<input id="' + id + '" type="tel" inputmode="tel" autocomplete="off" maxlength="15">';
   else {
     var list = sp.role === 'veh' ? 'dl-veh' : sp.role === 'dname' ? 'dl-drv' : sp.role === 'did' ? 'dl-did' : 'dl' + f.i;
@@ -1077,9 +1079,10 @@ $('#finishTrip').addEventListener('click', function () {
   if (F.etime && !F.etime.formula) setVal(F.etime, nowTime());
   if (F.tstat) { var o = pickOpt(F.tstat, /COMPLET|DONE|पूर्ण|CLOSE|FINISH/i); setVal(F.tstat, o || 'COMPLETED'); }
   if (F.unqty && MODE.kind === 'update' && !getVal(F.unqty)) {
-    toast('End time filled. Now enter Parchi WT for unloading, then press UPDATE (उतराई पर्ची वजन भरें, फिर अपडेट दबाएँ)');
-    F.unqty.wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    setTimeout(function () { F.unqty.el.focus({ preventScroll: true }); }, 350);
+    var kgBox = KG || F.unqty;
+    toast('End time filled. Now enter the Parchi Net Weight in Kg, then press UPDATE (पर्ची का Net वजन किलो में भरें, फिर अपडेट दबाएँ)');
+    kgBox.wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    setTimeout(function () { kgBox.el.focus({ preventScroll: true }); }, 350);
   } else {
     toast('End date, time and status filled - now press UPDATE (अब अपडेट दबाएँ)');
     if (F.edate) F.edate.wrap.scrollIntoView({ block: 'center', behavior: 'smooth' });
