@@ -278,6 +278,20 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
 @media (min-width:641px) and (max-width:1000px){.tile .v{font-size:19px}.tiles.t10 .tile{padding:7px 9px}}
 @media (max-width:640px){.tiles,.tiles.t10{grid-template-columns:repeat(3,1fr);gap:6px}.tile{padding:6px 8px}.tile .l{font-size:11px}.tile .v{font-size:18px}.tile .s{font-size:10px}.tiles.t10 .tile:last-child{grid-column:1/-1}}
 @media (max-width:340px){.tiles,.tiles.t10{grid-template-columns:1fr 1fr}.tile .v{font-size:17px}}
+/* TO SHEET: Total / Entered / Pending */
+#toCard .tiles.t3{grid-template-columns:repeat(3,1fr);margin:6px 0 8px}
+.tile.good{border-top-color:var(--good)}
+.tile.warn{border-top-color:#c98a12}
+.tobar{display:flex;gap:2px;height:14px;border-radius:4px;overflow:hidden;background:var(--solid)}
+.tobar .seg{min-width:3px;height:100%}
+.tobar .seg:first-child{border-radius:4px 0 0 4px}.tobar .seg:last-child{border-radius:0 4px 4px 0}
+.tobar .seg:only-child{border-radius:4px}
+.tolg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--muted);margin-top:5px}
+.tolg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px;border:1px solid rgba(0,0,0,.12)}
+.tolg b{color:var(--ink)}
+td.tpend{color:#8a5d08;font-weight:700}
+#toCard .tw th{top:0}
+@media (max-width:640px){#toCard .tiles.t3{gap:6px}#toCard .row.between .hbtn{padding:6px 10px}}
 </style>
 </head>
 <body>
@@ -342,6 +356,7 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
   <section class="view" id="v-dash">
     <div class="card wide" id="longest"></div>
     <div class="tiles" id="tiles"></div>
+    <div class="card wide" id="toCard"></div>
     <div class="card wide">
       <div class="row between">
         <h3>Day-wise <span class="hi">(दिन के हिसाब से)</span></h3>
@@ -564,7 +579,108 @@ function build() {
   });
   OPEN = ROWS.filter(function (o) { return !o.done; });
   fillFilters();
+  buildTo();
 }
+
+/* ---------- TO SHEET: total / entered / pending (each TO SHEET gate pass matched with this sheet's gate pass) ---------- */
+var TOS = null;
+function gpKey(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function buildTo() {
+  TOS = null;
+  if (!DATA || !DATA.toRows) return;
+  var byGp = {};
+  ROWS.forEach(function (o) { var k = gpKey(o.gpno), p = byGp[k]; if (k && (!p || (p.cancel && !o.cancel))) byGp[k] = o; });
+  var seen = {}, list = [];
+  for (var i = DATA.toRows.length - 1; i >= 0; i--) {        // the newest line of a gate pass counts
+    var x = DATA.toRows[i] || [], k = gpKey(x[1]);
+    if (!k || seen[k]) continue;
+    seen[k] = 1;
+    var o = byGp[k] || null;
+    list.push({ veh: normVeh(x[0]), gp: x[1], to: x[2] || '', q: num(x[3]), date: toIso(x[4]), from: x[5] || '', dist: x[6] || '', toc: x[7] || '',
+      trip: o, st: !o ? 'pend' : o.cancel ? 'cancel' : o.comp ? 'comp' : 'run' });
+  }
+  list.reverse();
+  var inTo = {};
+  list.forEach(function (t) { inTo[gpKey(t.gp)] = 1; });
+  // gate passes in DISPATCH SHEET that the TO SHEET does not have (often a typing mistake in the gate pass number)
+  TOS = { list: list, extra: ROWS.filter(function (o) { var k = gpKey(o.gpno); return k && !inTo[k] && !o.cancel; }) };
+}
+var TO_ST = { pend: ['Pending', 'बाकी'], run: ['Running', 'चालू'], comp: ['Completed', 'पूरी'], cancel: ['Cancelled', 'रद्द'] };
+var TO_VIEWS = [['pend', 'Pending list', 'बाकी लिस्ट'], ['to', 'TO-wise', 'TO के हिसाब से'], ['veh', 'Vehicle-wise', 'गाड़ी'], ['date', 'Day-wise', 'दिन'], ['from', 'Society-wise', 'समिति'], ['extra', 'Not in TO SHEET', 'TO SHEET में नहीं']];
+function toList() {
+  var q = norm(S.q);
+  return TOS.list.filter(function (t) { return !q || [t.veh, t.gp, t.to, t.from, t.toc, t.dist].join(' ').toUpperCase().indexOf(q) >= 0; });
+}
+function qtl(n) { return nfmt(n) + ' qtl · ' + nfmt(n / 10) + ' MT'; }
+function renderTo() {
+  var box = $('#toCard');
+  var head = '<h3>📋 TO SHEET: Total · Entered · Pending <span class="hi">(कुल · एंट्री हुई · बाकी)</span></h3>';
+  if (!TOS) {
+    box.innerHTML = head + '<p class="note" style="margin:4px 0 0">' + esc(DATA.toWarn ? srvMsg(DATA.toWarn) : 'Needs the new Code.gs: paste it in Apps Script and deploy a New version (नया Code.gs डिप्लॉय करें)') + '</p>';
+    return;
+  }
+  var L = toList(), cnt = { pend: [], run: [], comp: [], cancel: [] };
+  L.forEach(function (t) { cnt[t.st].push(t); });
+  var qs = function (a) { return a.reduce(function (s, t) { return s + t.q; }, 0); };
+  var ent = L.length - cnt.pend.length, qEnt = qs(cnt.run) + qs(cnt.comp) + qs(cnt.cancel);
+  var pct = L.length ? Math.round(ent * 100 / L.length) : 0;
+  var tiles = [
+    ['Total', 'कुल', L.length, 'gate passes · ' + qtl(qs(L)), ''],
+    ['Entered', 'एंट्री हुई', ent, pct + '% · ' + qtl(qEnt), 'good'],
+    ['Pending', 'बाकी', cnt.pend.length, 'not entered yet · ' + qtl(qs(cnt.pend)), cnt.pend.length ? 'warn' : 'good']
+  ];
+  // one bar: completed | running | cancelled | pending, each part with its count (legend below says the same in words)
+  var parts = [['comp', '#2b5a1c'], ['run', '#e0b43a'], ['cancel', '#9a9a8c'], ['pend', '#ece3c2']].filter(function (p) { return cnt[p[0]].length; });
+  var bar = parts.map(function (p) {
+    var n = cnt[p[0]].length, nm = TO_ST[p[0]];
+    return '<span class="seg" tabindex="0" style="flex:' + n + ';background:' + p[1] + '" data-tip="' + esc(nm[0] + ' (' + nm[1] + '): ' + n + ' gate passes · ' + nfmt(qs(cnt[p[0]])) + ' qtl') + '"></span>';
+  }).join('');
+  var legend = parts.map(function (p) { var nm = TO_ST[p[0]]; return '<span><i style="background:' + p[1] + '"></i>' + nm[0] + hi(nm[1]) + ' <b class="num">' + cnt[p[0]].length + '</b></span>'; }).join('');
+  var v = S.toView || 'pend';
+  box.innerHTML = '<div class="row between">' + head + '<button class="hbtn" type="button" id="csvTo">⬇ CSV</button></div>' +
+    '<p class="note">Whole TO SHEET, matched by gate pass number with DISPATCH SHEET · day / district / society filters do not apply' + (S.q ? ' · search "' + esc(S.q) + '"' : '') + '</p>' +
+    '<div class="tiles t3">' + tiles.map(function (t) {
+      return '<div class="tile' + (t[4] ? ' ' + t[4] : '') + '"><div class="l">' + esc(t[0]) + hi(t[1]) + '</div><div class="v num">' + esc(t[2]) + '</div><div class="s">' + esc(t[3]) + '</div></div>';
+    }).join('') + '</div>' +
+    (L.length ? '<div class="tobar" role="img" aria-label="' + esc(ent + ' of ' + L.length + ' gate passes entered') + '">' + bar + '</div><div class="tolg">' + legend + '</div>' : '') +
+    '<div class="chips" id="toViews" style="margin:10px 0 8px">' + TO_VIEWS.map(function (x) {
+      var n = x[0] === 'pend' ? ' ' + cnt.pend.length : x[0] === 'extra' ? ' ' + TOS.extra.length : '';
+      return '<button type="button" data-tov="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + esc(x[1]) + n + hi(x[2]) + '</button>';
+    }).join('') + '</div>' +
+    '<div class="tw" style="max-height:420px">' + toTable(v, L, cnt) + '</div>';
+}
+function toTable(v, L, cnt) {
+  var th = function (a) { return '<thead><tr>' + a.map(function (c) { return '<th' + (c[2] ? ' class="r"' : '') + '>' + esc(c[0]) + (c[1] ? hi(c[1]) : '') + '</th>'; }).join('') + '</tr></thead>'; };
+  if (v === 'pend' || v === 'extra') {
+    if (v === 'extra') {
+      var X = TOS.extra;
+      if (!X.length) return '<div class="empty">Every gate pass in DISPATCH SHEET is in TO SHEET ✔ (सब मिल गए)</div>';
+      return '<table>' + th([['Vehicle', 'गाड़ी'], ['Trip No.', 'ट्रिप'], ['Gate Pass (in DISPATCH SHEET)', 'गेट पास'], ['TO No.', 'टीओ'], ['Qty (qtl)', 'क्विंटल', 1], ['Start Date', 'तारीख']]) + '<tbody>' +
+        X.map(function (o) { return '<tr><td>' + esc(o.veh) + '</td><td>' + esc(o.trip) + '</td><td><b>' + esc(o.gpno) + '</b></td><td>' + esc(toNoOf(o)) + '</td><td class="r num">' + esc(nfmt(o.nqty)) + '</td><td>' + esc(fmtD(o.date)) + '</td></tr>'; }).join('') +
+        '</tbody></table>';
+    }
+    var P = cnt.pend.slice().sort(function (a, b) { return (a.date || '9') < (b.date || '9') ? -1 : (a.date || '9') > (b.date || '9') ? 1 : 0; });   // oldest first
+    if (!P.length) return '<div class="empty">Nothing pending - every gate pass is entered ✔ (सबकी एंट्री हो गई)</div>';
+    return '<table>' + th([['Vehicle', 'गाड़ी'], ['Gate Pass', 'गेट पास'], ['TO No.', 'टीओ'], ['Qty (qtl)', 'क्विंटल', 1], ['Entry Date', 'तारीख'], ['From', 'उपार्जन केन्द्र'], ['To', 'संग्रहण केन्द्र']]) + '<tbody>' +
+      P.map(function (t) { return '<tr><td><b>' + esc(t.veh) + '</b></td><td>' + esc(t.gp) + '</td><td>' + esc(t.to) + '</td><td class="r num">' + esc(nfmt(t.q)) + '</td><td>' + esc(fmtD(t.date)) + '</td><td>' + esc(t.from) + '</td><td>' + esc(t.toc) + '</td></tr>'; }).join('') +
+      '</tbody></table>';
+  }
+  var m = {};
+  L.forEach(function (t) {
+    var k = v === 'date' ? t.date || '(blank)' : String(t[v] || '').trim() || '(blank)';
+    var x = m[k] || (m[k] = { name: k, n: 0, e: 0, p: 0, q: 0, qp: 0 });
+    x.n++; x.q += t.q;
+    if (t.st === 'pend') { x.p++; x.qp += t.q; } else x.e++;
+  });
+  var G = Object.keys(m).map(function (k) { return m[k]; });
+  G.sort(v === 'date' ? function (a, b) { return a.name < b.name ? 1 : a.name > b.name ? -1 : 0; } : function (a, b) { return b.p - a.p || b.n - a.n; });
+  var nameHead = { to: ['TO No.', 'टीओ क्रमांक'], veh: ['Vehicle', 'गाड़ी'], date: ['Entry Date', 'तारीख'], from: ['Society (From)', 'उपार्जन केन्द्र'] }[v];
+  return '<table>' + th([nameHead, ['Gate Passes', 'कुल', 1], ['Entered', 'एंट्री', 1], ['Pending', 'बाकी', 1], ['Done %', '', 1], ['Total qtl', 'कुल क्विंटल', 1], ['Pending qtl', 'बाकी क्विंटल', 1]]) + '<tbody>' +
+    G.map(function (x) {
+      return '<tr><td><b>' + esc(v === 'date' ? fmtD(x.name) : x.name) + '</b></td><td class="r num">' + x.n + '</td><td class="r num">' + x.e + '</td><td class="r num' + (x.p ? ' tpend' : '') + '">' + x.p + '</td><td class="r num">' + Math.round(x.e * 100 / x.n) + '%</td><td class="r num">' + esc(nfmt(x.q)) + '</td><td class="r num">' + esc(nfmt(x.qp)) + '</td></tr>';
+    }).join('') + '</tbody></table>';
+}
+function toNoOf(o) { for (var i = 0; i < DATA.keys.length; i++) if (TO_KR.test(DATA.keys[i])) return o.v[i] || ''; return ''; }
 function uniq(list) { var m = {}; list.forEach(function (v) { if (v) m[v] = 1; }); return Object.keys(m).sort(); }
 function fillFilters() {
   var opts = function (first, vals, cur) { return '<option value="">' + first + '</option>' + vals.map(function (v) { return '<option' + (v === cur ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join(''); };
@@ -715,6 +831,7 @@ function renderDash() {
   $('#tiles').innerHTML = tiles.map(function (t) {
     return '<div class="tile' + (t[4] ? ' ' + t[4] : '') + '"' + (t[5] ? ' data-goto="' + t[5] + '" role="button" tabindex="0"' : '') + '><div class="l">' + esc(t[0]) + hi(t[1]) + '</div><div class="v num">' + esc(t[2]) + '</div><div class="s">' + esc(t[3]) + '</div></div>';
   }).join('');
+  renderTo();
   renderDayChart();
   var cards = [['from', 'Society-wise', 'समिति के हिसाब से'], ['loc', 'District-wise', 'जिले के हिसाब से'], ['to', 'Warehouse-wise', 'गोदाम के हिसाब से'], ['by', 'Entered By', 'एंट्री किसने की']];
   $('#ranks').innerHTML = cards.filter(function (c) { return C[c[0]] >= 0; }).map(function (c) {
@@ -957,6 +1074,14 @@ $('#csvDone').addEventListener('click', function () {
   csv([['Row'].concat(cols.map(function (c) { return c[1] + ' (' + c[2] + ')'; }))].concat(doneList().map(function (o) {
     return [o.r].concat(cols.map(function (c) { return c[0] === 'diffc' ? (o.hasUn && o.nqty ? Math.round(o.ndiff * 1000) / 1000 : '') : c[3](o); }));
   })), 'dhan-dispatch-completed-trips');
+});
+$('#toCard').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-tov]');
+  if (b) { S.toView = b.getAttribute('data-tov'); renderTo(); return; }
+  if (!e.target.closest('#csvTo') || !TOS) return;
+  csv([['Vehicle', 'Gate Pass', 'TO No.', 'Qty (qtl)', 'Entry Date', 'From (उपार्जन केन्द्र)', 'District', 'To (संग्रहण केन्द्र)', 'Status (स्थिति)', 'Trip No.']].concat(toList().map(function (t) {
+    return [t.veh, t.gp, t.to, t.q, fmtD(t.date), t.from, t.dist, t.toc, TO_ST[t.st][0], t.trip ? t.trip.trip : ''];
+  })), 'dhan-dispatch-to-sheet-status');
 });
 $('#dayTableBtn').addEventListener('click', function () { var t = $('#dayTable'); t.hidden = !t.hidden; this.textContent = t.hidden ? 'Show table (टेबल देखें)' : 'Hide table (टेबल छुपाएँ)'; });
 $('#csvAll').addEventListener('click', function () {

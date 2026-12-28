@@ -141,6 +141,13 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
 - **Longest running trips:** sabse der se chal rahi 5 trips. Jo trip chune hue ghante (6 / 12 / 24 / 48) se zyada
   der se chal rahi hai wo **laal hokar blink** karti hai. Running Vehicles tab ke upar laal dot bhi dikhta hai.
 - **8 box:** Trips, Gate Passes (alag-alag gate pass number), Quantity, Bags, MT, Running now, Completed, Hamali Pending.
+- **📋 TO SHEET: Total · Entered · Pending:** TO SHEET ke kitne gate pass **kul** hain, kitno ki **entry** DISPATCH SHEET me
+  ho gayi, aur kitne **baaki** hain (ginti + quintal + MT). Milan gate pass number se hota hai (space / dash ka farak nahi padta).
+  Patti (bar) me: Completed, Running, Cancelled, Pending. Neeche chip:
+  **Pending list** (kis gaadi ka kaunsa gate pass baaki, sabse purana upar), **TO-wise**, **Vehicle-wise**, **Day-wise**,
+  **Society-wise**, aur **Not in TO SHEET** (DISPATCH SHEET me aisa gate pass jo TO SHEET me nahi - aksar galat type kiya number).
+  Ye poori TO SHEET ka hisaab hai: din / jila / samiti filter isme nahi lagte, sirf Search lagta hai. **⬇ CSV** se poori list.
+  (Naya `Code.gs` deploy zaroori; purana server ho to box me "Needs the new Code.gs" likha aata hai.)
   Unloading wale column hon to 2 box aur: **Unloaded MT** (kitni trip tauli gayi) aur **Difference MT** (kul kami MT me, % aur kg).
   Report tab me bhi **Unloaded** aur **Difference MT** column aate hain.
 - **Completed Trips tab:** sirf woh trip jinka **Parchi WT for Unloading** bhar diya gaya. Har trip ki puri hone ki
