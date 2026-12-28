@@ -149,11 +149,15 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
     **UN WT not entered (running)** (raste me, Parchi WT baaki) ·
     **Completed (UN WT entered)** (loading → unloading quintal aur difference MT).
     Hisaab: *DISPATCH 17 trips = 4 completed + 12 running + 1 cancelled*.
-  - **📋 TO SHEET list** (box ke neeche, tap karke kholo): **Pending list** (kis gaadi ka kaunsa gate pass baaki, sabse
-    purana upar), **TO-wise**, **Vehicle-wise**, **Day-wise**, **Society-wise**, **Not in TO SHEET**, aur **⬇ CSV**.
+  - **📋 TO SHEET list** (box ke neeche, tap karke kholo): **Pending list** (kis gaadi ka kaunsa gate pass baaki, gaadi ka **Caller**, sabse
+    purana upar), **TO-wise**, **Caller-wise** (har caller ki kitni gaadi ka kitna baaki), **Vehicle-wise**, **Day-wise**, **Society-wise**, **Not in TO SHEET**, aur **⬇ CSV**.
     Milan gate pass number se hota hai (space / dash ka farak nahi padta). Isme sirf Search lagta hai.
+    Caller ka naam **CALLING SHEET** ke "Caller Assigned" se aata hai (gaadi number se milan). Search me caller ka naam bhi daal sakte ho.
   - Dispatch / Running / Completed box se list khulti hai to din ka filter **All days** ho jaata hai (box bhi sab din ka hai).
-  - Naya `Code.gs` deploy na ho to TO SHEET wale box me "Needs the new Code.gs" likha aata hai.
+  - Naya `Code.gs` deploy na ho to TO SHEET wale box me "Needs the new Code.gs" likha aata hai. Caller ke liye bhi naya Code.gs chahiye
+    (purane server par Caller column me "-" aata hai).
+  - **Phone par:** har line ke 3 box ek saath chhote dikhte hain - sirf naam, badi ginti, quintal aur laal chetavni. Poori
+    jaankari (MT, TO numbers ...) computer par ya box tap karke list me.
 - **Longest running trips:** sabse der se chal rahi 5 trips. Jo trip chune hue ghante (6 / 12 / 24 / 48) se zyada
   der se chal rahi hai wo **laal hokar blink** karti hai. Running Vehicles tab ke upar laal dot bhi dikhta hai.
 - **📅 Chune hue din ka hisaab (neeche):** Filters (Days / District / Society ...) ke hisaab se 8 box: Trips, Gate Passes,
