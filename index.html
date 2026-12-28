@@ -277,8 +277,8 @@ var SPECS = [
   [/^DRIVER ?(\(AUTO\)|NAME|NAME ?\(AUTO\))?$/, { sec: 0, role: 'dname', caps: 1, en: 'Driver Name', hi: 'ड्राइवर का नाम' }],
   [/^DRIVER ?ID/, { sec: 0, role: 'did', caps: 1, en: 'Driver ID', hi: 'ड्राइवर आईडी' }],
   [/^DRIVER ?(PHONE|MOBILE|NUMBER)/, { sec: 0, role: 'dph', type: 'tel', en: 'Driver Phone', hi: 'ड्राइवर फोन' }],
-  [/गेट ?पास ?न|GATE ?PASS ?(NO|NUM)/, { sec: 1, caps: 1, en: 'Gate Pass No.', hi: 'गेट पास नं.' }],
-  [/^T\.?O\.? ?(क्र|KR|NO|NUM)/, { sec: 1, caps: 1, en: 'TO No.', hi: 'टीओ क्रमांक' }],
+  [/गेट ?पास ?न|GATE ?PASS ?(NO|NUM)/, { sec: 1, caps: 1, role: 'gp', en: 'Gate Pass No.', hi: 'गेट पास नं.' }],
+  [/^T\.?O\.? ?(क्र|KR|NO|NUM)/, { sec: 1, caps: 1, role: 'tono', en: 'TO No.', hi: 'टीओ क्रमांक' }],
   [/गेट ?पास ?(दिनांक|तारीख)|GATE ?PASS ?DATE/, { sec: 1, type: 'date', en: 'Gate Pass Date', hi: 'गेट पास दिनांक' }],
   [/^QTY\.?$|^QUANTITY$|^मात्रा$/, { sec: 1, type: 'num', role: 'qty', en: 'Quantity in Quintal', hi: 'मात्रा क्विंटल में' }],
   [/^BAGS?\.?$|^बोरी/, { sec: 1, type: 'num', role: 'bag', calc: 'bag', en: 'Bags', hi: 'बोरी' }],
@@ -517,6 +517,65 @@ function fromChanged() {
     b.addEventListener('click', function () { setVal(t, w[+b.getAttribute('data-wh')]); t.autoFilled = true; t.el.classList.remove('bad'); fromChanged(); saveDraftSoon(); });
   });
 }
+/* ---------- Gate Pass / TO / Quantity from the "TO SHEET" tab: by vehicle, only gate passes not entered yet ---------- */
+// INIT.toPend (from the server): { CG08AS3611: [[gate pass, TO no., qty quintal, entry date], ...] }, newest first
+var TOFILL = null;   // what was filled from TO SHEET: { veh, gp, to, qty }
+function gpKey(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
+function usedGp() {   // gate passes already used on this phone or in the trips the phone knows (the server already left out the sheet's)
+  var u = {}, add = function (v) { var k = gpKey(v); if (k) u[k] = 1; };
+  if (!F.gp) return u;
+  ENTRIES.forEach(function (e) { if (e.data && (MODE.kind !== 'local' || e.id !== MODE.id)) add(e.data[F.gp.k]); });
+  ((INIT && INIT.open) || []).concat((INIT && INIT.done) || []).forEach(function (r) { add(r[F.gp.i + 1]); });
+  return u;
+}
+function toFor(veh) {
+  var list = ((INIT && INIT.toPend) || {})[normVeh(veh)] || [], u = usedGp();
+  return list.filter(function (x) { return x && x[0] && !u[gpKey(x[0])]; });
+}
+function qtyOk(v) { v = String(v == null ? '' : v).replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(v) && parseFloat(v) > 0 ? v : ''; }
+function fillTo(x, onlyEmpty) {
+  var put = function (f, v) { if (f && v && !(onlyEmpty && getVal(f))) { setVal(f, v); f.el.classList.remove('bad'); } };
+  put(F.gp, x[0]); put(F.tono, x[1]);
+  var q = qtyOk(x[2]);
+  if (F.qty && q && !(onlyEmpty && getVal(F.qty))) { setVal(F.qty, q); F.qty.el.classList.remove('bad'); calcQty(); }
+  TOFILL = { veh: F.veh ? getVal(F.veh) : '', gp: getVal(F.gp), to: F.tono ? getVal(F.tono) : '', qty: F.qty ? getVal(F.qty) : '' };
+  saveDraftSoon();
+}
+function toHelp() {
+  if (!F.gp) return;
+  var h = F.gp.help, veh = F.veh ? getVal(F.veh) : '';
+  if (MODE.kind === 'update') { h.innerHTML = ''; return; }
+  // vehicle changed: take away what was filled for the old vehicle (only the boxes nobody changed)
+  if (TOFILL && TOFILL.veh !== veh) {
+    if (getVal(F.gp) === TOFILL.gp) setVal(F.gp, '');
+    if (F.tono && getVal(F.tono) === TOFILL.to) setVal(F.tono, '');
+    if (F.qty && getVal(F.qty) === TOFILL.qty) { setVal(F.qty, ''); calcQty(); }
+    TOFILL = null;
+  }
+  var list = veh ? toFor(veh) : [];
+  if (!list.length) { h.innerHTML = ''; return; }
+  // only one gate pass waiting for this vehicle and the three boxes are empty: fill them
+  if (list.length === 1 && !getVal(F.gp) && !(F.tono && getVal(F.tono)) && !(F.qty && getVal(F.qty))) fillTo(list[0]);
+  var cur = gpKey(getVal(F.gp));
+  h.innerHTML = '<div>' + (list.length === 1 ? (TOFILL && gpKey(TOFILL.gp) === cur ? '<span class="g">✔ From TO SHEET</span> ' : '') + 'Gate pass of this vehicle not entered yet'
+      : list.length + ' gate passes of this vehicle not entered yet - tap one') +
+    ' <span class="hi">(TO SHEET से' + (list.length > 1 ? ', एक चुनें' : '') + ')</span>:</div><div class="chips">' +
+    list.map(function (x, j) {
+      return '<button type="button" data-tos="' + j + '" aria-pressed="' + (cur === gpKey(x[0])) + '">' + esc(x[0]) + ' · ' + esc(x[1] || 'TO -') + ' · ' + esc(qtyOk(x[2]) || '-') + ' qtl' + (x[3] ? ' · ' + esc(x[3]) : '') + '</button>';
+    }).join('') + '</div>';
+  h.querySelectorAll('[data-tos]').forEach(function (b) {
+    b.addEventListener('click', function () { fillTo(list[+b.getAttribute('data-tos')]); toHelp(); });
+  });
+}
+// a gate pass typed by hand that is in TO SHEET for this vehicle: fill its TO and Quantity if those are empty
+function gpChanged() {
+  if (MODE.kind === 'update' || !F.veh) return;
+  var k = gpKey(getVal(F.gp));
+  var x = k ? toFor(getVal(F.veh)).filter(function (y) { return gpKey(y[0]) === k; })[0] : null;
+  if (x) fillTo(x, true);
+  toHelp();
+}
+
 function localVals(key) {
   var out = [];
   for (var i = ENTRIES.length - 1; i >= 0 && out.length < 60; i--) { var v = ENTRIES[i].data && ENTRIES[i].data[key]; if (v) out.push(v); }
@@ -750,6 +809,7 @@ function restore(o) { FIELDS.forEach(function (f) { if (o && Object.prototype.ha
 function clearForm() {
   FIELDS.forEach(function (f) { if (f.el.tagName === 'SELECT') setVal(f, ''); else f.el.value = ''; f.el.classList.remove('bad'); f.help.innerHTML = ''; f.autoFilled = false; });
   if (KG) { KG.el.value = ''; KG.el.classList.remove('bad'); kgHelp(); }
+  TOFILL = null;
   setDefaults();
 }
 // Bags = Quantity x 2.5, MT = Quantity / 10 (filled as soon as Quantity is typed)
@@ -806,7 +866,7 @@ function openNew(keepDraft) {
   clearForm();
   if (keepDraft) {
     var d = LS.get('dd_draft', null);
-    if (d && d.data) { restore(d.data); calcQty(); if (F.veh) vehHelp(); }
+    if (d && d.data) { restore(d.data); calcQty(); if (F.veh) vehHelp(); toHelp(); }
   }
   showTripNo();
 }
@@ -863,9 +923,10 @@ function bindFieldEvents() {
   if (F.qty) F.qty.el.addEventListener('input', calcQty);
   if (F.unqty) F.unqty.el.addEventListener('input', function () { calcUnload(); });
   if (KG) KG.el.addEventListener('input', kgInput);
+  if (F.gp) F.gp.el.addEventListener('change', gpChanged);
   if (F.veh) {
-    F.veh.el.addEventListener('input', showTripNo);
-    F.veh.el.addEventListener('change', function () { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(true); showTripNo(); });
+    F.veh.el.addEventListener('input', function () { showTripNo(); toHelp(); });
+    F.veh.el.addEventListener('change', function () { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(true); showTripNo(); toHelp(); });
     F.veh.el.addEventListener('blur', function () { if (F.veh.el.value) { F.veh.el.value = normVeh(F.veh.el.value); vehHelp(false); } });
   }
   if (F.dname) F.dname.el.addEventListener('change', function () { var d = findDriver('name', getVal(F.dname)); if (d) fillDriver(d, true, 'name'); });
@@ -1218,6 +1279,7 @@ function refreshInit(manual, lite) {
     dropDeleted(INIT.deleted);
     if (F.veh && getVal(F.veh)) vehHelp(false);
     showTripNo();
+    toHelp();
     renderAll();
     if (manual) toast('✔ List updated (लिस्ट अपडेट हो गई)');
   });

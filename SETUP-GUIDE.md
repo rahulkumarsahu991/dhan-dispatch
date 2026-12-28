@@ -93,6 +93,10 @@ Play Store ki zaroorat nahi. App icon se seedha khulega, aur net na ho tab bhi k
 2. Enter By me apna naam chuno (agli baar yaad rehta hai).
 3. Gate pass, Quantity, jila, kahan se, kahan tak, hamal toli bharo. Quantity daalte hi **Bags (Quantity × 2.5)** aur
    **MT (Quantity ÷ 10)** apne aap bhar jaate hain. Trip start date/time pehle se bhara hota hai.
+   **Gate Pass / TO / Quantity** sheet ke **TO SHEET** tab se aate hain: gaadi number daalte hi us gaadi ke wo gate pass
+   dikhte hain jinki entry abhi tak nahi hui (jo gate pass DISPATCH SHEET me pehle se hai, wo nahi aata).
+   Ek hi gate pass baaki ho to teeno box apne aap bhar jaate hain; do ya zyada hon to chip dikhti hai, tap karke chuno.
+   Gate pass haath se likhoge aur wo TO SHEET me us gaadi ka hai, to TO aur Quantity khud bhar jaate hain.
 4. **✔ SAVE** dabao. "Completed" tab ke upar "Not in sheet yet" me number dikhe to matlab entry abhi phone me hai, net aate hi jayegi.
 
 Page refresh karne (ya app band karke kholne) par New Trip ka form khaali milta hai. Adhoora bhara form wapas nahi aata,
@@ -252,6 +256,14 @@ version aata hai.
 | "Trip completed - locked" | Puri hui trip entry app se nahi badalti. Admin panel → ✎ Edit. Atki entry ko 🗑 Delete karo |
 | Admin Edit par "Server is old" | Naya `Code.gs` paste karke New version deploy karo |
 | Admin "Wrong PIN" | Code.gs me ADMIN_PIN dekho. 15 baar galat PIN par 10 minute ke liye band ho jaata hai |
+
+## TO SHEET se Gate Pass suggestion (naya Code.gs zaroori)
+
+Server `TO SHEET` tab padhta hai (CONFIG me `TO_TAB`). Heading wali row pehli 15 row me kahin bhi ho sakti hai; usme
+**Vehicle Number**, **Gate Pass Number**, **TO Number** aur **Estimated Qty (Qtl)** column chahiye (Entry Date ho to wo bhi
+chip par dikhta hai). Jis gate pass ka number DISPATCH SHEET ke "गेट पास न." column me pehle se hai, wo suggestion me nahi
+aata. Ek baar me sabse nayi 300 baaki gate pass phone par jaati hain (`TO_MAX`). Iske liye naya `Code.gs` paste karke
+**New version** deploy karo (apna asli `ADMIN_PIN` aur delete password wapas daalna mat bhoolna).
 
 ## Lock aur Admin Edit (naya Code.gs zaroori)
 
