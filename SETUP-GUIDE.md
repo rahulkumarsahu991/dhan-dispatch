@@ -124,6 +124,10 @@ gaadi, trip number, From → To, Loading, Unloading, Diff (अंतर) aur kha
 **🔒 Puri hui trip lock ho jaati hai:** entry app se na badal sakte, na Running me dikhti. Galti ho to **admin**
 panel me "✎ Edit" se theek hoti hai. Yahan **sheet ki haal ki 60 puri trip** (sab phone ki) dikhti hain, naya sabse upar; upar search box aur ↻ Refresh.
 (Ye list naye `Code.gs` deploy ke baad aati hai. Kitni trip dikhein: `Code.gs` me `DONE_ROWS: 60`.)
+
+**🚚 Running kab tak:** trip tab tak Running me rehti hai jab tak **Parchi WT** nahi bharta. Sirf **Trip End Date** ya
+"Completed" status bharne se trip khatam nahi maani jaati (pehle aisi trip Running aur Completed dono se gayab ho jaati thi).
+Cancelled trip Running me nahi dikhti. Ye rule entry app, admin panel aur server teeno me same hai (naya `Code.gs` deploy zaroori).
 Jo entry net na hone se abhi sheet me nahi gayi (⏳ Waiting / ⚠ Error), woh upar "Not in sheet yet"
 me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte ho.
 

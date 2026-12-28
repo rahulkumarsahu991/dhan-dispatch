@@ -256,6 +256,17 @@ var hi = function (h) { return h ? ' <span class="hi">(' + esc(h) + ')</span>' :
 var norm = function (h) { return String(h == null ? '' : h).replace(/\s+/g, ' ').trim().toUpperCase(); };
 var normVeh = function (v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); };
 var DONE_RE = /COMPLET|CANCEL|DONE|CLOSE|FINISH|UNLOADED|पूर्ण|खत्म|रद्द/i;
+var CANCEL_RE = /CANCEL|रद्द/i;
+// Running = Parchi WT for unloading not entered yet. An end date or a "Completed" status alone does not end the trip
+// (same rule as the server). Cancelled trips are not running.
+function isRunning(un, ed, st) {
+  st = String(st == null ? '' : st);
+  if (CANCEL_RE.test(st)) return false;
+  if (F.unqty) return !String(un == null ? '' : un).trim();
+  return !String(ed == null ? '' : ed).trim() && !DONE_RE.test(st);
+}
+function runningData(d) { return isRunning(cell(d, F.unqty), cell(d, F.edate), cell(d, F.tstat)); }
+function runningRow(r) { var g = function (f) { return f ? r[f.i + 1] : ''; }; return isRunning(g(F.unqty), g(F.edate), g(F.tstat)); }
 var pad = function (n) { return (n < 10 ? '0' : '') + n; };
 var today = function () { var d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
 var nowTime = function () { var d = new Date(); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
@@ -1228,7 +1239,7 @@ function scheduleFlush() {
 function onSent(e) {
   if (e.kind === 'add') {
     toast('✔ Reached the sheet (शीट में पहुँची): ' + e.veh + (e.tripNo ? ' · Trip ' + e.tripNo : ''), 'good');
-    if (INIT && INIT.open && !DONE_RE.test(F.tstat ? (e.data[F.tstat.k] || '') : '') && !(F.edate && e.data[F.edate.k])) {
+    if (INIT && INIT.open && runningData(e.data || {})) {
       var row = [e.row]; META.keys.forEach(function (k) { row.push(e.data[k] || ''); });
       if (F.trip) row[F.trip.i + 1] = e.tripNo || '';
       INIT.open = INIT.open.filter(function (r) { return !(F.trip && e.tripNo && r[F.trip.i + 1] === e.tripNo); });
@@ -1301,8 +1312,7 @@ function openRows() {
   ENTRIES.forEach(function (e) {
     if (e.kind !== 'add' || e.status === 'sent') return;
     var d = e.data || {};
-    if (F.tstat && DONE_RE.test(d[F.tstat.k] || '')) return;
-    if (F.edate && d[F.edate.k]) return;
+    if (!runningData(d)) return;
     out.push({ key: 'l' + e.id, local: e, veh: e.veh, trip: e.tripNo || e.pre || '', drv: F.dname ? d[F.dname.k] || '' : '', from: F.from ? d[F.from.k] || '' : '', to: F.to ? d[F.to.k] || '' : '', sd: F.sdate ? d[F.sdate.k] || '' : '', st: F.stime ? d[F.stime.k] || '' : '', stat: F.tstat ? d[F.tstat.k] || '' : '' });
   });
   return out;
@@ -1348,8 +1358,7 @@ function patchOpen(tripNo, row, diff) {
     var match = (tripNo && F.trip && r[F.trip.i + 1] === tripNo) || (!tripNo && r[0] === row);
     if (!match) return true;
     META.keys.forEach(function (k, i) { if (Object.prototype.hasOwnProperty.call(diff, k)) r[i + 1] = diff[k]; });
-    var done = (F.unqty && String(r[F.unqty.i + 1] || '').trim()) || (F.edate && r[F.edate.i + 1]) || (F.tstat && DONE_RE.test(r[F.tstat.i + 1] || ''));
-    return !done;
+    return runningRow(r);
   });
   LS.set('dd_init', INIT);
 }

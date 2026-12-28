@@ -539,7 +539,9 @@ function build() {
     o.dist = norm(o.loc); o.soc = nkey(o.from); o.wh = nkey(o.to); o.gp = norm(o.gpno);
     o.date = toIso(o.sdate) || toIso(o.gpdate);
     o.cancel = CANCEL_RE.test(o.tstat);
-    o.done = !!o.edate || DONE_RE.test(o.tstat);
+    // with a Parchi WT column the trip is running until Parchi WT is entered (an end date or "Completed" status
+    // alone does not end it); cancelled trips are not running
+    o.done = C.unqty >= 0 ? o.cancel : (!!o.edate || DONE_RE.test(o.tstat));
     o.nqty = num(o.qty);
     // Bags = Quantity x 2.5, MT = Quantity / 10 (used when the sheet cell is empty or 0)
     o.nbag = o.bag !== '' && (num(o.bag) || !o.nqty) ? num(o.bag) : o.nqty * 2.5;
