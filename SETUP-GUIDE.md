@@ -150,9 +150,15 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
     **Completed (UN WT entered)** (loading → unloading quintal aur difference MT).
     Hisaab: *DISPATCH 17 trips = 4 completed + 12 running + 1 cancelled*.
   - **📋 TO SHEET list** (box ke neeche, tap karke kholo): **Pending list** (kis gaadi ka kaunsa gate pass baaki, gaadi ka **Caller**, sabse
-    purana upar), **TO-wise**, **Caller-wise** (har caller ki kitni gaadi ka kitna baaki), **Vehicle-wise**, **Day-wise**, **Society-wise**, **Not in TO SHEET**, aur **⬇ CSV**.
+    purana upar), **TO-wise**, **Caller-wise** (har caller ki kitni gaadi ka kitna baaki), **Vehicle-wise**, **Day-wise**, **Society-wise**, **⚠ Check entries**, aur **⬇ CSV**.
     Milan gate pass number se hota hai (space / dash ka farak nahi padta). Isme sirf Search lagta hai.
     Caller ka naam **CALLING SHEET** ke "Caller Assigned" se aata hai (gaadi number se milan). Search me caller ka naam bhi daal sakte ho.
+  - **⚠ Check entries (एंट्री जाँचें):** DISPATCH SHEET ki woh entry jo TO SHEET se nahi milti. 4 tarah ki galti pakadta hai:
+    **ek gate pass 2 trip me** (aksar doosri trip me purana gate pass daal diya), **gate pass TO SHEET me nahi** (galat type),
+    **gate pass khaali**, aur **TO SHEET me doosri gaadi ka gate pass**. Aisi entry ho to row 1 ke neeche **laal patti** aati hai
+    ("Pending count may be wrong"). Har galti ke card me **👉 Maybe ...** = TO SHEET me usi gaadi ka baaki gate pass (same quantity),
+    aur **✎ Edit** se seedha sahi gate pass daal sakte ho. Sahi karte hi Pending ginti theek ho jaati hai.
+    Pending list me bhi aisa gate pass laal "⚠ maybe entered as ..." ke saath dikhta hai.
   - Dispatch / Running / Completed box se list khulti hai to din ka filter **All days** ho jaata hai (box bhi sab din ka hai).
   - Naya `Code.gs` deploy na ho to TO SHEET wale box me "Needs the new Code.gs" likha aata hai. Caller ke liye bhi naya Code.gs chahiye
     (purane server par Caller column me "-" aata hai).

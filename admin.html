@@ -290,6 +290,17 @@ header .hbtn.dl{background:var(--grain);border-color:var(--grain);color:#1d1600;
 .tolg b{color:var(--ink)}
 td.tpend{color:#8a5d08;font-weight:700}
 td.clr{font-weight:600;color:#1f4f8f}.mut{color:var(--muted)}
+.fwarn{display:flex;align-items:center;gap:10px;width:100%;margin-top:9px;padding:9px 34px 9px 11px;position:relative;text-align:left;cursor:pointer;font:inherit;font-size:13px;line-height:1.35;color:#7a1f12;background:#fde5dc;border:1px solid #efb39f;border-left:5px solid var(--bad);border-radius:10px}
+.fwarn .ic{font-size:20px}.fwarn .hi{color:#9a4a3a}.fwarn .go{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px;color:#c07a68}
+.fwarn:hover{background:#fbd9cc}
+.mayb{display:block;margin-top:2px;font-size:11.5px;font-weight:700;color:var(--bad);cursor:pointer;text-decoration:underline dotted}
+.cks{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:8px;margin-top:6px}
+.ck{background:#fff;border:1px solid #efc3b4;border-left:5px solid var(--bad);border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.4}
+.ck.ok{border-color:#ddd6b8;border-left-color:#b9ae86;background:#f8f5ea;color:var(--muted)}
+.ckt{font-weight:700;color:var(--bad)}.ck.ok .ckt{color:var(--muted)}.ckt .hi{font-weight:600}
+.ckm{margin-top:2px}.ckd{display:flex;align-items:center;gap:8px;margin-top:5px;padding-top:5px;border-top:1px dashed #ead9cc}.ckd span{flex:1}.ckd .edbtn{flex:none}
+@media (max-width:640px){.cks{grid-template-columns:1fr}.ck{font-size:12px;padding:7px 8px}}
+@media (max-width:640px){.fwarn{font-size:11.5px;padding:7px 28px 7px 8px;gap:7px}.fwarn .ic{font-size:16px}}
 #toCard .tw th{top:0}
 /* ---------- Full status: 6 boxes at the top of the dashboard (new style) ---------- */
 .flow{margin:0 0 12px}
@@ -667,6 +678,65 @@ function buildTo() {
   list.forEach(function (t) { inTo[gpKey(t.gp)] = 1; });
   // gate passes in DISPATCH SHEET that the TO SHEET does not have (often a typing mistake in the gate pass number)
   TOS = { list: list, extra: ROWS.filter(function (o) { var k = gpKey(o.gpno); return k && !inTo[k] && !o.cancel; }) };
+  TOS.check = checkEntries(list);
+}
+// DISPATCH entries that look wrong when matched with TO SHEET (cancelled trips are left out):
+//  dup   = the same gate pass in 2 or more trips (a later trip often got the old gate pass number by mistake)
+//  extra = gate pass not in TO SHEET (typing mistake, or TO SHEET line missing)
+//  nogp  = trip without a gate pass number
+//  veh   = gate pass of another vehicle in TO SHEET
+// For a wrong one we guess the right gate pass: a pending TO SHEET line of the same vehicle with the same quantity.
+function checkEntries(list) {
+  var toBy = {}, byK = {}, out = [], used = {};
+  list.forEach(function (t) { toBy[gpKey(t.gp)] = t; t.maybe = null; });
+  ROWS.forEach(function (o) { if (o.cancel) return; var k = gpKey(o.gpno); (byK[k] = byK[k] || []).push(o); });
+  var guess = function (o) {
+    var c = list.filter(function (t) { return t.st === 'pend' && t.veh === o.veh && !used[gpKey(t.gp)]; });
+    var same = c.filter(function (t) { return Math.abs(t.q - o.nqty) < 0.01; });
+    var g = same.length === 1 ? same[0] : c.length === 1 ? c[0] : null;
+    if (g) { used[gpKey(g.gp)] = 1; g.maybe = o; }
+    return g;
+  };
+  var order = function (a, b) { return (a.date || '') < (b.date || '') ? -1 : (a.date || '') > (b.date || '') ? 1 : a.r - b.r; };
+  Object.keys(byK).forEach(function (k) {
+    var g = byK[k].sort(order), t = toBy[k];
+    if (!k) { g.forEach(function (o) { out.push({ type: 'nogp', o: o, maybe: guess(o) }); }); return; }
+    if (!t) { g.forEach(function (o) { out.push({ type: 'extra', o: o, maybe: guess(o) }); }); return; }
+    g.forEach(function (o) { if (t.veh && o.veh && o.veh !== t.veh) out.push({ type: 'veh', o: o, tveh: t.veh }); });
+    if (g.length > 1) g.forEach(function (o, i) { out.push({ type: 'dup', o: o, n: g.length, first: !i, maybe: i ? guess(o) : null }); });
+  });
+  return out.sort(function (a, b) { return order(a.o, b.o); });
+}
+// trips to look at (the first trip of a repeated gate pass is fine, so it is not counted)
+function chkTrips() { return TOS && TOS.check ? TOS.check.filter(function (c) { return !(c.type === 'dup' && c.first); }).length : 0; }
+// red strip under row 1 of the dashboard: what is wrong, in one line, tap to see the list
+function checkWarn() {
+  var n = chkTrips();
+  if (!n) return '';
+  var by = {};
+  TOS.check.forEach(function (c) { if (!(c.type === 'dup' && c.first)) by[c.type] = (by[c.type] || 0) + 1; });
+  var parts = Object.keys(CHECK_T).filter(function (k) { return by[k]; }).map(function (k) { return by[k] + ' ' + CHECK_T[k][2]; });
+  return '<button type="button" class="fwarn" data-flow="check"><span class="ic" aria-hidden="true">⚠</span><span><b>' + n + ' DISPATCH ' + (n > 1 ? 'entries' : 'entry') + ' to check</b> <span class="hi">(' + n + ' एंट्री जाँचें)</span><br>' +
+    esc(parts.join(' · ')) + '. Pending count may be wrong - tap to see and fix.</span><span class="go" aria-hidden="true">›</span></button>';
+}
+var CHECK_T = {
+  dup: ['Same gate pass in 2 trips', 'एक गेट पास 2 ट्रिप में', 'gate pass used again'], extra: ['Gate pass not in TO SHEET', 'TO SHEET में नहीं', 'not in TO SHEET'],
+  nogp: ['No gate pass entered', 'गेट पास नहीं डाला', 'without gate pass'], veh: ['Vehicle differs from TO SHEET', 'TO SHEET में दूसरी गाड़ी', 'gate pass of other vehicle']
+};
+function checkTable() {
+  var E = TOS.check;
+  if (!E.length) return '<div class="empty">All DISPATCH entries match TO SHEET ✔ (सब सही मिला)</div>';
+  return '<p class="note">These DISPATCH SHEET entries do not match TO SHEET. Tap ✎ Edit to fix the gate pass number. <span class="hi">(इन एंट्री में गेट पास नंबर जाँचें, ✎ Edit से ठीक करें)</span></p><div class="cks">' + E.map(function (c) {
+    var o = c.o, t = CHECK_T[c.type], ok = c.type === 'dup' && c.first, todo;
+    if (ok) todo = 'First trip with this gate pass - probably OK (पहली ट्रिप, शायद सही)';
+    else if (c.maybe) todo = '👉 Maybe <b>' + esc(c.maybe.gp) + '</b> - same vehicle' + (Math.abs(c.maybe.q - o.nqty) < 0.01 ? ', same qty ' + esc(nfmt(c.maybe.q)) + ' qtl' : '') + ', pending in TO SHEET';
+    else if (c.type === 'veh') todo = '👉 TO SHEET has this gate pass for <b>' + esc(c.tveh) + '</b> - check vehicle or gate pass';
+    else todo = '👉 Check the gate pass number on the paper (पर्ची पर गेट पास देखें)';
+    return '<div class="ck' + (ok ? ' ok' : '') + '"><div class="ckt">' + (ok ? 'ℹ️ ' : '⚠ ') + esc(t[0]) + (c.type === 'dup' ? ' (' + c.n + ')' : '') + hi(t[1]) + '</div>' +
+      '<div class="ckm"><b>' + esc(o.veh) + '</b> · Trip ' + esc(o.trip) + ' · ' + esc(nfmt(o.nqty)) + ' qtl · ' + esc(fmtD(o.date)) + (o.by ? ' · by ' + esc(o.by) : '') + '</div>' +
+      '<div class="ckm">Gate pass entered (डाला गया): <b>' + (o.gpno ? esc(o.gpno) : '<span class="mut">(blank - खाली)</span>') + '</b></div>' +
+      '<div class="ckd"><span>' + todo + '</span>' + (ok ? '' : '<button class="edbtn" type="button" data-edit="' + o.r + '">✎ Edit</button>') + '</div></div>';
+  }).join('') + '</div>';
 }
 /* ---------- Top of the dashboard: the whole season in 6 boxes (no filters), then the TO SHEET list ---------- */
 // row 1: TO SHEET -> DISPATCH SHEET -> Pending (TO cut but no dispatch entry yet)
@@ -700,23 +770,24 @@ function renderFlow() {
   var html = '<div class="fhead"><h2>📊 Full status <span class="hi">(पूरा हिसाब)</span></h2><span class="fsub">All days · whole sheet · filters do not change these boxes <span class="hi">(सब दिन, पूरी शीट)</span></span></div>';
 
   // row 1: TO SHEET and DISPATCH SHEET
-  var r1 = [], math1 = '', bar1 = '';
+  var r1 = [], math1 = '', bar1 = '', warn1 = '';
   if (TOS) {
     var T = TOS.list, pend = T.filter(function (t) { return t.st === 'pend'; }), ent = T.length - pend.length;
     var qT = T.reduce(function (s, t) { return s + t.q; }, 0), qP = pend.reduce(function (s, t) { return s + t.q; }, 0);
     var toNos = uniq(T.map(function (t) { return gpKey(t.to); })).length;
     r1.push(fbox({ act: 'to', ic: '📄', c: '#a87406', t: '#fbefcc', en: 'In TO SHEET (TO cut)', sh: 'TO SHEET', hi: 'TO SHEET में (TO कटा)', big: T.length, unit: ' gate pass', lines: [qtlH(qT), X(toNos + ' TO numbers')] }));
-    r1.push(fbox({ act: 'all', ic: '🚚', c: '#3f7f2a', t: '#e2f0da', en: 'In DISPATCH SHEET', sh: 'DISPATCH', hi: 'डिस्पैच शीट में चढ़ा', big: trips.length, unit: ' trips', lines: [qtlH(sum(live, 'nqty')), X(ent + ' of TO SHEET entered'), TOS.extra.length ? '<span class="wn">' + TOS.extra.length + ' not in TO SHEET</span>' : '', cancel ? X(cancel + ' cancelled') : ''] }));
+    r1.push(fbox({ act: 'all', ic: '🚚', c: '#3f7f2a', t: '#e2f0da', en: 'In DISPATCH SHEET', sh: 'DISPATCH', hi: 'डिस्पैच शीट में चढ़ा', big: trips.length, unit: ' trips', lines: [qtlH(sum(live, 'nqty')), X(ent + ' of TO SHEET entered'), TOS.check.length ? '<span class="wn">⚠ ' + chkTrips() + ' to check</span>' : '', cancel ? X(cancel + ' cancelled') : ''] }));
     r1.push(fbox({ act: 'pend', ic: '⏳', c: pend.length ? '#c0561b' : '#2b5a1c', t: pend.length ? '#fbe3d6' : '#dcebd5', en: 'Pending - not dispatched', sh: 'Pending', hi: 'बाकी - डिस्पैच नहीं चढ़ा', big: pend.length, unit: ' gate pass', lines: [qtlH(qP), X(pend.length ? 'in TO SHEET, no trip entry yet' : 'all TO SHEET gate passes entered ✔')] }));
     math1 = 'TO SHEET ' + b(T.length) + ' = ' + b(ent) + ' dispatch entered + ' + b(pend.length) + ' pending' + (T.length ? ' · ' + b(Math.round(ent * 100 / T.length) + '%') + ' done' : '');
     bar1 = fbar([['Dispatch entered (डिस्पैच चढ़ा)', ent, '#3f7f2a'], ['Pending (बाकी)', pend.length, '#e9a27a']]);
+    warn1 = checkWarn();
   } else {
     r1.push('<div class="fb off"><span class="ic" aria-hidden="true">📄</span><span class="tx"><span class="lb">TO SHEET<span class="hi">TO SHEET में</span></span><span class="ln">' +
       esc(DATA.toWarn ? srvMsg(DATA.toWarn) : 'Needs the new Code.gs: paste it in Apps Script and deploy a New version (नया Code.gs डिप्लॉय करें)') + '</span></span></div>');
     r1.push(fbox({ act: 'all', ic: '🚚', c: '#3f7f2a', t: '#e2f0da', en: 'In DISPATCH SHEET', sh: 'DISPATCH', hi: 'डिस्पैच शीट में चढ़ा', big: trips.length, unit: ' trips', lines: [qtlH(sum(live, 'nqty')), cancel ? X(cancel + ' cancelled') : ''] }));
   }
   html += '<div class="frow"><div class="rt"><span class="no">1</span>TO SHEET → DISPATCH SHEET <span class="hi">(TO कटा → डिस्पैच चढ़ा)</span></div>' +
-    '<div class="fboxes">' + r1.join('') + '</div>' + bar1 + (math1 ? '<p class="fmath">' + math1 + '</p>' : '') + '</div>';
+    '<div class="fboxes">' + r1.join('') + '</div>' + bar1 + (math1 ? '<p class="fmath">' + math1 + '</p>' : '') + warn1 + '</div>';
 
   // row 2: weights of the dispatch trips
   var r2 = [
@@ -736,7 +807,7 @@ function renderFlow() {
   if (S.toOpen && TOS) renderTo();
 }
 var TO_ST = { pend: ['Pending', 'बाकी'], run: ['Running', 'चालू'], comp: ['Completed', 'पूरी'], cancel: ['Cancelled', 'रद्द'] };
-var TO_VIEWS = [['pend', 'Pending list', 'बाकी लिस्ट'], ['to', 'TO-wise', 'TO के हिसाब से'], ['caller', 'Caller-wise', 'कॉलर'], ['veh', 'Vehicle-wise', 'गाड़ी'], ['date', 'Day-wise', 'दिन'], ['from', 'Society-wise', 'समिति'], ['extra', 'Not in TO SHEET', 'TO SHEET में नहीं']];
+var TO_VIEWS = [['pend', 'Pending list', 'बाकी लिस्ट'], ['to', 'TO-wise', 'TO के हिसाब से'], ['caller', 'Caller-wise', 'कॉलर'], ['veh', 'Vehicle-wise', 'गाड़ी'], ['date', 'Day-wise', 'दिन'], ['from', 'Society-wise', 'समिति'], ['check', '⚠ Check entries', 'जाँचें']];
 function toList() {
   var q = norm(S.q);
   return TOS.list.filter(function (t) { return !q || [t.veh, t.caller, t.gp, t.to, t.from, t.toc, t.dist].join(' ').toUpperCase().indexOf(q) >= 0; });
@@ -747,9 +818,9 @@ function renderTo() {
   if (!box || !TOS) return;
   var L = toList(), cnt = { pend: [], run: [], comp: [], cancel: [] };
   L.forEach(function (t) { cnt[t.st].push(t); });
-  var v = S.toView || 'pend';
+  var v = S.toView === 'extra' ? 'check' : S.toView || 'pend';
   box.innerHTML = '<div class="row between" style="margin:8px 0 6px"><div class="chips" id="toViews">' + TO_VIEWS.map(function (x) {
-      var n = x[0] === 'pend' ? ' ' + cnt.pend.length : x[0] === 'extra' ? ' ' + TOS.extra.length : '';
+      var n = x[0] === 'pend' ? ' ' + cnt.pend.length : x[0] === 'check' ? ' ' + chkTrips() : '';
       return '<button type="button" data-tov="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + esc(x[1]) + n + hi(x[2]) + '</button>';
     }).join('') + '</div><button class="hbtn" type="button" id="csvTo">⬇ CSV</button></div>' +
     '<p class="note">Matched by gate pass number with DISPATCH SHEET' + (DATA.vehCaller ? ' · caller from CALLING SHEET' : ' · caller names need the new Code.gs') + (S.q ? ' · search "' + esc(S.q) + '"' : '') + ' <span class="hi">(गेट पास नंबर से मिलान)</span></p>' +
@@ -757,18 +828,12 @@ function renderTo() {
 }
 function toTable(v, L, cnt) {
   var th = function (a) { return '<thead><tr>' + a.map(function (c) { return '<th' + (c[2] ? ' class="r"' : '') + '>' + esc(c[0]) + (c[1] ? hi(c[1]) : '') + '</th>'; }).join('') + '</tr></thead>'; };
-  if (v === 'pend' || v === 'extra') {
-    if (v === 'extra') {
-      var X = TOS.extra;
-      if (!X.length) return '<div class="empty">Every gate pass in DISPATCH SHEET is in TO SHEET ✔ (सब मिल गए)</div>';
-      return '<table>' + th([['Vehicle', 'गाड़ी'], ['Trip No.', 'ट्रिप'], ['Gate Pass (in DISPATCH SHEET)', 'गेट पास'], ['TO No.', 'टीओ'], ['Qty (qtl)', 'क्विंटल', 1], ['Start Date', 'तारीख']]) + '<tbody>' +
-        X.map(function (o) { return '<tr><td>' + esc(o.veh) + '</td><td>' + esc(o.trip) + '</td><td><b>' + esc(o.gpno) + '</b></td><td>' + esc(toNoOf(o)) + '</td><td class="r num">' + esc(nfmt(o.nqty)) + '</td><td>' + esc(fmtD(o.date)) + '</td></tr>'; }).join('') +
-        '</tbody></table>';
-    }
+  if (v === 'check') return checkTable();
+  if (v === 'pend') {
     var P = cnt.pend.slice().sort(function (a, b) { return (a.date || '9') < (b.date || '9') ? -1 : (a.date || '9') > (b.date || '9') ? 1 : 0; });   // oldest first
     if (!P.length) return '<div class="empty">Nothing pending - every gate pass is entered ✔ (सबकी एंट्री हो गई)</div>';
     return '<table>' + th([['Vehicle', 'गाड़ी'], ['Caller', 'कॉलर'], ['Gate Pass', 'गेट पास'], ['TO No.', 'टीओ'], ['Qty (qtl)', 'क्विंटल', 1], ['Entry Date', 'तारीख'], ['From', 'उपार्जन केन्द्र'], ['To', 'संग्रहण केन्द्र']]) + '<tbody>' +
-      P.map(function (t) { return '<tr><td><b>' + esc(t.veh) + '</b></td><td class="clr">' + (t.caller ? esc(t.caller) : '<span class="mut">-</span>') + '</td><td>' + esc(t.gp) + '</td><td>' + esc(t.to) + '</td><td class="r num">' + esc(nfmt(t.q)) + '</td><td>' + esc(fmtD(t.date)) + '</td><td>' + esc(t.from) + '</td><td>' + esc(t.toc) + '</td></tr>'; }).join('') +
+      P.map(function (t) { return '<tr><td><b>' + esc(t.veh) + '</b></td><td class="clr">' + (t.caller ? esc(t.caller) : '<span class="mut">-</span>') + '</td><td>' + esc(t.gp) + (t.maybe ? '<span class="mayb" data-flow="check">⚠ maybe entered as ' + esc(t.maybe.gpno || '(blank)') + ' in trip ' + esc(t.maybe.trip) + '</span>' : '') + '</td><td>' + esc(t.to) + '</td><td class="r num">' + esc(nfmt(t.q)) + '</td><td>' + esc(fmtD(t.date)) + '</td><td>' + esc(t.from) + '</td><td>' + esc(t.toc) + '</td></tr>'; }).join('') +
       '</tbody></table>';
   }
   var m = {};
@@ -1188,9 +1253,9 @@ $('#flow').addEventListener('click', function (e) {
   if (f) {
     var a = f.getAttribute('data-flow');
     if (a === 'toggle') { S.toOpen = !S.toOpen; renderFlow(); return; }
-    if (a === 'to' || a === 'pend') {
+    if (a === 'to' || a === 'pend' || a === 'check') {
       // open the TO SHEET list under the boxes
-      S.toOpen = true; S.toView = a === 'pend' ? 'pend' : 'to'; renderFlow();
+      S.toOpen = true; S.toView = a === 'to' ? 'to' : a; renderFlow();
       var d = document.querySelector('#flow .todet'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' });
       return;
     }
