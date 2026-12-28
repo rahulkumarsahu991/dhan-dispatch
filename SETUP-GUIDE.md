@@ -138,18 +138,27 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
 - **Upar filter:** (phone par "🔍 Filters" button dabane par khulte hain; button par likha rehta hai kya chuna hai) Days (aaj / kal / 7 din …), District (जिला), Society (समिति), Warehouse (गोदाम), Entered By aur Search.
   District chunoge to Society aur Warehouse ki list me sirf usi jile ke naam aayenge. Warehouse chunoge to Society me
   sirf us warehouse me jaane wali samitiyan aayengi, aur Society chunoge to Warehouse me sirf uske warehouse. "✕ Clear filters" se sab hat jaata hai.
+- **📊 Full status (पूरा हिसाब) - Dashboard ke sabse upar:** poore season ka hisaab, 2 line me 6 box. Ye box **filter se
+  nahi badalte** (sab din, poori sheet). Kisi bhi box par tap karo to uski list khulti hai.
+  - **Line 1 - TO SHEET → DISPATCH SHEET (TO कटा → डिस्पैच चढ़ा):**
+    **In TO SHEET** (kitne gate pass ka TO kata, quintal / MT, kitne TO number) ·
+    **In DISPATCH SHEET** (kitni trip chadhi, unme TO SHEET ke kitne gate pass; laal me "not in TO SHEET" = galat type kiya gate pass) ·
+    **Pending** (TO SHEET me hai par dispatch nahi chadha). Neeche patti aur hisaab: *TO SHEET 41 = 16 chadha + 25 baaki*.
+  - **Line 2 - Trip weight (लोडिंग → उतराई):**
+    **Loading WT entered** (kitni trip ka loading wajan dala; nahi dala to laal me) ·
+    **UN WT not entered (running)** (raste me, Parchi WT baaki) ·
+    **Completed (UN WT entered)** (loading → unloading quintal aur difference MT).
+    Hisaab: *DISPATCH 17 trips = 4 completed + 12 running + 1 cancelled*.
+  - **📋 TO SHEET list** (box ke neeche, tap karke kholo): **Pending list** (kis gaadi ka kaunsa gate pass baaki, sabse
+    purana upar), **TO-wise**, **Vehicle-wise**, **Day-wise**, **Society-wise**, **Not in TO SHEET**, aur **⬇ CSV**.
+    Milan gate pass number se hota hai (space / dash ka farak nahi padta). Isme sirf Search lagta hai.
+  - Dispatch / Running / Completed box se list khulti hai to din ka filter **All days** ho jaata hai (box bhi sab din ka hai).
+  - Naya `Code.gs` deploy na ho to TO SHEET wale box me "Needs the new Code.gs" likha aata hai.
 - **Longest running trips:** sabse der se chal rahi 5 trips. Jo trip chune hue ghante (6 / 12 / 24 / 48) se zyada
   der se chal rahi hai wo **laal hokar blink** karti hai. Running Vehicles tab ke upar laal dot bhi dikhta hai.
-- **8 box:** Trips, Gate Passes (alag-alag gate pass number), Quantity, Bags, MT, Running now, Completed, Hamali Pending.
-  Unloading wale column hon to 2 box aur: **Unloaded MT** (kitni trip tauli gayi) aur **Difference MT** (kul kami MT me, % aur kg).
+- **📅 Chune hue din ka hisaab (neeche):** Filters (Days / District / Society ...) ke hisaab se 8 box: Trips, Gate Passes,
+  Quantity (quintal + MT), Bags, Completed, **Unloaded MT**, **Difference MT** (kami MT me, % aur kg), Hamali Pending.
   Report tab me bhi **Unloaded** aur **Difference MT** column aate hain.
-- **📋 TO SHEET: Total · Entered · Pending:** TO SHEET ke kitne gate pass **kul** hain, kitno ki **entry** DISPATCH SHEET me
-  ho gayi, aur kitne **baaki** hain (ginti + quintal + MT). Milan gate pass number se hota hai (space / dash ka farak nahi padta).
-  Patti (bar) me: Completed, Running, Cancelled, Pending. Neeche chip:
-  **Pending list** (kis gaadi ka kaunsa gate pass baaki, sabse purana upar), **TO-wise**, **Vehicle-wise**, **Day-wise**,
-  **Society-wise**, aur **Not in TO SHEET** (DISPATCH SHEET me aisa gate pass jo TO SHEET me nahi - aksar galat type kiya number).
-  Ye poori TO SHEET ka hisaab hai: din / jila / samiti filter isme nahi lagte, sirf Search lagta hai. **⬇ CSV** se poori list.
-  (Naya `Code.gs` deploy zaroori; purana server ho to box me "Needs the new Code.gs" likha aata hai.)
 - **Completed Trips tab:** sirf woh trip jinka **Parchi WT for Unloading** bhar diya gaya. Har trip ki puri hone ki
   tarikh-samay, gaadi, From → To, Loading, Unloading, **Difference** (kami ho to laal ⚠ aur %), trip me laga samay,
   driver, hamali bhugtan. Upar kul Loading / Unloading / Difference. Din ka filter yahan **trip khatam hone ki tarikh**
