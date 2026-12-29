@@ -151,6 +151,8 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
     Hisaab: *DISPATCH 17 trips = 4 completed + 12 running + 1 cancelled*.
   - **📋 TO SHEET list** (box ke neeche, tap karke kholo): **Pending list** (kis gaadi ka kaunsa gate pass baaki, gaadi ka **Caller**, sabse
     purana upar), **TO-wise**, **Caller-wise** (har caller ki kitni gaadi ka kitna baaki), **Vehicle-wise**, **Day-wise**, **Society-wise**, **⚠ Check entries**, aur **⬇ CSV**.
+    **⬇ CSV · 20** = sirf wahi list jo abhi khuli hai, utni hi lines (Pending kholo to sirf Pending, Search lagao to sirf woh).
+    Excel me khul jaati hai.
     Milan gate pass number se hota hai (space / dash ka farak nahi padta). Isme sirf Search lagta hai.
     Caller ka naam **CALLING SHEET** ke "Caller Assigned" se aata hai (gaadi number se milan). Search me caller ka naam bhi daal sakte ho.
   - **⚠ Check entries (एंट्री जाँचें):** DISPATCH SHEET ki woh entry jo TO SHEET se nahi milti. 4 tarah ki galti pakadta hai:
