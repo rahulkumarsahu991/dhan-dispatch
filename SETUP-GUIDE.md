@@ -128,6 +128,8 @@ panel me "✎ Edit" se theek hoti hai. Yahan **sheet ki haal ki 60 puri trip** (
 **🚚 Running kab tak:** trip tab tak Running me rehti hai jab tak **Parchi WT** nahi bharta. Sirf **Trip End Date** ya
 "Completed" status bharne se trip khatam nahi maani jaati (pehle aisi trip Running aur Completed dono se gayab ho jaati thi).
 Cancelled trip Running me nahi dikhti. Ye rule entry app, admin panel aur server teeno me same hai (naya `Code.gs` deploy zaroori).
+Running tab me har chalti gaadi ka **chhota card**: phone par 2 ek line me, laptop par 4-5. Upar likha aata hai kitni gaadi chalu
+hain aur kitni 24 ghante se zyada. Card ke left ka rang: **hara** 12 ghante se kam, **peela** 12-24 ghante, **lal** 24 ghante se zyada.
 Jo entry net na hone se abhi sheet me nahi gayi (⏳ Waiting / ⚠ Error), woh upar "Not in sheet yet"
 me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte ho.
 

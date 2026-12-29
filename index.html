@@ -154,6 +154,28 @@ button.item{cursor:pointer}
 .item.sm .wts .when{color:var(--muted);margin-left:auto}
 .item.sm .acts button{padding:4px 10px;font-size:12px}
 @media (min-width:900px){#mineList{grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}}
+/* running trips: small cards, 2 in a row on the phone, 4-5 on a laptop; left colour = hours running */
+#openList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}
+@media (min-width:600px){#openList{grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}}
+.item.rn{padding:7px 9px 8px 10px;gap:3px;border-radius:12px;border-left:4px solid var(--leaf-2);min-width:0;justify-content:flex-start;transition:box-shadow .15s,transform .15s}
+.item.rn.mid{border-left-color:var(--grain)}
+.item.rn.old{border-left-color:var(--bad);background:#fff6f1}
+button.item.rn:hover{box-shadow:0 4px 14px rgba(60,80,30,.17);transform:translateY(-1px)}
+button.item.rn:active{transform:translateY(0)}
+.rn .h{flex-wrap:wrap;gap:2px 5px}
+.rn .veh{font-size:14.5px;letter-spacing:.01em;white-space:nowrap;flex:none;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.rn .age{margin-left:auto;flex:none;font-size:11px;font-weight:800;border-radius:999px;padding:1px 6px;background:#e3f3e1;color:#1e6a22;white-space:nowrap}
+.rn.mid .age{background:#fff1cc;color:#7a5200}
+.rn.old .age{background:#fde2df;color:var(--bad)}
+.rn .l2{display:flex;align-items:center;gap:3px 6px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);line-height:1.3}
+.rn .tno{font-size:11px;padding:0 5px}
+.rn .st{margin-left:0;font-size:10.5px;padding:0 6px}
+.rn .rtl{font-size:12.5px;line-height:1.25;font-weight:600;color:#33402a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.rn .rtl i{font-style:normal;color:var(--leaf);font-weight:800}
+.rn .dr{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#openList .empty{grid-column:1/-1}
+@media (max-width:380px){.rn .veh{font-size:13.5px;letter-spacing:0}.rn .age{font-size:10.5px;padding:1px 5px}.rn .l2{font-size:11px;gap:2px 5px}.rn .tno{font-size:10.5px;padding:0 4px}.rn .rtl{font-size:12px}.item.rn{padding:6px 8px 7px 9px}}
+@media (max-width:340px){#openList{grid-template-columns:1fr}}
 .empty{background:var(--straw);border-radius:14px;padding:22px;text-align:center;color:var(--muted);border:1px dashed #d4ccaa}
 
 #toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;width:min(94vw,520px);pointer-events:none}
@@ -224,7 +246,7 @@ main{max-width:var(--w)}
 
   <section id="v-open" hidden>
     <div class="toolbar"><input type="search" id="openSearch" placeholder="Search vehicle / trip / driver (खोजें)" aria-label="Search"><button type="button" id="openRefresh">↻ Refresh</button></div>
-    <p class="foot note">Trips not completed yet <span class="hi">(जो ट्रिप अभी पूरी नहीं हुई)</span>. Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>.</p>
+    <p class="foot note" id="openNote">Trips not completed yet <span class="hi">(जो ट्रिप अभी पूरी नहीं हुई)</span>. Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>.</p>
     <div class="list" id="openList"></div>
   </section>
 
@@ -1326,8 +1348,12 @@ function hoursSince(sd, st) {
 }
 function fmtDate(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : (s || ''); }
 function renderOpen() {
-  var q = norm($('#openSearch').value), rows = openRows();
-  $('#openN').textContent = rows.length || '';
+  var q = norm($('#openSearch').value), rows = openRows(), all = rows.length;
+  $('#openN').textContent = all || '';
+  var late = rows.filter(function (r) { return hoursSince(r.sd, r.st) > 24; }).length;
+  $('#openNote').innerHTML = all ? '🚚 <b>' + all + '</b> running <span class="hi">(' + all + ' गाड़ी चालू)</span>' +
+    (late ? ' · <span class="late">⚠ ' + late + ' over 24 hrs</span> <span class="hi">(24 घंटे से ज्यादा)</span>' : '') + ' · Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>'
+    : 'Trips not completed yet <span class="hi">(जो ट्रिप अभी पूरी नहीं हुई)</span>. Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>.';
   if (q) rows = rows.filter(function (r) { return (r.veh + ' ' + r.trip + ' ' + r.drv + ' ' + r.from + ' ' + r.to).toUpperCase().indexOf(q) >= 0; });
   rows.sort(function (a, b) { return (b.sd + b.st).localeCompare(a.sd + a.st); });
   var box = $('#openList');
@@ -1335,13 +1361,20 @@ function renderOpen() {
     box.innerHTML = '<div class="empty">' + (q ? 'Nothing found (कुछ नहीं मिला)' : (INIT ? 'No running trips (कोई चालू ट्रिप नहीं) 🌾' : (API ? 'Loading list… (लिस्ट आ रही है)' : 'Running trips will show here after setup (सेटअप के बाद)'))) + '</div>';
     return;
   }
+  // small cards: 2 in a row on the phone, 5 on a laptop, so every running vehicle is seen at a glance
+  // colour = how long the trip is running: green under 12 hrs, yellow 12-24 hrs, red over 24 hrs
   box.innerHTML = rows.slice(0, 300).map(function (r) {
-    var h = hoursSince(r.sd, r.st);
-    var age = h == null ? '' : (h < 1 ? 'just started (अभी शुरू)' : Math.floor(h) + ' hrs (घंटे)');
-    return '<button type="button" class="item" data-openrow="' + esc(r.key) + '"><div class="h"><span class="veh">' + esc(r.veh) + '</span>' + (r.trip ? '<span class="tno">' + esc(r.trip) + '</span>' : '') +
-      (r.local ? '<span class="st pending">On phone (फोन में)</span>' : r.pend ? '<span class="st pending">Update pending (अपडेट बाकी)</span>' : (r.stat ? '<span class="st sent">' + esc(optLabel(r.stat)) + '</span>' : '')) + '</div>' +
-      '<div class="sub">' + esc(r.from || '?') + ' → ' + esc(r.to || '?') + '</div>' +
-      '<div class="meta">' + (r.drv ? '👤 ' + esc(r.drv) + ' · ' : '') + '🕒 ' + esc(fmtDate(r.sd)) + ' ' + esc(r.st) + (age ? ' · <span class="' + (h > 24 ? 'late' : '') + '">' + age + '</span>' : '') + '</div></button>';
+    var h = hoursSince(r.sd, r.st), cls = h == null ? '' : h > 24 ? ' old' : h >= 12 ? ' mid' : '';
+    var age = h == null ? '' : h < 1 ? 'New' : h < 48 ? Math.floor(h) + ' hrs' : Math.floor(h / 24) + ' days';
+    var ageHi = h == null ? '' : h < 1 ? 'अभी शुरू' : h < 48 ? Math.floor(h) + ' घंटे से चालू' : Math.floor(h / 24) + ' दिन से चालू';
+    var tm = toInput({ sp: { type: 'time' } }, r.st) || r.st, dm = String(fmtDate(r.sd)).replace(/-\d{4}$/, '');
+    var tag = r.local ? '<span class="st pending" title="On phone, not in sheet yet (फोन में)">On phone</span>' : r.pend ? '<span class="st pending" title="Update pending (अपडेट बाकी)">Update pending</span>' :
+      (r.stat && !/RUN|START|CHAL|ON ?GOING|TRANSIT|चालू/i.test(r.stat) ? '<span class="st sent">' + esc(r.stat) + '</span>' : '');
+    return '<button type="button" class="item rn' + cls + '" data-openrow="' + esc(r.key) + '" title="' + esc(r.veh + (r.trip ? ' · ' + r.trip : '') + ' · ' + (r.from || '?') + ' → ' + (r.to || '?') + (ageHi ? ' · ' + ageHi : '')) + '">' +
+      '<div class="h"><span class="veh">' + esc(r.veh) + '</span>' + (age ? '<span class="age">' + esc(age) + '</span>' : '') + '</div>' +
+      '<div class="l2">' + (r.trip ? '<span class="tno">' + esc(r.trip) + '</span>' : '') + (dm || tm ? '<span class="tm">' + esc(dm) + (tm ? ' ' + esc(tm) : '') + '</span>' : '') + tag + '</div>' +
+      '<div class="rtl">' + esc(r.from || '?') + ' <i>→</i> ' + esc(r.to || '?') + '</div>' +
+      (r.drv ? '<div class="dr">👤 ' + esc(r.drv) + '</div>' : '') + '</button>';
   }).join('');
 }
 document.addEventListener('click', function (ev) {
