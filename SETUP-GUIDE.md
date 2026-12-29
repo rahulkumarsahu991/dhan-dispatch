@@ -158,9 +158,12 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
     **gate pass khaali**, aur **TO SHEET me doosri gaadi ka gate pass**. Aisi entry ho to row 1 ke neeche **laal patti** aati hai
     ("Tap to see and fix the gate pass number"). Har galti ke card me **👉 Maybe ...** = TO SHEET me usi gaadi ki line
     (pehle same TO number, phir same quantity, phir paas wali date), aur **✎ Edit** se seedha sahi gate pass daal sakte ho.
-  - **Pending - not dispatched** me sirf woh TO SHEET line aati hai jiski koi trip DISPATCH SHEET me nahi hai. Agar trip chadh gayi par
-    gate pass galat / khaali / dobara dala hai, to us trip ki "👉 Maybe" wali line Pending me **nahi** gini jaati ("Not counted in Pending").
-    Isliye hamesha: *TO SHEET = dispatch chadha + Pending*, aur har DISPATCH trip ek TO line leti hai.
+  - **Pending - not dispatched** me sirf woh gate pass aata hai jiski **gaadi DISPATCH SHEET me hai hi nahi** (koi trip nahi chadhi).
+    Agar trip chadh gayi par gate pass galat / khaali / dobara dala hai, to us trip ki "👉 Maybe" wali line Pending me nahi gini jaati.
+  - **🚚 Vehicle in DISPATCH (गाड़ी चढ़ी, गेट पास नहीं):** jis gaadi ki trip DISPATCH me chadh chuki hai, uska baaki gate pass Pending me
+    nahi, is alag list me aata hai (row 1 ke neeche **peeli patti**, tap karke kholo). Har line ke saath gaadi ki chadhi trips dikhti hain
+    (trip no., date, Running / Completed, gate pass). Aksar matlab: agli trip ki entry baaki hai, ya kisi trip me gate pass galat dala hai.
+    Hisaab: *TO SHEET = dispatch chadha + Pending + Vehicle in DISPATCH*. TO-wise / Caller-wise wali table me iska alag column hai.
   - Dispatch / Running / Completed box se list khulti hai to din ka filter **All days** ho jaata hai (box bhi sab din ka hai).
   - Naya `Code.gs` deploy na ho to TO SHEET wale box me "Needs the new Code.gs" likha aata hai. Caller ke liye bhi naya Code.gs chahiye
     (purane server par Caller column me "-" aata hai).
