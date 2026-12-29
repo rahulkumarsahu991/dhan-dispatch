@@ -174,12 +174,10 @@ button.item.rn:active{transform:translateY(0)}
 .rn .rtl i{font-style:normal;color:var(--leaf);font-weight:800}
 .rn .dr{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #openList .empty{grid-column:1/-1}
-/* running over 4 hrs: the card flashes dark red, fast (on / off, text turns white while red) */
+/* running over 4 hrs: the card flashes light red, fast (on / off); text stays dark, so it is easy to read */
 .item.rn.old.blink{border-color:#e8a29b;border-left-color:var(--bad)}
 .item.rn.blink{animation:rnBlink .8s steps(1,end) infinite}
-.rn.blink .veh,.rn.blink .rtl,.rn.blink .rtl i,.rn.blink .l2,.rn.blink .dr{animation:rnBlinkTx .8s steps(1,end) infinite}
-@keyframes rnBlink{50%{background-color:#8b0d0d;border-color:#8b0d0d;border-left-color:#5c0606;box-shadow:0 0 0 2px rgba(139,13,13,.35)}}
-@keyframes rnBlinkTx{50%{color:#fff}}
+@keyframes rnBlink{50%{background-color:#ffc4bd;border-color:#e2675d;border-left-color:#c62828;box-shadow:0 0 0 2px rgba(226,103,93,.35)}}
 
 @media (max-width:380px){.rn .veh{font-size:13.5px;letter-spacing:0}.rn .age{font-size:10.5px;padding:1px 5px}.rn .l2{font-size:11px;gap:2px 5px}.rn .tno{font-size:10.5px;padding:0 4px}.rn .rtl{font-size:12px}.item.rn{padding:6px 8px 7px 9px}}
 @media (max-width:340px){#openList{grid-template-columns:1fr}}
