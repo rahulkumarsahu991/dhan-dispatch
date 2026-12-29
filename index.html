@@ -174,6 +174,13 @@ button.item.rn:active{transform:translateY(0)}
 .rn .rtl i{font-style:normal;color:var(--leaf);font-weight:800}
 .rn .dr{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #openList .empty{grid-column:1/-1}
+/* running over 4 hrs: the card flashes dark red, fast (on / off, text turns white while red) */
+.item.rn.old.blink{border-color:#e8a29b;border-left-color:var(--bad)}
+.item.rn.blink{animation:rnBlink .8s steps(1,end) infinite}
+.rn.blink .veh,.rn.blink .rtl,.rn.blink .rtl i,.rn.blink .l2,.rn.blink .dr{animation:rnBlinkTx .8s steps(1,end) infinite}
+@keyframes rnBlink{50%{background-color:#8b0d0d;border-color:#8b0d0d;border-left-color:#5c0606;box-shadow:0 0 0 2px rgba(139,13,13,.35)}}
+@keyframes rnBlinkTx{50%{color:#fff}}
+
 @media (max-width:380px){.rn .veh{font-size:13.5px;letter-spacing:0}.rn .age{font-size:10.5px;padding:1px 5px}.rn .l2{font-size:11px;gap:2px 5px}.rn .tno{font-size:10.5px;padding:0 4px}.rn .rtl{font-size:12px}.item.rn{padding:6px 8px 7px 9px}}
 @media (max-width:340px){#openList{grid-template-columns:1fr}}
 .empty{background:var(--straw);border-radius:14px;padding:22px;text-align:center;color:var(--muted);border:1px dashed #d4ccaa}
@@ -206,6 +213,7 @@ main{max-width:var(--w)}
 /* phone turned sideways: give the form more room */
 @media (max-height:520px) and (orientation:landscape){.top{position:static}.save,.clear{height:46px}.savebar{padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}main{padding-bottom:100px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){.item.rn.blink{background:#fbdcd6;border-left-color:#8b0d0d}}
 </style>
 </head>
 <body>
@@ -1347,12 +1355,15 @@ function hoursSince(sd, st) {
   return isFinite(ms) ? ms / 3600000 : null;
 }
 function fmtDate(s) { var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); return m ? m[3] + '-' + m[2] + '-' + m[1] : (s || ''); }
+var BLINK_H = 4;   // a running trip blinks after this many hours
 function renderOpen() {
   var q = norm($('#openSearch').value), rows = openRows(), all = rows.length;
   $('#openN').textContent = all || '';
-  var late = rows.filter(function (r) { return hoursSince(r.sd, r.st) > 24; }).length;
+  var hrs = rows.map(function (r) { return hoursSince(r.sd, r.st); });
+  var blink = hrs.filter(function (h) { return h > BLINK_H; }).length, late = hrs.filter(function (h) { return h > 24; }).length;
   $('#openNote').innerHTML = all ? '🚚 <b>' + all + '</b> running <span class="hi">(' + all + ' गाड़ी चालू)</span>' +
-    (late ? ' · <span class="late">⚠ ' + late + ' over 24 hrs</span> <span class="hi">(24 घंटे से ज्यादा)</span>' : '') + ' · Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>'
+    (blink ? ' · <span class="late">🔴 ' + blink + ' over ' + BLINK_H + ' hrs, blinking</span> <span class="hi">(' + BLINK_H + ' घंटे से ज्यादा)</span>' : '') +
+    (late ? ' · <span class="late">' + late + ' over 24 hrs</span>' : '') + ' · Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>'
     : 'Trips not completed yet <span class="hi">(जो ट्रिप अभी पूरी नहीं हुई)</span>. Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>.';
   if (q) rows = rows.filter(function (r) { return (r.veh + ' ' + r.trip + ' ' + r.drv + ' ' + r.from + ' ' + r.to).toUpperCase().indexOf(q) >= 0; });
   rows.sort(function (a, b) { return (b.sd + b.st).localeCompare(a.sd + a.st); });
@@ -1362,9 +1373,9 @@ function renderOpen() {
     return;
   }
   // small cards: 2 in a row on the phone, 5 on a laptop, so every running vehicle is seen at a glance
-  // colour = how long the trip is running: green under 12 hrs, yellow 12-24 hrs, red over 24 hrs
+  // colour = how long the trip is running: green up to 4 hrs, yellow 4-24 hrs, red over 24 hrs; over 4 hrs the card blinks
   box.innerHTML = rows.slice(0, 300).map(function (r) {
-    var h = hoursSince(r.sd, r.st), cls = h == null ? '' : h > 24 ? ' old' : h >= 12 ? ' mid' : '';
+    var h = hoursSince(r.sd, r.st), cls = h == null ? '' : h > 24 ? ' old blink' : h > BLINK_H ? ' mid blink' : '';
     var age = h == null ? '' : h < 1 ? 'New' : h < 48 ? Math.floor(h) + ' hrs' : Math.floor(h / 24) + ' days';
     var ageHi = h == null ? '' : h < 1 ? 'अभी शुरू' : h < 48 ? Math.floor(h) + ' घंटे से चालू' : Math.floor(h / 24) + ' दिन से चालू';
     var tm = toInput({ sp: { type: 'time' } }, r.st) || r.st, dm = String(fmtDate(r.sd)).replace(/-\d{4}$/, '');
@@ -1584,6 +1595,8 @@ document.addEventListener('visibilitychange', function () {
 });
 window.addEventListener('pagehide', beaconAll);
 setInterval(function () { if (document.visibilityState === 'visible' && ENTRIES.some(function (e) { return e.status !== 'sent'; })) renderMine(); }, 5000);
+// Running tab open: update the hours (and which cards blink) every minute
+setInterval(function () { if (document.visibilityState === 'visible' && !$('#v-open').hidden) renderOpen(); }, 60000);
 if (API) { refreshInit(false, false); flush(true); }
 
 if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
