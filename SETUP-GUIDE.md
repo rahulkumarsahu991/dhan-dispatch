@@ -145,7 +145,7 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
   nahi badalte** (sab din, poori sheet). Kisi bhi box par tap karo to uski list khulti hai.
   - **Line 1 - TO SHEET → DISPATCH SHEET (TO कटा → डिस्पैच चढ़ा):**
     **In TO SHEET** (kitne gate pass ka TO kata, quintal / MT, kitne TO number) ·
-    **In DISPATCH SHEET** (kitni trip chadhi, unme TO SHEET ke kitne gate pass; laal me "not in TO SHEET" = galat type kiya gate pass) ·
+    **In DISPATCH SHEET** (kitni trip chadhi, unme TO SHEET ke kitne gate pass) ·
     **Pending** (TO SHEET me hai par dispatch nahi chadha). Neeche patti aur hisaab: *TO SHEET 41 = 16 chadha + 25 baaki*.
   - **Line 2 - Trip weight (लोडिंग → उतराई):**
     **Loading WT entered** (kitni trip ka loading wajan dala; nahi dala to laal me) ·
@@ -153,15 +153,17 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
     **Completed (UN WT entered)** (loading → unloading quintal aur difference MT).
     Hisaab: *DISPATCH 17 trips = 4 completed + 12 running + 1 cancelled*.
   - **📋 TO SHEET list** (box ke neeche, tap karke kholo): **Pending list** (kis gaadi ka kaunsa gate pass baaki, gaadi ka **Caller**, sabse
-    purana upar), **TO-wise**, **Caller-wise** (har caller ki kitni gaadi ka kitna baaki), **Vehicle-wise**, **Day-wise**, **Society-wise**, **⚠ Check entries**, aur **⬇ CSV**.
+    purana upar), **TO-wise**, **Caller-wise** (har caller ki kitni gaadi ka kitna baaki), **Vehicle-wise**, **Day-wise**, **Society-wise**, **🔎 Check entries**, aur **⬇ CSV**.
     **⬇ CSV · 20** = sirf wahi list jo abhi khuli hai, utni hi lines (Pending kholo to sirf Pending, Search lagao to sirf woh).
     Excel me khul jaati hai.
-    Milan gate pass number se hota hai (space / dash ka farak nahi padta). Isme sirf Search lagta hai.
+    Milan **gaadi number + gate pass number** se hota hai (space / dash ka farak nahi padta). Wahi gate pass / TO number doosri
+    gaadi ke saath ho to woh alag line hai, galti nahi. Isme sirf Search lagta hai.
     Caller ka naam **CALLING SHEET** ke "Caller Assigned" se aata hai (gaadi number se milan). Search me caller ka naam bhi daal sakte ho.
-  - **⚠ Check entries (एंट्री जाँचें):** DISPATCH SHEET ki woh entry jo TO SHEET se nahi milti. 4 tarah ki galti pakadta hai:
-    **ek gate pass 2 trip me** (aksar doosri trip me purana gate pass daal diya), **gate pass TO SHEET me nahi** (galat type),
-    **gate pass khaali**, aur **TO SHEET me doosri gaadi ka gate pass**. Aisi entry ho to row 1 ke neeche **laal patti** aati hai
-    ("Tap to see and fix the gate pass number"). Har galti ke card me **👉 Maybe ...** = TO SHEET me usi gaadi ki line
+  - **🔎 Check entries (एंट्री जाँचें):** DISPATCH SHEET ki woh entry jo TO SHEET se gaadi + gate pass se nahi milti. Ye sirf
+    TO SHEET list ke is tab me dikhti hai, dashboard par **laal patti nahi aati**. 3 tarah ki baat dikhata hai:
+    **ek hi gaadi, ek gate pass 2 trip me** (aksar doosri trip me purana gate pass daal diya), **is gaadi ka gate pass TO SHEET me nahi**
+    (galat type, ya TO SHEET me line abhi nahi chadhi), aur **gate pass khaali**. Doosri gaadi ke saath same gate pass / TO = sahi.
+    Har card me **👉 Maybe ...** = TO SHEET me usi gaadi ki line
     (pehle same TO number, phir same quantity, phir paas wali date), aur **✎ Edit** se seedha sahi gate pass daal sakte ho.
   - **Pending - not dispatched** me sirf woh gate pass aata hai jiski **gaadi DISPATCH SHEET me hai hi nahi** (koi trip nahi chadhi).
     Agar trip chadh gayi par gate pass galat / khaali / dobara dala hai, to us trip ki "👉 Maybe" wali line Pending me nahi gini jaati.
@@ -301,8 +303,8 @@ version aata hai.
 
 Server `TO SHEET` tab padhta hai (CONFIG me `TO_TAB`). Heading wali row pehli 15 row me kahin bhi ho sakti hai; usme
 **Vehicle Number**, **Gate Pass Number**, **TO Number** aur **Estimated Qty (Qtl)** column chahiye (Entry Date ho to wo bhi
-chip par dikhta hai). Jis gate pass ka number DISPATCH SHEET ke "गेट पास न." column me pehle se hai, wo suggestion me nahi
-aata. Ek baar me sabse nayi 300 baaki gate pass phone par jaati hain (`TO_MAX`). Iske liye naya `Code.gs` paste karke
+chip par dikhta hai). Jo **gaadi + gate pass** DISPATCH SHEET me pehle se hai, wo usi gaadi ke suggestion me nahi
+aata. Wahi gate pass doosri gaadi ki TO SHEET line me ho to us gaadi ke liye suggestion me aata rehta hai. Ek baar me sabse nayi 300 baaki gate pass phone par jaati hain (`TO_MAX`). Iske liye naya `Code.gs` paste karke
 **New version** deploy karo (apna asli `ADMIN_PIN` aur delete password wapas daalna mat bhoolna).
 
 ## Lock aur Admin Edit (naya Code.gs zaroori)

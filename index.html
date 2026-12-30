@@ -560,16 +560,18 @@ function fromChanged() {
 // INIT.toPend (from the server): { CG08AS3611: [[gate pass, TO no., qty quintal, entry date], ...] }, newest first
 var TOFILL = null;   // what was filled from TO SHEET: { veh, gp, to, qty }
 function gpKey(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
-function usedGp() {   // gate passes already used on this phone or in the trips the phone knows (the server already left out the sheet's)
-  var u = {}, add = function (v) { var k = gpKey(v); if (k) u[k] = 1; };
-  if (!F.gp) return u;
-  ENTRIES.forEach(function (e) { if (e.data && (MODE.kind !== 'local' || e.id !== MODE.id)) add(e.data[F.gp.k]); });
-  ((INIT && INIT.open) || []).concat((INIT && INIT.done) || []).forEach(function (r) { add(r[F.gp.i + 1]); });
+// vehicle + gate pass: the same gate pass / TO number can come with another vehicle, so it stays free for that vehicle
+function vgKey(veh, gp) { var g = gpKey(gp); return g ? normVeh(veh) + '|' + g : ''; }
+function usedGp() {   // vehicle + gate pass already used on this phone or in the trips the phone knows (the server already left out the sheet's)
+  var u = {}, add = function (veh, v) { var k = vgKey(veh, v); if (k) u[k] = 1; };
+  if (!F.gp || !F.veh) return u;
+  ENTRIES.forEach(function (e) { if (e.data && (MODE.kind !== 'local' || e.id !== MODE.id)) add(e.data[F.veh.k], e.data[F.gp.k]); });
+  ((INIT && INIT.open) || []).concat((INIT && INIT.done) || []).forEach(function (r) { add(r[F.veh.i + 1], r[F.gp.i + 1]); });
   return u;
 }
 function toFor(veh) {
   var list = ((INIT && INIT.toPend) || {})[normVeh(veh)] || [], u = usedGp();
-  return list.filter(function (x) { return x && x[0] && !u[gpKey(x[0])]; });
+  return list.filter(function (x) { return x && x[0] && !u[vgKey(veh, x[0])]; });
 }
 function qtyOk(v) { v = String(v == null ? '' : v).replace(/,/g, '').trim(); return /^\d+(\.\d+)?$/.test(v) && parseFloat(v) > 0 ? v : ''; }
 function fillTo(x, onlyEmpty) {
