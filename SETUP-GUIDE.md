@@ -160,11 +160,16 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
     gaadi ke saath ho to woh alag line hai, galti nahi. Isme sirf Search lagta hai.
     Caller ka naam **CALLING SHEET** ke "Caller Assigned" se aata hai (gaadi number se milan). Search me caller ka naam bhi daal sakte ho.
   - **🔎 Check entries (एंट्री जाँचें):** DISPATCH SHEET ki woh entry jo TO SHEET se gaadi + gate pass se nahi milti. Ye sirf
-    TO SHEET list ke is tab me dikhti hai, dashboard par **laal patti nahi aati**. 3 tarah ki baat dikhata hai:
-    **ek hi gaadi, ek gate pass 2 trip me** (aksar doosri trip me purana gate pass daal diya), **is gaadi ka gate pass TO SHEET me nahi**
+    TO SHEET list ke is tab me dikhti hai, dashboard par **laal patti nahi aati**. Ye baatein dikhata hai:
+    **ek hi gaadi, ek gate pass 2 trip me**, **is gaadi ka gate pass TO SHEET me nahi**
     (galat type, ya TO SHEET me line abhi nahi chadhi), aur **gate pass khaali**. Doosri gaadi ke saath same gate pass / TO = sahi.
-    Har card me **👉 Maybe ...** = TO SHEET me usi gaadi ki line
-    (pehle same TO number, phir same quantity, phir paas wali date), aur **✎ Edit** se seedha sahi gate pass daal sakte ho.
+    - Ek gate pass 2 trip me ho to **jis trip ki society (aur warehouse) TO SHEET ki line se milti hai, wahi sahi** (ℹ️), doosri par ⚠.
+      Card me trip ka "kahan se → kahan tak" aur TO SHEET wala bhi dikhta hai.
+    - Doosri trip ka raasta, TO number aur samay bhi wahi ho to **"Same trip entered twice?"** (ek hi trip do baar chadhi):
+      use ✎ Edit → Trip Status → CANCELLED karo.
+    - **👉 Maybe ...** = TO SHEET me usi gaadi ki baaki line, **sirf usi society ki** (Hindi naam bhi milta hai: अरमरीकला = Armarikala,
+      जगतरा फड = Jagtara). Doosri society ki line kabhi nahi batata. Pehle same TO number, phir same quantity, phir paas wali date.
+      Maybe na aaye to gate pass paper (parchi) se dekho. **✎ Edit** se seedha sahi gate pass daal sakte ho.
   - **Pending - not dispatched** me sirf woh gate pass aata hai jiski **gaadi DISPATCH SHEET me hai hi nahi** (koi trip nahi chadhi).
     Agar trip chadh gayi par gate pass galat / khaali / dobara dala hai, to us trip ki "👉 Maybe" wali line Pending me nahi gini jaati.
   - **🚚 Vehicle in DISPATCH (गाड़ी चढ़ी, गेट पास नहीं):** jis gaadi ki trip DISPATCH me chadh chuki hai, uska baaki gate pass Pending me
