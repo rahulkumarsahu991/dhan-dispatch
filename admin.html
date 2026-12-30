@@ -616,6 +616,10 @@ function load(manual) {
 function setMsg(t, bad, good) { $('#msg').innerHTML = t ? '<div class="msg' + (bad ? ' bad' : '') + (good ? ' good' : '') + '" role="status">' + esc(t) + '</div>' : ''; }
 
 function num(v) { var n = parseFloat(String(v == null ? '' : v).replace(/,/g, '')); return isFinite(n) ? n : 0; }
+// a trip with 2 parchi has " / " in Gate Pass, TO and QTY ("TGP1 / TGP2", "400 / 200")
+function slParts(v) { return String(v == null ? '' : v).split(/\s*\/\s*/).map(function (s) { return s.trim(); }).filter(Boolean); }
+function qSum(v) { return slParts(v).reduce(function (s, p) { return s + num(p); }, 0); }
+function gpCount(L) { var m = {}; L.forEach(function (o) { (o.gpl || []).forEach(function (g) { m[g] = 1; }); }); return Object.keys(m).length; }
 function toIso(s) {
   s = String(s || '').trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
@@ -643,12 +647,13 @@ function build() {
     Object.keys(COLS).forEach(function (k) { o[k] = g(r, k); });
     o.veh = normVeh(o.veh);
     o.dist = norm(o.loc); o.soc = nkey(o.from); o.wh = nkey(o.to); o.gp = norm(o.gpno);
+    o.gpl = slParts(o.gpno).map(norm).filter(Boolean);   // 2 parchi in one trip: "TGP1 / TGP2"
     o.date = toIso(o.sdate) || toIso(o.gpdate);
     o.cancel = CANCEL_RE.test(o.tstat);
     // with a Parchi WT column the trip is running until Parchi WT is entered (an end date or "Completed" status
     // alone does not end it); cancelled trips are not running
     o.done = C.unqty >= 0 ? o.cancel : (!!o.edate || DONE_RE.test(o.tstat));
-    o.nqty = num(o.qty);
+    o.nqty = qSum(o.qty);   // 2 parchi: QTY "400 / 200" = 600
     // Bags = Quantity x 2.5, MT = Quantity / 10 (used when the sheet cell is empty or 0)
     o.nbag = o.bag !== '' && (num(o.bag) || !o.nqty) ? num(o.bag) : o.nqty * 2.5;
     o.nmt = o.mt !== '' && (num(o.mt) || !o.nqty) ? num(o.mt) : o.nqty / 10;
@@ -678,11 +683,13 @@ var TOS = null;
 function gpKey(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, ''); }
 // one TO SHEET line = vehicle + gate pass: the same gate pass / TO number can come with another vehicle, that is another line
 function vgKey(veh, gp) { var g = gpKey(gp); return g ? normVeh(veh) + '|' + g : ''; }
+// every vehicle + gate pass of a trip (2 parchi = 2 keys)
+function vgKeys(veh, gp) { return slParts(gp).map(function (p) { return vgKey(veh, p); }).filter(Boolean); }
 function buildTo() {
   TOS = null;
   if (!DATA || !DATA.toRows) return;
   var byGp = {};
-  ROWS.forEach(function (o) { var k = vgKey(o.veh, o.gpno), p = byGp[k]; if (k && (!p || (p.cancel && !o.cancel))) byGp[k] = o; });
+  ROWS.forEach(function (o) { vgKeys(o.veh, o.gpno).forEach(function (k) { var p = byGp[k]; if (!p || (p.cancel && !o.cancel)) byGp[k] = o; }); });
   var seen = {}, list = [];
   for (var i = DATA.toRows.length - 1; i >= 0; i--) {        // the newest line of a vehicle + gate pass counts
     var x = DATA.toRows[i] || [], k = vgKey(x[0], x[1]);
@@ -696,7 +703,7 @@ function buildTo() {
   var inTo = {};
   list.forEach(function (t) { inTo[vgKey(t.veh, t.gp)] = 1; });
   // vehicle + gate pass in DISPATCH SHEET that the TO SHEET does not have (typing mistake, or TO SHEET line not added yet)
-  TOS = { list: list, extra: ROWS.filter(function (o) { var k = vgKey(o.veh, o.gpno); return k && !inTo[k] && !o.cancel; }) };
+  TOS = { list: list, extra: ROWS.filter(function (o) { return !o.cancel && vgKeys(o.veh, o.gpno).some(function (k) { return !inTo[k]; }); }) };
   TOS.check = checkEntries(list);
   // a vehicle that already has a trip in DISPATCH SHEET: its other gate pass (next trip not entered yet, or a trip with a
   // wrong gate pass) goes to its own list, so Pending shows only vehicles that are not in DISPATCH SHEET at all
@@ -722,7 +729,7 @@ function buildTo() {
 function checkEntries(list) {
   var toBy = {}, byK = {}, out = [];
   list.forEach(function (t) { toBy[vgKey(t.veh, t.gp)] = t; t.maybe = null; });
-  ROWS.forEach(function (o) { if (o.cancel) return; var k = vgKey(o.veh, o.gpno); (byK[k] = byK[k] || []).push(o); });
+  ROWS.forEach(function (o) { if (o.cancel) return; var ks = vgKeys(o.veh, o.gpno); (ks.length ? ks : ['']).forEach(function (k) { (byK[k] = byK[k] || []).push(o); }); });
   var order = function (a, b) { return (a.date || '') < (b.date || '') ? -1 : (a.date || '') > (b.date || '') ? 1 : a.r - b.r; };
   // how well a trip fits a TO SHEET line: society +2 / -2, warehouse +1 / -1 (0 = a name is missing)
   var score = function (o, t) { var x = fitTo(o, t); return (x.from ? 2 : x.from === false ? -2 : 0) + (x.wh ? 1 : x.wh === false ? -1 : 0); };
@@ -841,8 +848,8 @@ function samePlace(a, b) {
 function toKey(v) { return gpKey(v).replace(/^T0/, 'TO'); }   // T0... typed with a zero = TO...
 // a trip against a TO SHEET line: same TO number, same society (from), same warehouse (to)
 function fitTo(o, t) {
-  var a = toKey(toNoOf(o));
-  return { to: !!a && a === toKey(t.to), from: samePlace(o.from, t.from), wh: samePlace(o.to, t.toc) };
+  var a = slParts(toNoOf(o)).map(toKey), b = toKey(t.to);   // 2 parchi: "TO1 / TO2"
+  return { to: !!b && a.indexOf(b) >= 0, from: samePlace(o.from, t.from), wh: samePlace(o.to, t.toc) };
 }
 function sameRoute(a, b) { return samePlace(a.from, b.from) !== false && samePlace(a.to, b.to) !== false && toKey(toNoOf(a)) === toKey(toNoOf(b)); }
 // trip start .. end (still running = now); two trips of one vehicle cannot run at the same time
@@ -1260,7 +1267,7 @@ function renderDash() {
   var L = filtered(), op = openList();
   renderLongest(op);
   var done = L.filter(function (o) { return o.done && !o.cancel; }).length;
-  var gp = uniq(L.map(function (o) { return o.gp; })).length;
+  var gp = gpCount(L);
   var Lq = L.filter(function (o) { return !o.cancel; });   // quantity without cancelled trips (same as the boxes at the top)
   // these boxes follow the Days / district / society filters (the boxes at the top do not)
   $('#dayHead').innerHTML = '📅 ' + esc(rangeText() + filterText()) + ' <span class="hi">(चुने हुए दिन का हिसाब - ऊपर Filters से बदलें)</span>';
@@ -1309,7 +1316,7 @@ function groupBy(list, key) {
     x.trips++; if (o.cancel) x.cancel++; else if (o.done) x.done++; else x.run++;
     x.qty += o.nqty; x.mt += o.nmt; x.bag += o.nbag; if (o.hpend) x.hpend++;
     if (o.hasUn) { x.unq += o.nunq; x.diff += o.ndiff; x.weighed++; }
-    if (o.gp) x.gps[o.gp] = 1;
+    o.gpl.forEach(function (g) { x.gps[g] = 1; });
     if (o.date > x.last) x.last = o.date;
   });
   return Object.keys(m).map(function (k) { var x = m[k]; x.gp = Object.keys(x.gps).length; return x; });
@@ -1481,7 +1488,7 @@ function renderReport() {
   }).join('') + '</tr>';
   var tot = { trips: 0, gp: 0, qty: 0, bag: 0, mt: 0, unq: 0, diff: 0, run: 0, done: 0, hpend: 0 };
   g.forEach(function (x) { Object.keys(tot).forEach(function (k) { tot[k] += x[k]; }); });
-  tot.gp = uniq(filtered().map(function (o) { return o.gp; })).length;
+  tot.gp = gpCount(filtered());
   var cell = function (v, i) { return i === 0 ? '<td><b>' + esc(v) + '</b></td>' : '<td class="r num">' + esc(typeof v === 'number' ? nfmt(v) : v) + '</td>'; };
   $('#repBody').innerHTML = g.length ? g.map(function (x) { return '<tr>' + repRow(x).map(cell).join('') + '</tr>'; }).join('') +
     '<tr style="font-weight:600">' + cols.map(function (c, i) { return i === 0 ? '<td>Total (कुल) · ' + g.length + '</td>' : c[0] === 'last' ? '<td></td>' : '<td class="r num">' + esc(nfmt(tot[c[0]])) + '</td>'; }).join('') + '</tr>'
@@ -1666,7 +1673,7 @@ function openEdit(r) {
     } else {
       var dl = '';
       if (!ro && ED_LIST[k]) { dl = ' list="edl' + i + '"'; lists += '<datalist id="edl' + i + '">' + uniq(ROWS.map(function (x) { return x[k]; })).slice(0, 400).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>'; }
-      ctl = '<input' + attr + ' type="' + (isDate && !ro ? 'date' : 'text') + '" value="' + esc(val) + '"' + dl + (ro ? ' readonly tabindex="-1"' : '') + (k === 'qty' || k === 'unqty' ? ' inputmode="decimal"' : '') + '>';
+      ctl = '<input' + attr + ' type="' + (isDate && !ro ? 'date' : 'text') + '" value="' + esc(val) + '"' + dl + (ro ? ' readonly tabindex="-1"' : '') + ((k === 'qty' && !/\//.test(val)) || k === 'unqty' ? ' inputmode="decimal"' : '') + '>';
     }
     var tag = formula ? ' <small>(sheet formula)</small>' : calc ? ' <small>(auto)</small>' : ro ? ' <small>(fixed)</small>' : '';
     return '<label class="f' + (ro ? ' ro' : '') + (k === 'unqty' || k === 'qty' ? ' key' : '') + '">' + '<span>' + colHead(i) + tag + '</span>' + ctl + '</label>';
@@ -1692,7 +1699,7 @@ function edMark(el) { var i = +el.getAttribute('data-i'); el.closest('label').cl
 function edCalc() {
   var el = function (k) { return C[k] >= 0 ? $('#ed' + C[k]) : null; };
   var set = function (k, v) { var e = el(k); if (e && (DATA.formulaCols || []).indexOf(C[k]) < 0) { e.value = v; edMark(e); } };
-  var q = parseFloat((el('qty') || {}).value), u = parseFloat((el('unqty') || {}).value);
+  var q = qSum((el('qty') || {}).value), u = parseFloat((el('unqty') || {}).value);   // 2 parchi "400 / 200" = 600
   var okQ = isFinite(q) && q > 0, okU = isFinite(u) && u > 0;
   set('bag', okQ ? String(rnd(q * 2.5, 2)) : ''); set('mt', okQ ? String(rnd(q / 10, 3)) : '');
   var lb = parseFloat((el('bag') || {}).value);

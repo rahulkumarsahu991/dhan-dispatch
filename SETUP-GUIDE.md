@@ -97,6 +97,12 @@ Play Store ki zaroorat nahi. App icon se seedha khulega, aur net na ho tab bhi k
    dikhte hain jinki entry abhi tak nahi hui (jo gate pass DISPATCH SHEET me pehle se hai, wo nahi aata).
    Ek hi gate pass baaki ho to teeno box apne aap bhar jaate hain; do ya zyada hon to chip dikhti hai, tap karke chuno.
    Gate pass haath se likhoge aur wo TO SHEET me us gaadi ka hai, to TO aur Quantity khud bhar jaate hain.
+   **Ek gaadi me 2 parchi** (do gate pass / TO, alag-alag loading quantity, par gaadi ek baar khaali hoti hai): Quantity ke neeche
+   **➕ 2nd parchi** dabao. "Parchi 2" box me Gate Pass No. 2, TO No. 2, Quantity 2 bharo (TO SHEET ki chip dabao to khud
+   bhar jaata hai; gaadi ka ek hi aur gate pass baaki ho to ➕ dabate hi aa jaata hai). Bags aur MT **dono parchi ka total** dikhate hain.
+   DISPATCH SHEET me ek hi line jaati hai: Gate Pass `TGP1 / TGP2`, TO `TO1 / TO2` (dono same ho to ek baar), QTY `400 / 200`,
+   BAG aur MT total (600 qtl = 1500 bags = 60 MT). Unloading me **Parchi WT ek hi** (merge) daalo - difference total loading se banta hai.
+   Running trip kholne par dono parchi wapas alag box me dikhti hain. Admin, TO SHEET list aur Pending me dono gate pass "entered" gine jaate hain.
 4. **✔ SAVE** dabao. "Completed" tab ke upar "Not in sheet yet" me number dikhe to matlab entry abhi phone me hai, net aate hi jayegi.
 
 Page refresh karne (ya app band karke kholne) par New Trip ka form khaali milta hai. Adhoora bhara form wapas nahi aata,

@@ -101,6 +101,16 @@ fieldset.sec.unload{border:2px solid var(--grain);background:#fffaf0}
 .help .w{color:var(--warn);font-weight:600}
 .help .g{color:var(--ok);font-weight:600}
 .fld.kg input{border-color:var(--grain);background:#fffaea;font-weight:700}
+/* 2nd parchi (same vehicle, another gate pass / TO) */
+.p2add{width:100%;border:1.5px dashed #c9a43a;background:#fffaea;color:#5e4300;border-radius:11px;padding:10px 12px;font:inherit;font-weight:700;font-size:14px;text-align:left;cursor:pointer}
+.p2add .hi{display:block;font-weight:500;font-size:12px;margin-top:2px}
+.p2add:hover{background:#fdf1d2}
+.p2box{border:1.5px solid #e0c46a;background:#fffbea;border-radius:12px;padding:10px 12px}
+.p2head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;color:#5e4300;font-size:14px}
+.p2del{border:1px solid #e3b7ab;background:#fff;color:var(--bad);border-radius:999px;padding:5px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.p2del .hi{color:inherit}
+.p2sum{margin-top:9px;font-size:13px;line-height:1.45;color:#33401f}
+.p2sum .hi{color:var(--muted)}
 .kgfix{margin-left:6px;border:1.5px solid #d3c99c;background:#fbf3d6;border-radius:8px;padding:3px 9px;font-weight:700;font-size:12.5px;color:var(--leaf-dark);cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .chips button{border:1px solid #d3c99c;background:#fffdf5;border-radius:999px;padding:5px 11px;font-size:13px}
@@ -388,7 +398,7 @@ function labelOf(f) { return f.sp.en || f.h; }
 function renderForm() {
   var box = $('#fields');
   box.innerHTML = '';
-  FIELDS = []; F = {}; KG = null;
+  FIELDS = []; F = {}; KG = null; P2 = null;
   var groups = SECS.map(function () { return []; });
   META.keys.forEach(function (k, i) {
     if (!k) return;
@@ -417,6 +427,8 @@ function renderForm() {
     var grid = fs.querySelector('.grid');
     g.forEach(function (f) { grid.appendChild(fieldEl(f)); FIELDS.push(f); if (f.sp.role && !F[f.sp.role]) F[f.sp.role] = f; });
     if (s === 5 && F.unqty) grid.insertBefore(kgEl(), grid.firstChild);
+    // 2nd parchi box right after Quantity (before Bags / MT, which then show both parchi together)
+    if (s === 1 && F.gp && F.qty) grid.insertBefore(p2El(), F.qty.wrap.nextSibling);
     box.appendChild(fs);
   });
   fillLists();
@@ -477,6 +489,98 @@ function kgInput() {
   F.unqty.el.value = k != null && isFinite(k) && k > 0 ? String(roundTo(k / 100, 3)) : '';
   calcUnload(true);
   kgHelp();
+}
+
+/* ---------- 2 parchi in one vehicle: 2 gate passes / TO numbers / loading quantities, 1 unloading weight ----------
+   Not sheet columns: on save they go into the same DISPATCH SHEET cells with " / " - Gate Pass "TGP1 / TGP2",
+   TO "TO1 / TO2" (written once if the same), QTY "400 / 200". Bags, MT and Difference work on the total. */
+var P2 = null;
+function splitSl(v) { return String(v == null ? '' : v).split(/\s*\/\s*/).map(function (s) { return s.trim(); }); }
+function jnSl(a, b) { a = String(a || '').trim(); b = String(b || '').trim(); return a && b ? a + ' / ' + b : a || b; }
+// quantity of one cell or box, both parchi added ("400 / 200" = 600); NaN when there is no number
+function qSum(v) { var s = 0, any = false; splitSl(v).forEach(function (p) { var n = parseFloat(p.replace(/,/g, '')); if (isFinite(n)) { s += n; any = true; } }); return any ? s : NaN; }
+function p2El() {
+  var w = document.createElement('div');
+  w.className = 'fld wide p2';
+  var box = function (id, en, hn, req, num) {
+    return '<div class="fld"><label for="' + id + '">' + en + hi(hn) + (req ? ' <i class="req">*</i>' : '') + '</label><input id="' + id + '" type="text" autocomplete="off"' +
+      (num ? ' inputmode="decimal"' : ' spellcheck="false" autocapitalize="characters"') + '><div class="help"></div></div>';
+  };
+  w.innerHTML = '<button type="button" class="p2add" id="p2add">➕ 2nd parchi in this vehicle <span class="hi">(इसी गाड़ी में दूसरी पर्ची - दूसरा गेट पास / TO)</span></button>' +
+    '<div class="p2box" id="p2box" hidden><div class="p2head"><b>📄 Parchi 2 <span class="hi">(दूसरी पर्ची)</span></b><button type="button" class="p2del" id="p2del">✕ Remove <span class="hi">(हटाएँ)</span></button></div>' +
+    '<div class="grid">' + box('p2gp', 'Gate Pass No. 2', 'गेट पास नं. 2', 1) + box('p2to', 'TO No. 2', 'टीओ क्रमांक 2') + box('p2q', 'Quantity 2 in Quintal', 'मात्रा 2 क्विंटल में', 1, 1) + '</div>' +
+    '<div class="p2sum" id="p2sum"></div></div>';
+  var g = function (id) { return w.querySelector('#' + id); };
+  var mk = function (id, en) { var el = g(id); return { el: el, help: el.parentNode.querySelector('.help'), wrap: el.parentNode, sp: { en: en } }; };
+  P2 = { wrap: w, add: g('p2add'), box: g('p2box'), sum: g('p2sum'), gp: mk('p2gp', 'Gate Pass No. 2'), to: mk('p2to', 'TO No. 2'), q: mk('p2q', 'Quantity 2 in Quintal'), fill: null };
+  return w;
+}
+function p2On() { return !!P2 && !P2.box.hidden; }
+function p2V(b) { var v = b.el.value.trim(); return b === P2.q ? v.replace(/,/g, '').replace(/\s+/g, '') : v.replace(/\s+/g, ' ').toUpperCase(); }
+function p2Filled() { return p2On() && !!(p2V(P2.gp) || p2V(P2.to) || p2V(P2.q)); }
+function p2Open(on) {
+  if (!P2) return;
+  P2.box.hidden = !on; P2.add.hidden = on;
+  if (!on) { [P2.gp, P2.to, P2.q].forEach(function (b) { b.el.value = ''; b.el.classList.remove('bad'); b.help.innerHTML = ''; }); P2.fill = null; }
+  calcQty();
+}
+// loading quantity of the trip: parchi 1 + parchi 2
+function qtyTotal() {
+  var a = F.qty ? qSum(getVal(F.qty)) : NaN, b = p2On() ? qSum(p2V(P2.q)) : NaN;
+  return isFinite(a) && isFinite(b) ? a + b : isFinite(a) ? a : b;
+}
+function p2Sum() {
+  if (!p2On()) return;
+  var a = F.qty ? qSum(getVal(F.qty)) : NaN, b = qSum(p2V(P2.q)), t = qtyTotal();
+  P2.sum.innerHTML = isFinite(a) && isFinite(b) ? 'Total (कुल): <b>' + a + ' + ' + b + ' = ' + roundTo(t, 3) + ' qtl</b> · ' + roundTo(t * 2.5, 2) + ' bags · ' + roundTo(t / 10, 3) + ' MT' +
+    '<br><span class="hi">In sheet (शीट में): QTY ' + a + ' / ' + b + ' · Bags and MT below = both parchi (बोरी और MT दोनों पर्ची मिलाकर) · one unloading weight (उतराई वजन एक ही)</span>'
+    : 'Fill the 2nd gate pass and its quantity <span class="hi">(दूसरी पर्ची का गेट पास और मात्रा भरें)</span>';
+}
+// the boxes hold "A / B" (a draft, a running trip from the sheet): parchi 1 keeps A, parchi 2 gets B
+function splitP2() {
+  if (!P2 || !F.gp) return;
+  var g = splitSl(getVal(F.gp)), t = F.tono ? splitSl(getVal(F.tono)) : [''], q = F.qty ? splitSl(getVal(F.qty)) : [''];
+  if (g.length < 2 && q.length < 2) { p2Open(false); return; }
+  setVal(F.gp, g[0]); if (F.tono) setVal(F.tono, t[0]); if (F.qty) setVal(F.qty, q[0]);
+  P2.gp.el.value = g.slice(1).join(' / '); P2.to.el.value = t.length > 1 ? t.slice(1).join(' / ') : t[0]; P2.q.el.value = q.slice(1).join(' / ');
+  P2.fill = null;
+  p2Open(true);
+  // a running trip: what it has in the sheet, in the same " / " form, so an unchanged trip sends nothing new
+  if (MODE.kind === 'update') { var s = snapshot(); [F.gp, F.tono, F.qty].forEach(function (f) { if (f) MODE.orig[f.k] = s[f.k]; }); }
+}
+// joined into the sheet cells (snapshot): only when parchi 2 has something
+function joinP2(o) {
+  if (!p2Filled()) return;
+  o[F.gp.k] = jnSl(o[F.gp.k], p2V(P2.gp));
+  if (F.tono) { var t1 = String(o[F.tono.k] || '').trim(), t2 = p2V(P2.to); o[F.tono.k] = !t2 || gpKey(t1) === gpKey(t2) ? t1 || t2 : jnSl(t1, t2); }
+  if (F.qty) o[F.qty.k] = jnSl(o[F.qty.k], p2V(P2.q));
+}
+function fillP2(x, onlyEmpty) {
+  var put = function (b, v) { if (v && !(onlyEmpty && p2V(b))) { b.el.value = v; b.el.classList.remove('bad'); } };
+  put(P2.gp, x[0]); put(P2.to, x[1]); put(P2.q, qtyOk(x[2]));
+  P2.fill = { veh: F.veh ? getVal(F.veh) : '', gp: p2V(P2.gp) };
+  calcQty();
+  saveDraftSoon();
+}
+function p2Bind() {
+  if (!P2) return;
+  P2.add.addEventListener('click', function () {
+    p2Open(true);
+    // the vehicle has exactly one more gate pass waiting in TO SHEET: put it in parchi 2
+    var k1 = gpKey(getVal(F.gp)), rest = F.veh ? toFor(getVal(F.veh)).filter(function (x) { return gpKey(x[0]) !== k1; }) : [];
+    if (rest.length === 1 && MODE.kind !== 'update') fillP2(rest[0]);
+    toHelp();
+    P2.gp.el.focus();
+  });
+  P2.box.querySelector('#p2del').addEventListener('click', function () { p2Open(false); toHelp(); saveDraftSoon(); });
+  [P2.gp, P2.to, P2.q].forEach(function (b) { b.el.addEventListener('input', function () { b.el.classList.remove('bad'); if (b === P2.q) calcQty(); saveDraftSoon(); }); });
+  // a gate pass typed by hand that is in TO SHEET for this vehicle: fill TO 2 and Quantity 2 if empty
+  P2.gp.el.addEventListener('change', function () {
+    if (MODE.kind === 'update' || !F.veh) return;
+    var k = gpKey(p2V(P2.gp)), x = k ? toFor(getVal(F.veh)).filter(function (y) { return gpKey(y[0]) === k; })[0] : null;
+    if (x) fillP2(x, true);
+    toHelp();
+  });
 }
 
 function opt(v, label) { var o = document.createElement('option'); o.value = v; o.textContent = label == null ? v : label; return o; }
@@ -563,7 +667,8 @@ function gpKey(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A
 // vehicle + gate pass: the same gate pass / TO number can come with another vehicle, so it stays free for that vehicle
 function vgKey(veh, gp) { var g = gpKey(gp); return g ? normVeh(veh) + '|' + g : ''; }
 function usedGp() {   // vehicle + gate pass already used on this phone or in the trips the phone knows (the server already left out the sheet's)
-  var u = {}, add = function (veh, v) { var k = vgKey(veh, v); if (k) u[k] = 1; };
+  // a trip with 2 parchi has "TGP1 / TGP2": both gate passes are used
+  var u = {}, add = function (veh, v) { splitSl(v).forEach(function (p) { var k = vgKey(veh, p); if (k) u[k] = 1; }); };
   if (!F.gp || !F.veh) return u;
   ENTRIES.forEach(function (e) { if (e.data && (MODE.kind !== 'local' || e.id !== MODE.id)) add(e.data[F.veh.k], e.data[F.gp.k]); });
   ((INIT && INIT.open) || []).concat((INIT && INIT.done) || []).forEach(function (r) { add(r[F.veh.i + 1], r[F.gp.i + 1]); });
@@ -593,19 +698,26 @@ function toHelp() {
     if (F.qty && getVal(F.qty) === TOFILL.qty) { setVal(F.qty, ''); calcQty(); }
     TOFILL = null;
   }
+  if (P2 && P2.fill && P2.fill.veh !== veh) p2Open(false);   // parchi 2 filled for the old vehicle
   var list = veh ? toFor(veh) : [];
   if (!list.length) { h.innerHTML = ''; return; }
   // only one gate pass waiting for this vehicle and the three boxes are empty: fill them
   if (list.length === 1 && !getVal(F.gp) && !(F.tono && getVal(F.tono)) && !(F.qty && getVal(F.qty))) fillTo(list[0]);
-  var cur = gpKey(getVal(F.gp));
+  var cur = gpKey(getVal(F.gp)), cur2 = p2On() ? gpKey(p2V(P2.gp)) : '';
   h.innerHTML = '<div>' + (list.length === 1 ? (TOFILL && gpKey(TOFILL.gp) === cur ? '<span class="g">✔ From TO SHEET</span> ' : '') + 'Gate pass of this vehicle not entered yet'
-      : list.length + ' gate passes of this vehicle not entered yet - tap one') +
-    ' <span class="hi">(TO SHEET से' + (list.length > 1 ? ', एक चुनें' : '') + ')</span>:</div><div class="chips">' +
+      : list.length + ' gate passes of this vehicle not entered yet - tap one' + (P2 ? (p2On() ? ' (it goes to Parchi 2)' : '. 2 parchi in this vehicle? Tap ➕ 2nd parchi below') : '')) +
+    ' <span class="hi">(TO SHEET से' + (list.length > 1 ? (p2On() ? ', दबाने पर दूसरी पर्ची में जाएगा' : ', एक चुनें · दो पर्ची हो तो नीचे ➕ दूसरी पर्ची') : '') + ')</span>:</div><div class="chips">' +
     list.map(function (x, j) {
-      return '<button type="button" data-tos="' + j + '" aria-pressed="' + (cur === gpKey(x[0])) + '">' + esc(x[0]) + ' · ' + esc(x[1] || 'TO -') + ' · ' + esc(qtyOk(x[2]) || '-') + ' qtl' + (x[3] ? ' · ' + esc(x[3]) : '') + '</button>';
+      var k = gpKey(x[0]);
+      return '<button type="button" data-tos="' + j + '" aria-pressed="' + (cur === k || (!!cur2 && cur2 === k)) + '">' + (cur2 && cur2 === k ? '2️⃣ ' : '') + esc(x[0]) + ' · ' + esc(x[1] || 'TO -') + ' · ' + esc(qtyOk(x[2]) || '-') + ' qtl' + (x[3] ? ' · ' + esc(x[3]) : '') + '</button>';
     }).join('') + '</div>';
   h.querySelectorAll('[data-tos]').forEach(function (b) {
-    b.addEventListener('click', function () { fillTo(list[+b.getAttribute('data-tos')]); toHelp(); });
+    b.addEventListener('click', function () {
+      var x = list[+b.getAttribute('data-tos')], k = gpKey(x[0]);
+      // Parchi 2 open: the tapped gate pass goes there (not the one already in Parchi 1)
+      if (p2On()) { if (k !== gpKey(getVal(F.gp))) fillP2(x); } else fillTo(x);
+      toHelp();
+    });
   });
 }
 // a gate pass typed by hand that is in TO SHEET for this vehicle: fill its TO and Quantity if those are empty
@@ -845,11 +957,12 @@ function setDefaults() {
   if (F.hpay) setVal(F.hpay, pickOpt(F.hpay, /PENDING|BAKI|बाकी|UNPAID|DUE/i));
   if (F.by) setVal(F.by, LS.get('dd_by', ''));
 }
-function snapshot() { var o = {}; FIELDS.forEach(function (f) { if (!f.formula && !f.sp.auto) o[f.k] = getVal(f); }); return o; }
-function restore(o) { FIELDS.forEach(function (f) { if (o && Object.prototype.hasOwnProperty.call(o, f.k) && !f.formula && !f.sp.auto) setVal(f, o[f.k]); }); toList(); }
+function snapshot() { var o = {}; FIELDS.forEach(function (f) { if (!f.formula && !f.sp.auto) o[f.k] = getVal(f); }); joinP2(o); return o; }
+function restore(o) { FIELDS.forEach(function (f) { if (o && Object.prototype.hasOwnProperty.call(o, f.k) && !f.formula && !f.sp.auto) setVal(f, o[f.k]); }); splitP2(); toList(); }
 function clearForm() {
   FIELDS.forEach(function (f) { if (f.el.tagName === 'SELECT') setVal(f, ''); else f.el.value = ''; f.el.classList.remove('bad'); f.help.innerHTML = ''; f.autoFilled = false; });
   if (KG) { KG.el.value = ''; KG.el.classList.remove('bad'); kgHelp(); }
+  p2Open(false);
   TOFILL = null;
   setDefaults();
 }
@@ -857,16 +970,17 @@ function clearForm() {
 function roundTo(n, d) { var p = Math.pow(10, d); return Math.round(n * p) / p; }
 function calcQty() {
   if (!F.qty) return;
-  var q = parseFloat(getVal(F.qty)), ok = isFinite(q) && q > 0;
+  var q = qtyTotal(), ok = isFinite(q) && q > 0;   // both parchi together
   if (F.bag && F.bag.sp.calc) F.bag.el.value = ok ? String(roundTo(q * 2.5, 2)) : '';
   if (F.mt && F.mt.sp.calc) F.mt.el.value = ok ? String(roundTo(q / 10, 3)) : '';
+  p2Sum();
   calcUnload();
 }
 // Unloading: Bags = the same as loading (a bag is 40 kg; the count does not change), MT = Parchi WT / 10,
 // Difference in MT = Loading MT - Unloading MT (only the weight differs)
 function calcUnload(fromKg) {
   if (!F.unqty) return;
-  var u = parseFloat(getVal(F.unqty)), q = F.qty ? parseFloat(getVal(F.qty)) : NaN;
+  var u = parseFloat(getVal(F.unqty)), q = qtyTotal();
   var okU = isFinite(u) && u > 0, okQ = isFinite(q) && q > 0;
   var kgLike = okU && u > KG_MAX_Q;   // a Kg number typed straight into the quintal box
   // quintal typed (or opened from the sheet): show the same weight in the Kg box
@@ -928,6 +1042,7 @@ function openUpdate(row, fromLocal) {
     setVal(f, toInput(f, vals[f.k]));
     MODE.orig[f.k] = getVal(f);
   });
+  splitP2();
   toList();
   // old trip with Bags / MT empty or 0: fill them from Quantity
   if (F.qty && getVal(F.qty) && [F.bag, F.mt].some(function (f) { return f && f.sp.calc && !parseFloat(f.el.value); })) calcQty();
@@ -964,6 +1079,7 @@ function bindFieldEvents() {
   if (F.qty) F.qty.el.addEventListener('input', calcQty);
   if (F.unqty) F.unqty.el.addEventListener('input', function () { calcUnload(); });
   if (KG) KG.el.addEventListener('input', kgInput);
+  p2Bind();
   if (F.gp) F.gp.el.addEventListener('change', gpChanged);
   if (F.veh) {
     F.veh.el.addEventListener('input', function () { showTripNo(); toHelp(); });
@@ -1108,6 +1224,15 @@ $('#form').addEventListener('submit', function (ev) {
   FIELDS.forEach(function (f) { f.el.classList.remove('bad'); if (f.sp.req && !getVal(f)) { bad.push(f); f.el.classList.add('bad'); } });
   if (F.dph && getVal(F.dph) && getVal(F.dph).replace(/\D/g, '').length < 10) { bad.push(F.dph); F.dph.el.classList.add('bad'); }
   if (F.qty && getVal(F.qty) && !/^\d+(\.\d+)?$/.test(getVal(F.qty))) { bad.push(F.qty); F.qty.el.classList.add('bad'); }
+  // 2 parchi: both gate passes and both quantities are needed (the " / " parts must stay in the same order)
+  if (P2) { [P2.gp, P2.to, P2.q].forEach(function (b) { b.el.classList.remove('bad'); }); P2.gp.help.innerHTML = ''; }
+  if (p2Filled()) {
+    [[F.gp, getVal(F.gp)], [P2.gp, p2V(P2.gp)], [F.qty, getVal(F.qty)], [P2.q, p2V(P2.q)]].forEach(function (x) {
+      var isQ = x[0] === F.qty || x[0] === P2.q;
+      if (!x[1] || (isQ && !/^\d+(\.\d+)?$/.test(x[1])) || (x[0] === P2.gp && gpKey(x[1]) === gpKey(getVal(F.gp)))) { if (bad.indexOf(x[0]) < 0) bad.push(x[0]); x[0].el.classList.add('bad'); }
+    });
+    if (getVal(F.gp) && gpKey(p2V(P2.gp)) === gpKey(getVal(F.gp))) P2.gp.help.innerHTML = '<span class="w">Same as gate pass 1 (पहले वाला ही है)</span>';
+  }
   if (F.unqty && getVal(F.unqty) && !/^\d+(\.\d+)?$/.test(getVal(F.unqty))) { bad.push(F.unqty); F.unqty.el.classList.add('bad'); }
   if (KG && !F.unqty.wrap.closest('[hidden]') && kgNum() !== null && !(kgNum() > 0)) { bad.push(KG); KG.el.classList.add('bad'); }
   if (bad.length) {
@@ -1459,7 +1584,7 @@ function waitCard(e) {
 }
 function doneCard(g) {
   var d = g.data, q = cell(d, F.qty), u = cell(d, F.unqty), df = cell(d, F.diff);
-  var qn = parseFloat(q), un = parseFloat(u);
+  var qn = qSum(q), un = parseFloat(u);   // 2 parchi "400 / 200" = 600
   // shown in MT: Load / Unload = quintal / 10, Diff = Load MT - Unload MT (worked out here, so old sheet rows show the same way)
   if (isFinite(qn)) q = String(roundTo(qn / 10, 3)) + ' MT';
   if (isFinite(un)) u = String(roundTo(un / 10, 3)) + ' MT';
