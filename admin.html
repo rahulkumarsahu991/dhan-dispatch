@@ -295,6 +295,19 @@ td.tmore{color:#7a5a00;font-weight:700}
 td.vtl{min-width:170px}td.vtl span{display:block;white-space:nowrap;font-size:12.5px;line-height:1.35}td.vtl span+span{margin-top:3px}td.vtl small{display:block;color:var(--muted);font-size:11px}
 .fwarn.finfo{color:#5e4300;background:#fdf1d2;border-color:#ecd08a;border-left-color:#c99a12}.fwarn.finfo .hi{color:#7d6420}.fwarn.finfo .go{color:#b8952f}.fwarn.finfo:hover{background:#fbe8b8}
 .fwarn.finfo .mt{color:#7d6420}
+.fwarn.fcall{color:#173d5e;background:#e4eef7;border-color:#b7cee3;border-left-color:#2c6e8f}.fwarn.fcall .hi{color:#41617f}.fwarn.fcall .go{color:#6f93b3}.fwarn.fcall:hover{background:#d6e6f3}
+/* Caller-wise */
+td small.cq{display:block;font-size:11px;font-weight:400;color:var(--muted)}
+td.tleft{font-weight:800;color:#7a1f12}
+.clb{background:none;border:0;padding:0;font:inherit;font-weight:700;color:#1f4f8f;cursor:pointer;text-align:left;text-decoration:underline dotted;text-underline-offset:3px}
+.clb:hover{color:#0f3566}
+tr.sel td{background:#fdf0c4}
+tr.tot td{font-weight:700;border-top:2px solid #cfc49a;background:#f7f3e3}
+tr.cgh td{background:#e8f0dc;border-top:2px solid #c9d9b3;font-size:12.5px}
+.cst{white-space:nowrap;font-weight:700;font-size:12px}.cst.s-pend{color:#a3470f}.cst.s-more{color:#7a5a00}
+.callh{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:12px 0 5px;font-weight:700;font-size:14px}.callh .hbtn{padding:3px 9px;font-size:12px}
+.ctab th .hi{display:block;margin-top:2px;font-size:11px;letter-spacing:0}.ctab td{padding:6px 12px}
+@media (max-width:640px){.callh{font-size:13px}tr.cgh td{font-size:11.5px;white-space:normal}.ctab td,.ctab th{padding:5px 6px}.ctab th{font-size:10.5px;letter-spacing:0;white-space:normal}.ctab th .hi{display:none}.ctab .px{display:none}.ctab td:first-child{white-space:normal;font-size:13px}.cst .t{display:none}.cst{font-size:15px}}
 .fwarn{display:flex;align-items:center;gap:10px;width:100%;margin-top:9px;padding:9px 34px 9px 11px;position:relative;text-align:left;cursor:pointer;font:inherit;font-size:13px;line-height:1.35;color:#7a1f12;background:#fde5dc;border:1px solid #efb39f;border-left:5px solid var(--bad);border-radius:10px}
 .fwarn .ic{font-size:20px}.fwarn .hi{color:#9a4a3a}.fwarn .go{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:22px;color:#c07a68}
 .fwarn:hover{background:#fbd9cc}
@@ -924,7 +937,7 @@ function renderFlow() {
     math1 = 'TO SHEET ' + b(T.length) + ' = ' + b(ent) + ' dispatch entered + ' + b(pend.length) + ' pending' + (more.length ? ' + ' + b(more.length) + ' vehicle in DISPATCH, gate pass not entered' : '') +
       (T.length ? ' · ' + b(Math.round(ent * 100 / T.length) + '%') + ' done' : '');
     bar1 = fbar([['Dispatch entered (डिस्पैच चढ़ा)', ent, '#3f7f2a'], ['Pending (बाकी)', pend.length, '#e9a27a'], ['Vehicle in DISPATCH, gate pass not entered (गाड़ी चढ़ी, गेट पास नहीं)', more.length, '#e0b43a']]);
-    warn1 = moreWarn(more);
+    warn1 = moreWarn(more) + callWarn(T);
   } else {
     r1.push('<div class="fb off"><span class="ic" aria-hidden="true">📄</span><span class="tx"><span class="lb">TO SHEET<span class="hi">TO SHEET में</span></span><span class="ln">' +
       esc(DATA.toWarn ? srvMsg(DATA.toWarn) : 'Needs the new Code.gs: paste it in Apps Script and deploy a New version (नया Code.gs डिप्लॉय करें)') + '</span></span></div>');
@@ -945,12 +958,44 @@ function renderFlow() {
     '<p class="fmath">DISPATCH ' + b(trips.length) + ' trips = ' + b(comp.length) + ' completed + ' + b(run.length) + ' running (UN WT not entered)' + (cancel ? ' + ' + b(cancel) + ' cancelled' : '') + '</p></div>';
 
   // TO SHEET list (pending gate passes, TO-wise ...), opened from the boxes
-  if (TOS) html += '<div class="frow todet' + (S.toOpen ? ' open' : '') + '"><button type="button" class="tdtog" data-flow="toggle" aria-expanded="' + !!S.toOpen + '">📋 TO SHEET list: pending gate passes, TO-wise, vehicle-wise <span class="hi">(बाकी गेट पास की लिस्ट)</span><span class="chev" aria-hidden="true">▾</span></button>' +
+  if (TOS) html += '<div class="frow todet' + (S.toOpen ? ' open' : '') + '"><button type="button" class="tdtog" data-flow="toggle" aria-expanded="' + !!S.toOpen + '">📋 TO SHEET list: pending gate passes, caller-wise, TO-wise, vehicle-wise <span class="hi">(बाकी गेट पास की लिस्ट)</span><span class="chev" aria-hidden="true">▾</span></button>' +
     (S.toOpen ? '<div id="toCard"></div>' : '') + '</div>';
   box.innerHTML = html;
   if (S.toOpen && TOS) renderTo();
 }
-var TO_VIEWS = [['pend', 'Pending list', 'बाकी लिस्ट'], ['more', '🚚 Vehicle in DISPATCH', 'गाड़ी चढ़ी, गेट पास नहीं'], ['to', 'TO-wise', 'TO के हिसाब से'], ['caller', 'Caller-wise', 'कॉलर'], ['veh', 'Vehicle-wise', 'गाड़ी'], ['date', 'Day-wise', 'दिन'], ['from', 'Society-wise', 'समिति'], ['check', '🔎 Check entries', 'जाँचें']];
+var TO_VIEWS = [['pend', 'Pending list', 'बाकी लिस्ट'], ['more', '🚚 Vehicle in DISPATCH', 'गाड़ी चढ़ी, गेट पास नहीं'], ['caller', '👤 Caller-wise', 'कॉलर: बाकी + मिसिंग'], ['to', 'TO-wise', 'TO के हिसाब से'], ['veh', 'Vehicle-wise', 'गाड़ी'], ['date', 'Day-wise', 'दिन'], ['from', 'Society-wise', 'समिति'], ['check', '🔎 Check entries', 'जाँचें']];
+/* ---------- Caller-wise: each caller's Pending (vehicle not in DISPATCH) + Missing dispatch (vehicle in DISPATCH, this gate pass in no trip) together ---------- */
+var NO_CALLER = '(no caller - कॉलर नहीं)';
+function callerOf(t) { return String(t.caller || '').trim() || NO_CALLER; }
+function callerSum(L) {
+  var m = {};
+  L.forEach(function (t) {
+    var k = callerOf(t), x = m[k] || (m[k] = { name: k, n: 0, e: 0, p: 0, qp: 0, mo: 0, qm: 0, vh: {} });
+    x.n++;
+    if (t.st === 'pend') { x.p++; x.qp += t.q; x.vh[t.veh] = 1; } else if (t.st === 'more') { x.mo++; x.qm += t.q; x.vh[t.veh] = 1; } else x.e++;
+  });
+  // most left first; "no caller" after the named callers when equal
+  return Object.keys(m).map(function (k) { var x = m[k]; x.left = x.p + x.mo; x.ql = x.qp + x.qm; x.nv = Object.keys(x.vh).length; return x; })
+    .sort(function (a, b) { return b.left - a.left || b.ql - a.ql || (a.name === NO_CALLER) - (b.name === NO_CALLER) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
+}
+// the caller picked in the summary (tap a name), or '' = all callers; a name that the search left out = all
+function callerPick(G) { var c = S.toCaller || ''; return c && G.some(function (x) { return x.name === c; }) ? c : ''; }
+// the lines left (Pending + Missing dispatch) by caller (most left first), Pending first, oldest first
+function callerRows(L, G, pick) {
+  var at = {}; G.forEach(function (x, i) { at[x.name] = i; });
+  var d = function (t) { return t.date || '9'; };
+  return L.filter(function (t) { return (t.st === 'pend' || t.st === 'more') && (!pick || callerOf(t) === pick); }).sort(function (a, b) {
+    return at[callerOf(a)] - at[callerOf(b)] || (a.st === b.st ? 0 : a.st === 'pend' ? -1 : 1) || (d(a) < d(b) ? -1 : d(a) > d(b) ? 1 : 0) || (a.veh < b.veh ? -1 : a.veh > b.veh ? 1 : 0);
+  });
+}
+function tripsIn(t) { return (t.vt || []).map(function (o) { return o.trip + ' ' + fmtD(o.date) + ' ' + (o.comp ? 'Completed' : 'Running') + ' (' + (o.gpno || 'no gate pass') + ')'; }).join(' | '); }
+// dashboard strip under row 1: opens Caller-wise
+function callWarn(T) {
+  var left = T.filter(function (t) { return t.st === 'pend' || t.st === 'more'; });
+  if (!left.length) return '';
+  var p = left.filter(function (t) { return t.st === 'pend'; }).length, nc = uniq(left.map(callerOf)).length;
+  return '<button type="button" class="fwarn fcall" data-flow="caller"><span class="ic" aria-hidden="true">👤</span><span><b>Caller-wise: ' + p + ' pending + ' + (left.length - p) + ' missing dispatch · ' + nc + ' caller' + (nc > 1 ? 's' : '') + '</b> <span class="hi">(कॉलर के हिसाब से बाकी + मिसिंग)</span><br>Who has how many gate passes left - tap to see, ⬇ CSV for Excel.</span><span class="go" aria-hidden="true">›</span></button>';
+}
 function toList() {
   var q = norm(S.q);
   return TOS.list.filter(function (t) { return !q || [t.veh, t.caller, t.gp, t.to, t.from, t.toc, t.dist].join(' ').toUpperCase().indexOf(q) >= 0; });
@@ -964,7 +1009,7 @@ function toMoreRows(cnt) { return cnt.more.slice().sort(function (a, b) { return
 function toGroups(v, L) {
   var m = {};
   L.forEach(function (t) {
-    var k = v === 'date' ? t.date || '(blank)' : String(t[v] || '').trim() || (v === 'caller' ? '(no caller - कॉलर नहीं)' : '(blank)');
+    var k = v === 'date' ? t.date || '(blank)' : String(t[v] || '').trim() || '(blank)';
     var x = m[k] || (m[k] = { name: k, n: 0, e: 0, p: 0, mo: 0, q: 0, qp: 0 });
     x.n++; x.q += t.q;
     if (t.st === 'pend') { x.p++; x.qp += t.q; } else if (t.st === 'more') x.mo++; else x.e++;
@@ -976,8 +1021,14 @@ var TO_HEAD = {
   pend: [['Vehicle', 'गाड़ी'], ['Caller', 'कॉलर'], ['Gate Pass', 'गेट पास'], ['TO No.', 'टीओ'], ['Qty (qtl)', 'क्विंटल', 1], ['Entry Date', 'तारीख'], ['From', 'उपार्जन केन्द्र'], ['To', 'संग्रहण केन्द्र']],
   more: [['Vehicle', 'गाड़ी'], ['Gate Pass (not entered)', 'गेट पास'], ['Trips in DISPATCH', 'चढ़ी ट्रिप'], ['Qty (qtl)', 'क्विंटल', 1], ['Entry Date', 'तारीख'], ['Caller', 'कॉलर'], ['TO No.', 'टीओ'], ['From', 'उपार्जन केन्द्र']],
   grp: [['Gate Passes', 'कुल', 1], ['Entered', 'एंट्री', 1], ['Pending', 'बाकी', 1], ['Vehicle in DISPATCH', 'गाड़ी चढ़ी, गेट पास नहीं', 1], ['Done %', '', 1], ['Total qtl', 'कुल क्विंटल', 1], ['Pending qtl', 'बाकी क्विंटल', 1]],
-  name: { caller: ['Caller', 'कॉलर'], to: ['TO No.', 'टीओ क्रमांक'], veh: ['Vehicle', 'गाड़ी'], date: ['Entry Date', 'तारीख'], from: ['Society (From)', 'उपार्जन केन्द्र'] }
+  name: { to: ['TO No.', 'टीओ क्रमांक'], veh: ['Vehicle', 'गाड़ी'], date: ['Entry Date', 'तारीख'], from: ['Society (From)', 'उपार्जन केन्द्र'] },
+  // Caller-wise: the summary on screen (count with qtl under it), then the lines left
+  call: [['Caller', 'कॉलर'], ['⏳ Pending', 'बाकी - डिस्पैच नहीं', 1], ['🚚 Missing dispatch', 'गाड़ी चढ़ी, गेट पास नहीं', 1], ['Total left', 'कुल बाकी', 1], ['Vehicles', 'गाड़ी', 1, 'px'], ['Entered', 'एंट्री हुई', 1, 'px']],
+  callCsv: [['Caller', 'कॉलर'], ['Pending gate pass', 'बाकी - डिस्पैच नहीं'], ['Pending qtl', 'बाकी क्विंटल'], ['Missing dispatch gate pass', 'गाड़ी चढ़ी, गेट पास नहीं'], ['Missing qtl', 'मिसिंग क्विंटल'],
+    ['Total left gate pass', 'कुल बाकी'], ['Total left qtl', 'कुल बाकी क्विंटल'], ['Vehicles left', 'गाड़ी'], ['Entered', 'एंट्री हुई'], ['Gate passes in TO SHEET', 'कुल गेट पास']],
+  callLine: [['Status', 'स्थिति'], ['Vehicle', 'गाड़ी'], ['Gate Pass', 'गेट पास'], ['TO No.', 'टीओ'], ['Qty (qtl)', 'क्विंटल', 1], ['Entry Date', 'तारीख'], ['From', 'उपार्जन केन्द्र'], ['To', 'संग्रहण केन्द्र'], ['Trips in DISPATCH', 'चढ़ी ट्रिप']]
 };
+var CALL_ST = { pend: ['⏳', 'Pending', 'बाकी'], more: ['🚚', 'Missing dispatch', 'गाड़ी चढ़ी, गेट पास नहीं'] };
 // ⬇ CSV of the TO SHEET list: only the view that is open (Pending / Vehicle in DISPATCH / TO-wise ... / Check), as on screen
 function toExport() {
   var L = toList(), cnt = toCnt(L), v = toViewNow();
@@ -987,27 +1038,72 @@ function toExport() {
   if (v === 'more') return { name: 'dhan-dispatch-vehicle-in-dispatch', rows: [head(TO_HEAD.more)].concat(toMoreRows(cnt).map(function (t) {
     return [t.veh, t.gp, t.vt.map(function (o) { return o.trip + ' ' + fmtD(o.date) + ' ' + (o.comp ? 'Completed' : 'Running') + ' (' + (o.gpno || 'no gate pass') + ')'; }).join(' | '), r2(t.q), fmtD(t.date), t.caller, t.to, t.from];
   })) };
+  if (v === 'caller') {
+    // summary of the callers shown (one caller if a name is tapped), a Total row, a blank row, then each gate pass left
+    var G = callerSum(L), pick = callerPick(G), R = callerRows(L, G, pick), GS = pick ? G.filter(function (x) { return x.name === pick; }) : G;
+    var tot = GS.reduce(function (s, x) { ['p', 'qp', 'mo', 'qm', 'left', 'ql', 'nv', 'e', 'n'].forEach(function (f) { s[f] += x[f]; }); return s; }, { p: 0, qp: 0, mo: 0, qm: 0, left: 0, ql: 0, nv: 0, e: 0, n: 0 });
+    var line = function (x, name) { return [name, x.p, r2(x.qp), x.mo, r2(x.qm), x.left, r2(x.ql), x.nv, x.e, x.n]; };
+    var rows = [head(TO_HEAD.callCsv)].concat(GS.map(function (x) { return line(x, x.name); }));
+    if (GS.length > 1) rows.push(line(tot, 'Total (कुल)'));
+    rows.push([], head([['Caller', 'कॉलर']].concat(TO_HEAD.callLine)));
+    R.forEach(function (t) { rows.push([callerOf(t), CALL_ST[t.st][1] + ' (' + CALL_ST[t.st][2] + ')', t.veh, t.gp, t.to, r2(t.q), fmtD(t.date), t.from, t.toc, tripsIn(t)]); });
+    return { name: 'dhan-dispatch-caller-wise' + (pick ? '-' + pick.replace(/[^A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '').toLowerCase() : ''), rows: rows, n: R.length };
+  }
   if (v === 'check') return { name: 'dhan-dispatch-check-entries', rows: [['Problem (समस्या)', 'Vehicle (गाड़ी)', 'Trip No.', 'Qty (qtl)', 'Date (तारीख)', 'Entered by', 'Gate pass entered (डाला गया)', 'What to do (क्या करें)']].concat(TOS.check.map(function (c) {
     var o = c.o;
     return [CHECK_T[c.type][0] + (c.type === 'dup' ? ' (' + c.n + ')' : ''), o.veh, o.trip, r2(o.nqty), fmtD(o.date), o.by, o.gpno || '(blank)', checkTodo(c, false)];
   })) };
-  return { name: 'dhan-dispatch-' + { to: 'to', caller: 'caller', veh: 'vehicle', date: 'day', from: 'society' }[v] + '-wise', rows: [head([TO_HEAD.name[v]].concat(TO_HEAD.grp))].concat(toGroups(v, L).map(function (x) {
+  return { name: 'dhan-dispatch-' + { to: 'to', veh: 'vehicle', date: 'day', from: 'society' }[v] + '-wise', rows: [head([TO_HEAD.name[v]].concat(TO_HEAD.grp))].concat(toGroups(v, L).map(function (x) {
     return [v === 'date' ? fmtD(x.name) : x.name, x.n, x.e, x.p, x.mo, Math.round(x.e * 100 / x.n) + '%', r2(x.q), r2(x.qp)];
   })) };
 }
 function renderTo() {
   var box = $('#toCard');
   if (!box || !TOS) return;
-  var L = toList(), cnt = toCnt(L), v = toViewNow(), nCsv = toExport().rows.length - 1;
+  var L = toList(), cnt = toCnt(L), v = toViewNow(), xp = toExport(), nCsv = xp.n != null ? xp.n : xp.rows.length - 1;
   box.innerHTML = '<div class="row between" style="margin:8px 0 6px"><div class="chips" id="toViews">' + TO_VIEWS.map(function (x) {
       var n = x[0] === 'pend' || x[0] === 'more' ? ' ' + cnt[x[0]].length : x[0] === 'check' ? ' ' + chkTrips() : '';
       return '<button type="button" data-tov="' + x[0] + '" aria-pressed="' + (v === x[0]) + '">' + esc(x[1]) + n + hi(x[2]) + '</button>';
     }).join('') + '</div><button class="hbtn" type="button" id="csvTo" title="Downloads only this list (सिर्फ यही लिस्ट)"' + (nCsv ? '' : ' disabled') + '>⬇ CSV · ' + nCsv + '</button></div>' +
-    '<p class="note">Matched with DISPATCH SHEET by vehicle + gate pass number (same gate pass with another vehicle = another line; a trip with a wrong gate pass takes a line of the same vehicle)' + (DATA.vehCaller ? ' · caller from CALLING SHEET' : ' · caller names need the new Code.gs') + (S.q ? ' · search "' + esc(S.q) + '"' : '') + ' <span class="hi">(गाड़ी + गेट पास नंबर से मिलान)</span></p>' +
-    '<div class="tw" style="max-height:420px">' + toTable(v, L, cnt) + '</div>';
+    (v === 'caller' ? (DATA.vehCaller ? '' : '<p class="note">Caller names need the new Code.gs</p>') + (S.q ? '<p class="note">Search "' + esc(S.q) + '"</p>' : '') + callerView(L) :
+    '<p class="note">Matched with DISPATCH SHEET by vehicle + gate pass number (same gate pass with another vehicle = another line; a trip with a wrong gate pass takes a line of the same vehicle)' + (DATA.vehCaller ? ' · caller from CALLING SHEET' : ' · caller names need the new Code.gs') + (S.q ? ' · search "' + esc(S.q) + '"' : '') + ' <span class="hi">(गाड़ी + गेट पास नंबर से मिलान)</span></p>' + '<div class="tw" style="max-height:420px">' + toTable(v, L, cnt) + '</div>');
+}
+function toTh(a) { return '<thead><tr>' + a.map(function (c) { var k = (c[2] ? 'r' : '') + (c[3] ? ' ' + c[3] : ''); return '<th' + (k ? ' class="' + k.trim() + '"' : '') + '>' + esc(c[0]) + (c[1] ? hi(c[1]) : '') + '</th>'; }).join('') + '</tr></thead>'; }
+// Caller-wise on screen: the summary (tap a name to see only that caller), then the gate passes left, grouped by caller
+function callerView(L) {
+  var G = callerSum(L), pick = callerPick(G), R = callerRows(L, G, pick);
+  if (!G.length) return '<div class="empty">No TO SHEET lines (कोई लाइन नहीं)</div>';
+  var nq = function (n, q, cls) { return '<td class="r num' + (n ? ' ' + cls : '') + '">' + (n ? n + '<small class="cq">' + esc(nfmt(q)) + ' qtl</small>' : '<span class="mut">0</span>') + '</td>'; };
+  var tot = { p: 0, qp: 0, mo: 0, qm: 0, left: 0, ql: 0, nv: 0, e: 0, n: 0 };
+  var sum = '<div class="tw"><table class="ctab">' + toTh(TO_HEAD.call) + '<tbody>' + G.map(function (x) {
+    Object.keys(tot).forEach(function (f) { tot[f] += x[f]; });
+    return '<tr' + (x.name === pick ? ' class="sel"' : '') + '><td><button type="button" class="clb" data-tocl="' + esc(x.name) + '" aria-pressed="' + (x.name === pick) + '">' + esc(x.name) + '</button></td>' +
+      nq(x.p, x.qp, 'tpend') + nq(x.mo, x.qm, 'tmore') + nq(x.left, x.ql, 'tleft') + '<td class="r num px">' + x.nv + '</td><td class="r num px">' + x.e + '<small class="cq">of ' + x.n + '</small></td></tr>';
+  }).join('') + (G.length > 1 ? '<tr class="tot"><td>Total (कुल)</td>' + nq(tot.p, tot.qp, 'tpend') + nq(tot.mo, tot.qm, 'tmore') + nq(tot.left, tot.ql, 'tleft') +
+    '<td class="r num px">' + tot.nv + '</td><td class="r num px">' + tot.e + '<small class="cq">of ' + tot.n + '</small></td></tr>' : '') + '</tbody></table></div>';
+  var head = '<div class="callh" id="callDet">Gate passes left <span class="hi">(बाकी गेट पास)</span> · ' + R.length +
+    (pick ? ' · <span class="clr">' + esc(pick) + '</span> <button type="button" class="hbtn" data-tocl="">✕ All callers (सभी)</button>' : '') + '</div>';
+  var det;
+  if (!R.length) det = '<div class="empty">Nothing left - every gate pass is entered ✔ (सबकी एंट्री हो गई)</div>';
+  else {
+    var by = {}; G.forEach(function (x) { by[x.name] = x; });
+    var last = null;
+    det = '<div class="tw" style="max-height:440px"><table>' + toTh(TO_HEAD.callLine) + '<tbody>' + R.map(function (t) {
+      var c = callerOf(t), x = by[c], g = '';
+      if (c !== last) {
+        last = c;
+        g = '<tr class="cgh"><td colspan="' + TO_HEAD.callLine.length + '"><b>👤 ' + esc(c) + '</b> · ' + (x.p ? '⏳ ' + x.p + ' pending · ' : '') + (x.mo ? '🚚 ' + x.mo + ' missing dispatch · ' : '') + esc(nfmt(x.ql)) + ' qtl</td></tr>';
+      }
+      var s = CALL_ST[t.st];
+      return g + '<tr><td><span class="cst s-' + t.st + '">' + s[0] + '<span class="t"> ' + esc(s[1]) + '</span></span></td><td><b>' + esc(t.veh) + '</b></td><td>' + esc(t.gp) + '</td><td>' + esc(t.to) + '</td><td class="r num">' + esc(nfmt(t.q)) + '</td><td>' + esc(fmtD(t.date)) + '</td><td>' + esc(t.from) + '</td><td>' + esc(t.toc) + '</td>' +
+        (t.vt ? '<td class="vtl">' + t.vt.map(function (o) { return '<span><b>' + esc(o.trip) + '</b> ' + esc(fmtD(o.date)) + ' · ' + (o.comp ? 'Completed' : 'Running') + '<small>' + esc(o.gpno || '(no gate pass)') + '</small></span>'; }).join('') + '</td>' : '<td><span class="mut">-</span></td>') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+  }
+  return '<p class="note">⏳ <b>Pending</b> = vehicle not in DISPATCH SHEET yet · 🚚 <b>Missing dispatch</b> = vehicle is in DISPATCH SHEET, but this gate pass is in no trip · caller from CALLING SHEET (by vehicle) · tap a caller to see only theirs, ⬇ CSV downloads what is shown ' +
+    '<span class="hi">(बाकी = गाड़ी डिस्पैच में नहीं · मिसिंग = गाड़ी चढ़ी, ये गेट पास नहीं · नाम दबाएँ)</span></p>' + sum + head + det;
 }
 function toTable(v, L, cnt) {
-  var th = function (a) { return '<thead><tr>' + a.map(function (c) { return '<th' + (c[2] ? ' class="r"' : '') + '>' + esc(c[0]) + (c[1] ? hi(c[1]) : '') + '</th>'; }).join('') + '</tr></thead>'; };
+  var th = toTh;
   if (v === 'check') return checkTable();
   if (v === 'pend') {
     var P = toPendRows(cnt);
@@ -1433,11 +1529,20 @@ $('#csvDone').addEventListener('click', function () {
 $('#flow').addEventListener('click', function (e) {
   var b = e.target.closest('[data-tov]');
   if (b) { S.toView = b.getAttribute('data-tov'); renderTo(); return; }
+  var cl = e.target.closest('[data-tocl]');
+  if (cl) {
+    // Caller-wise: tap a caller = only theirs (tap again or ✕ = all callers)
+    var nm = cl.getAttribute('data-tocl');
+    S.toCaller = nm && S.toCaller !== nm ? nm : '';
+    renderTo();
+    var dt = S.toCaller && document.getElementById('callDet'); if (dt) dt.scrollIntoView({ block: 'start', behavior: 'smooth' });
+    return;
+  }
   var f = e.target.closest('[data-flow]');
   if (f) {
     var a = f.getAttribute('data-flow');
     if (a === 'toggle') { S.toOpen = !S.toOpen; renderFlow(); return; }
-    if (a === 'to' || a === 'pend' || a === 'more' || a === 'check') {
+    if (a === 'to' || a === 'pend' || a === 'more' || a === 'check' || a === 'caller') {
       // open the TO SHEET list under the boxes
       S.toOpen = true; S.toView = a === 'to' ? 'to' : a; renderFlow();
       var d = document.querySelector('#flow .todet'); if (d) d.scrollIntoView({ block: 'start', behavior: 'smooth' });

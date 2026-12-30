@@ -153,7 +153,7 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
     **Completed (UN WT entered)** (loading → unloading quintal aur difference MT).
     Hisaab: *DISPATCH 17 trips = 4 completed + 12 running + 1 cancelled*.
   - **📋 TO SHEET list** (box ke neeche, tap karke kholo): **Pending list** (kis gaadi ka kaunsa gate pass baaki, gaadi ka **Caller**, sabse
-    purana upar), **TO-wise**, **Caller-wise** (har caller ki kitni gaadi ka kitna baaki), **Vehicle-wise**, **Day-wise**, **Society-wise**, **🔎 Check entries**, aur **⬇ CSV**.
+    purana upar), **👤 Caller-wise**, **TO-wise**, **Vehicle-wise**, **Day-wise**, **Society-wise**, **🔎 Check entries**, aur **⬇ CSV**.
     **⬇ CSV · 20** = sirf wahi list jo abhi khuli hai, utni hi lines (Pending kholo to sirf Pending, Search lagao to sirf woh).
     Excel me khul jaati hai.
     Milan **gaadi number + gate pass number** se hota hai (space / dash ka farak nahi padta). Wahi gate pass / TO number doosri
@@ -175,7 +175,13 @@ me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte 
   - **🚚 Vehicle in DISPATCH (गाड़ी चढ़ी, गेट पास नहीं):** jis gaadi ki trip DISPATCH me chadh chuki hai, uska baaki gate pass Pending me
     nahi, is alag list me aata hai (row 1 ke neeche **peeli patti**, tap karke kholo). Har line ke saath gaadi ki chadhi trips dikhti hain
     (trip no., date, Running / Completed, gate pass). Aksar matlab: agli trip ki entry baaki hai, ya kisi trip me gate pass galat dala hai.
-    Hisaab: *TO SHEET = dispatch chadha + Pending + Vehicle in DISPATCH*. TO-wise / Caller-wise wali table me iska alag column hai.
+    Hisaab: *TO SHEET = dispatch chadha + Pending + Vehicle in DISPATCH*. TO-wise / Vehicle-wise wali table me iska alag column hai.
+  - **👤 Caller-wise (कॉलर: बाकी + मिसिंग):** har caller ka **⏳ Pending** (gaadi DISPATCH me nahi) aur **🚚 Missing dispatch**
+    (gaadi chadhi, par ye gate pass kisi trip me nahi) **ek saath**: ginti + quintal, Total left, kitni gaadi, kitni entry hui.
+    Sabse zyada baaki wala caller upar. Neeche har caller ke baaki gate pass ki list (gaadi, gate pass, TO, quintal, date, kahan se → kahan).
+    Caller ke naam par tap karo = sirf uski list (dobara tap ya **✕ All callers** = sab). Dashboard par row 1 ke neeche **neeli patti**
+    "👤 Caller-wise ..." se seedha khulta hai. **⬇ CSV** = Excel: upar caller-wise ginti (Total ke saath), phir har baaki gate pass ki line
+    (naam chuna ho to sirf us caller ka).
   - Dispatch / Running / Completed box se list khulti hai to din ka filter **All days** ho jaata hai (box bhi sab din ka hai).
   - Naya `Code.gs` deploy na ho to TO SHEET wale box me "Needs the new Code.gs" likha aata hai. Caller ke liye bhi naya Code.gs chahiye
     (purane server par Caller column me "-" aata hai).
