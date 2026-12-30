@@ -707,6 +707,46 @@ tr.cgh .av{display:inline-grid;width:22px;height:22px;font-size:11px;margin-righ
   .dv b{font-size:13px}.dv{font-size:10.5px}
   .dd{font-size:11.5px}
 }
+/* ===== phone fit (2026-12-30 v5): first big box full width, the other two side by side; donut on top of its tiles ===== */
+.hx summary{cursor:pointer;font-weight:700;color:var(--g7);list-style:none;width:max-content;max-width:100%}
+.hx summary::-webkit-details-marker{display:none}
+.hx summary::after{content:" ▾"}
+.hx[open] summary::after{content:" ▴"}
+.hx[open] summary{margin-bottom:3px}
+@media (max-width:560px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi .kl{font-size:13px}
+  .kpi .kv{font-size:28px}
+  .kpi .wn{display:inline-block;white-space:nowrap;font-size:11px}
+  .kpis > .kpi:first-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:1px;padding:11px 14px}
+  .kpis > .kpi:first-child .kl{grid-column:1;grid-row:1;font-size:14px}
+  .kpis > .kpi:first-child .ks{grid-column:1}
+  .kpis > .kpi:first-child .ks.x{display:block}
+  .kpis > .kpi:first-child .kv{grid-column:2;grid-row:1 / span 3;margin:0;text-align:right;font-size:36px}
+  .kpis > .kpi:first-child .kv small{font-size:11.5px}
+  .kpis > .kpi:first-child .bgi{display:block;right:auto;left:50%;bottom:-18px;font-size:64px}
+  .dnc{grid-template-columns:88px minmax(0,1fr);gap:9px 12px}
+  .dnl{display:contents}
+  .dn{grid-column:1;grid-row:1;width:88px;height:88px}
+  .dnm b{font-size:20px}.dnm small{font-size:10px}
+  .dnh{grid-column:2;grid-row:1;align-self:center;font-size:15px;line-height:1.3}
+  .lt{grid-column:1/-1}
+  .dtab .mbar{display:none}
+  .dtab td.pc{min-width:0}
+  .dtab th,.dtab td{padding:6px 4px}
+  .dtab th{white-space:normal;line-height:1.2;vertical-align:bottom}
+  .dtab td small{font-size:10.5px}
+  .dtab td:first-child small{display:block;margin:0}
+  .tw:not(.rtw) tbody td:first-child,.tw:not(.rtw) tfoot td:first-child{position:sticky;left:0;z-index:1;box-shadow:1px 0 0 var(--line)}
+  .tw:not(.rtw) tbody td:first-child{background:#fff}
+  .tw:not(.rtw) thead th:first-child{left:0;z-index:2;box-shadow:1px 0 0 var(--line)}
+  .dv small{font-size:10px}
+  .bnav button small{font-size:10px}
+  .vc{padding:8px 10px;gap:2px}
+  .vc .vh b{font-size:15.5px}
+  .vc .va{margin-top:3px;padding-top:5px}
+  .edbtn,.delbtn{padding:4px 10px;font-size:12.5px}
+}
 @media (prefers-reduced-motion:reduce){.view.anim > *{animation:none}.cc,.cbr,.cball,.dcol,.xbtn,.rbtn{transition:none}}
 </style>
 </head>
@@ -1454,7 +1494,7 @@ function toProg(cnt, who) {
     '<div class="dnl"><div class="dnh">' + H('TO vs Dispatch Sheet' + (who ? ' · ' + who : ''), 'TO बनाम डिस्पैच शीट') + '</div>' +
       '<div class="lt e" data-tip="' + esc(tE) + '"><i></i><span>Matched in Dispatch<small>डिस्पैच शीट में मिला</small></span><b class="num">' + e + '</b><em>' + esc(nfmt(qsum(E))) + ' qtl · ' + pct + '% of TO</em></div>' +
       '<div class="lt m" data-tip="' + esc(tM) + '"><i></i><span>Missing in Dispatch Sheet<small>डिस्पैच शीट में नहीं</small></span><b class="num">' + p + '</b><em>' + esc(nfmt(qsum(M))) + ' qtl · ' + (100 - pct) + '% of TO</em></div></div>' +
-    '<p class="help">Counted like the sheet\'s D2 · <b>Total TO</b> = every TO SHEET line cut on the chosen days (a reprint too) · <b>Matched</b> = its gate pass number is in DISPATCH SHEET · <b>Missing</b> = its gate pass number is not in DISPATCH SHEET (D2 "Missing in Dispatch") · Caller = like D2</p></div>';
+    '<details class="help hx"' + (innerWidth > 560 ? ' open' : '') + '><summary>ℹ How it is counted <span class="hi">(कैसे गिना)</span></summary>Counted like the sheet\'s D2 · <b>Total TO</b> = every TO SHEET line cut on the chosen days (a reprint too) · <b>Matched</b> = its gate pass number is in DISPATCH SHEET · <b>Missing</b> = its gate pass number is not in DISPATCH SHEET (D2 "Missing in Dispatch") · Caller = like D2</details></div>';
 }
 function tripKpis() {
   var L = filtered().filter(function (o) { return o.veh; }), live = L.filter(function (o) { return !o.cancel; }), op = openList(), late = op.filter(isLate).length, D = doneList();
@@ -1536,7 +1576,7 @@ function lineRow(t, live) {
     '<td class="r num" data-l="Qtl"><b>' + esc(nfmt(t.q)) + '</b></td><td data-l="TO Date">' + esc(fmtD(t.date)) + '</td>' +
     '<td class="full wrap" data-l="Society → Warehouse">' + esc(t.from || '-') + ' → ' + esc(t.toc || '-') + '</td>' +
     '<td data-l="Caller">' + (t.caller ? '<b>' + esc(t.caller) + '</b>' : '<span class="mut">-</span>') + '</td>' +
-    '<td class="full" data-l="Dispatch Trip">' + tripCell(t) + '</td>' +
+    '<td class="full' + ((t.trip && t.st !== 'pend') || t.maybe ? '' : ' nil') + '" data-l="Dispatch Trip">' + tripCell(t) + '</td>' +
     (live ? '<td class="full" data-l="Vehicle Now (Calling Sheet)">' + liveHtml(t.veh) + '</td>' : '') + '</tr>';
 }
 function lineTable(R, opt) {
