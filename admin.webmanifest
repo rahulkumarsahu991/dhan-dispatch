@@ -7,7 +7,7 @@
   "scope": "./admin.html",
   "display": "standalone",
   "background_color": "#141b41",
-  "theme_color": "#2b5a1c",
+  "theme_color": "#14532d",
   "lang": "en",
   "categories": ["business", "productivity"],
   "icons": [

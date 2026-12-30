@@ -9,7 +9,7 @@ hai aur net milte hi apne aap sheet me chali jaati hai.
 | File | Kaam |
 |---|---|
 | `index.html` | Entry wala page (phone, tablet, computer sab par apne aap adjust). 3 tab: New Trip, Running, Completed |
-| `admin.html` | Admin panel (PIN se khulta hai): Dashboard, Running Vehicles, All Trips, Report |
+| `admin.html` | Admin panel (PIN se khulta hai): Dashboard, TO Status, Running, Completed, Dispatch Missing, All Trips, Report, Check |
 | `config.js` | Yahan Apps Script ka URL daalna hai (ek line) |
 | `apps-script/Code.gs` | Google Sheet ke andar lagne wala code (server) |
 | `bg.svg`, `logo-128.png`, `icon-*.png`, `favicon-*.png`, `apple-touch-icon.png` | Dhan ke khet wala background aur naya Dhan Dispatch logo (app icon, tab icon) |
@@ -140,74 +140,52 @@ hain aur kitni 24 ghante se zyada. Card ke left ka rang: **hara** 4 ghante tak, 
 Jo entry net na hone se abhi sheet me nahi gayi (⏳ Waiting / ⚠ Error), woh upar "Not in sheet yet"
 me alag dikhti hai, taaki atki entry chhupe nahi. Use badal, bhej ya hata sakte ho.
 
-## Admin panel kaise padhein
+## Admin panel kaise padhein (naya, 30-12-2026)
 
-- **5 hare box:** Dashboard (सारांश), Running Vehicles (चालू गाड़ी, upar ginti), Completed Trips (पूरी ट्रिप), All Trips (सभी ट्रिप), Report (रिपोर्ट). Computer par ye upar dikhte hain; phone par neeche tab bar ki tarah (jaise mobile apps me), aur kuch type karte waqt bar chhup jaata hai.
-  Jo box khula hai uska kinara peela hota hai.
-- **Upar filter:** (phone par "🔍 Filters" button dabane par khulte hain; button par likha rehta hai kya chuna hai) Days (aaj / kal / 7 din …), District (जिला), Society (समिति), Warehouse (गोदाम), Entered By aur Search.
-  District chunoge to Society aur Warehouse ki list me sirf usi jile ke naam aayenge. Warehouse chunoge to Society me
-  sirf us warehouse me jaane wali samitiyan aayengi, aur Society chunoge to Warehouse me sirf uske warehouse. "✕ Clear filters" se sab hat jaata hai.
-- **📊 Full status (पूरा हिसाब) - Dashboard ke sabse upar:** poore season ka hisaab, 2 line me 6 box. Ye box **filter se
-  nahi badalte** (sab din, poori sheet). Kisi bhi box par tap karo to uski list khulti hai.
-  - **Line 1 - TO SHEET → DISPATCH SHEET (TO कटा → डिस्पैच चढ़ा):**
-    **In TO SHEET** (kitne gate pass ka TO kata, quintal / MT, kitne TO number) ·
-    **In DISPATCH SHEET** (kitni trip chadhi, unme TO SHEET ke kitne gate pass) ·
-    **Pending** (TO SHEET me hai par dispatch nahi chadha). Neeche patti aur hisaab: *TO SHEET 41 = 16 chadha + 25 baaki*.
-  - **Line 2 - Trip weight (लोडिंग → उतराई):**
-    **Loading WT entered** (kitni trip ka loading wajan dala; nahi dala to laal me) ·
-    **UN WT not entered (running)** (raste me, Parchi WT baaki) ·
-    **Completed (UN WT entered)** (loading → unloading quintal aur difference MT).
-    Hisaab: *DISPATCH 17 trips = 4 completed + 12 running + 1 cancelled*.
-  - **📋 TO SHEET list** (box ke neeche, tap karke kholo): **Pending list** (kis gaadi ka kaunsa gate pass baaki, gaadi ka **Caller**, sabse
-    purana upar), **👤 Caller-wise**, **TO-wise**, **Vehicle-wise**, **Day-wise**, **Society-wise**, **🔎 Check entries**, aur **⬇ CSV**.
-    **⬇ CSV · 20** = sirf wahi list jo abhi khuli hai, utni hi lines (Pending kholo to sirf Pending, Search lagao to sirf woh).
-    Excel me khul jaati hai.
-    Milan **gaadi number + gate pass number** se hota hai (space / dash ka farak nahi padta). Wahi gate pass / TO number doosri
-    gaadi ke saath ho to woh alag line hai, galti nahi. Isme sirf Search lagta hai.
-    Caller ka naam **CALLING SHEET** ke "Caller Assigned" se aata hai (gaadi number se milan). Search me caller ka naam bhi daal sakte ho.
-  - **🔎 Check entries (एंट्री जाँचें):** DISPATCH SHEET ki woh entry jo TO SHEET se gaadi + gate pass se nahi milti. Ye sirf
-    TO SHEET list ke is tab me dikhti hai, dashboard par **laal patti nahi aati**. Ye baatein dikhata hai:
-    **ek hi gaadi, ek gate pass 2 trip me**, **is gaadi ka gate pass TO SHEET me nahi**
-    (galat type, ya TO SHEET me line abhi nahi chadhi), aur **gate pass khaali**. Doosri gaadi ke saath same gate pass / TO = sahi.
-    - Ek gate pass 2 trip me ho to **jis trip ki society (aur warehouse) TO SHEET ki line se milti hai, wahi sahi** (ℹ️), doosri par ⚠.
-      Card me trip ka "kahan se → kahan tak" aur TO SHEET wala bhi dikhta hai.
-    - Doosri trip ka raasta, TO number aur samay bhi wahi ho to **"Same trip entered twice?"** (ek hi trip do baar chadhi):
-      use ✎ Edit → Trip Status → CANCELLED karo.
-    - **👉 Maybe ...** = TO SHEET me usi gaadi ki baaki line, **sirf usi society ki** (Hindi naam bhi milta hai: अरमरीकला = Armarikala,
-      जगतरा फड = Jagtara). Doosri society ki line kabhi nahi batata. Pehle same TO number, phir same quantity, phir paas wali date.
-      Maybe na aaye to gate pass paper (parchi) se dekho. **✎ Edit** se seedha sahi gate pass daal sakte ho.
-  - **Pending - not dispatched** me sirf woh gate pass aata hai jiski **gaadi DISPATCH SHEET me hai hi nahi** (koi trip nahi chadhi).
-    Agar trip chadh gayi par gate pass galat / khaali / dobara dala hai, to us trip ki "👉 Maybe" wali line Pending me nahi gini jaati.
-  - **🚚 Vehicle in DISPATCH (गाड़ी चढ़ी, गेट पास नहीं):** jis gaadi ki trip DISPATCH me chadh chuki hai, uska baaki gate pass Pending me
-    nahi, is alag list me aata hai (row 1 ke neeche **peeli patti**, tap karke kholo). Har line ke saath gaadi ki chadhi trips dikhti hain
-    (trip no., date, Running / Completed, gate pass). Aksar matlab: agli trip ki entry baaki hai, ya kisi trip me gate pass galat dala hai.
-    Hisaab: *TO SHEET = dispatch chadha + Pending + Vehicle in DISPATCH*. TO-wise / Vehicle-wise wali table me iska alag column hai.
-  - **👤 Caller-wise (कॉलर: बाकी + मिसिंग):** har caller ka **⏳ Pending** (gaadi DISPATCH me nahi) aur **🚚 Missing dispatch**
-    (gaadi chadhi, par ye gate pass kisi trip me nahi) **ek saath**: ginti + quintal, Total left, kitni gaadi, kitni entry hui.
-    Sabse zyada baaki wala caller upar. Neeche har caller ke baaki gate pass ki list (gaadi, gate pass, TO, quintal, date, kahan se → kahan).
-    Caller ke naam par tap karo = sirf uski list (dobara tap ya **✕ All callers** = sab). Dashboard par row 1 ke neeche **neeli patti**
-    "👤 Caller-wise ..." se seedha khulta hai. **⬇ CSV** = Excel: upar caller-wise ginti (Total ke saath), phir har baaki gate pass ki line
-    (naam chuna ho to sirf us caller ka).
-  - Dispatch / Running / Completed box se list khulti hai to din ka filter **All days** ho jaata hai (box bhi sab din ka hai).
-  - Naya `Code.gs` deploy na ho to TO SHEET wale box me "Needs the new Code.gs" likha aata hai. Caller ke liye bhi naya Code.gs chahiye
-    (purane server par Caller column me "-" aata hai).
-  - **Phone par:** har line ke 3 box ek saath chhote dikhte hain - sirf naam, badi ginti, quintal aur laal chetavni. Poori
-    jaankari (MT, TO numbers ...) computer par ya box tap karke list me.
-- **Longest running trips:** sabse der se chal rahi 5 trips. Jo trip chune hue ghante (6 / 12 / 24 / 48) se zyada
-  der se chal rahi hai wo **laal hokar blink** karti hai. Running Vehicles tab ke upar laal dot bhi dikhta hai.
-- **📅 Chune hue din ka hisaab (neeche):** Filters (Days / District / Society ...) ke hisaab se 8 box: Trips, Gate Passes,
-  Quantity (quintal + MT), Bags, Completed, **Unloaded MT**, **Difference MT** (kami MT me, % aur kg), Hamali Pending.
-  Report tab me bhi **Unloaded** aur **Difference MT** column aate hain.
-- **Completed Trips tab:** sirf woh trip jinka **Parchi WT for Unloading** bhar diya gaya. Har trip ki puri hone ki
-  tarikh-samay, gaadi, From → To, Loading, Unloading, **Difference** (kami ho to laal ⚠ aur %), trip me laga samay,
-  driver, hamali bhugtan. Upar kul Loading / Unloading / Difference. Din ka filter yahan **trip khatam hone ki tarikh**
-  se chalta hai (aaj = aaj puri hui trip). Naya sabse upar. CSV download bhi.
-- **✎ Edit (admin):** Running, Completed aur All Trips me har trip ke aage **✎ Edit** button. Form me sheet ke saare box
-  aate hain; badla hua box peela ho jaata hai aur **sirf badle box** sheet me jaate hain. Gaadi number, trip number,
-  Sr No. aur sheet formula wale box nahi badalte. Parchi WT / Quantity badloge to Bags, MT aur Difference apne aap.
-  Agar usi waqt kisi aur ne wahi box badal diya ho to save nahi hota, "Refresh karke phir karo" aata hai.
-  Is ke liye naya `Code.gs` deploy hona zaroori hai (neeche "Lock aur Admin Edit").
-- **Report tab:** Society, District, Warehouse, Vehicle, Driver … ke hisaab se total, aur CSV download.
+Admin panel **English** me hai, saath me bracket me chhota Hindi (jaise "Pending (बाकी)"). Upar hara header, uske neeche
+**tabs**: Dashboard · TO Status · Running · Completed · Dispatch Missing · All Trips · Report · Check. **Phone par** tabs neeche app jaise
+aate hain (Home · TO · Running · Missing · ☰ More); "More" me Completed, All Trips, Report, Check, Entry App, Download aur Logout.
+
+- **Filters (har page par wahi):** Days (Today / Yesterday / 7 Days / This Month / All Days / Pick dates), District, Society,
+  Warehouse, Entered By / Caller, Search. Phone par "🔍 Filters" dabane par khulte hain; din ke chips hamesha dikhte hain.
+  - Filter **TO SHEET par bhi lagta hai**: Days = jis din TO kata (TO SHEET ki Entry Date); District / Society / Warehouse = TO SHEET ka
+    Hindi naam bhi DISPATCH ke English naam se milta hai (list me "GUDUM (गुदुम)" jaisa); Entered By = gaadi ka caller.
+  - Running par din ka filter nahi lagta (jo abhi chal rahi hai sab). Check hamesha All Days.
+- **🏠 Dashboard (pehla page):** chune hue din ka poora hisaab, **bade rang wale box** me:
+  - **📄 TO Status:** sheet ke **D2** jaise 3 box: 🟦 **Total TO** (gate pass, quintal, TO number) · 🟩 **Matched in Dispatch**
+    (kitne % ho gaye) · 🟧 **Missing in Dispatch Sheet** (jiska gate pass DISPATCH SHEET me nahi, quintal, gaadiyaan).
+    Neeche gol **donut chart** (hara = matched, naarangi = missing, beech me %).
+  - **🚚 Vehicles:** Dispatch Trips · Running Now (laal = zyada der) · Completed (unloaded MT, difference MT).
+  - **📅 Date-wise TO:** har din ka **khamba (column) chart** (hara = matched, naarangi = missing, upar "missing / total") +
+    table: Total TO, Matched, Missing, Done %. Today / Yesterday chuna ho to pichhle 7 din dikhte hain, chuna
+    din peela. Kisi tarikh par dabao = us din ki pending list.
+  - **👤 Missing in Dispatch Sheet by Caller** (har caller ki patti: lambai = uska total TO, hara = matched, naarangi =
+    missing), **⏱ Longest Running** (chune ghante se zyada = laal blink; 4 / 6 / 12 / 24 / 48 hrs).
+  - Koi bhi box dabao ("View list ›") = uski poori list.
+- **📄 TO Status:** wahi box + date-wise table (**⬇ Excel**). Neeche list chuno: ❗ Missing in Dispatch · ✅ Matched · 📄 All TO · By TO No. / By Vehicle / By Society. Har line: gaadi, gate pass, TO, quintal, TO date,
+  society → warehouse, caller, DISPATCH ki trip, aur **Vehicle Now** (CALLING SHEET ka Status, From → To, Current Location, Remarks).
+  **⬇ Excel · 50** = sirf wahi list jo khuli hai.
+  **Ginti sheet ke D2 / Match tab jaisi:** TO SHEET ki har line (reprint bhi, "🔁 reprint" likha aata hai) ek line; line "Entered"
+  tab jab uska **gate pass number DISPATCH SHEET me hai** (pehle usi gaadi ke saath, nahi to kisi bhi gaadi ke saath: tab
+  "entered with vehicle ..." likha aata hai). Isliye All Days me Total TO / Matched / Missing = D2 jaisa. **Caller bhi D2 jaisa:** gate pass ki pehli
+  TO SHEET line wali gaadi ka CALLING SHEET caller.
+  Galat gate pass wali trip ka andaaza ("❓ Maybe trip ...") sirf hint hai: wo line tab tak Pending rehti hai jab tak gate pass theek na ho.
+- **🚚 Running:** raste me gaadiyaan, sabse purani upar, ghante, driver ka phone (dabao = call), calling status, ✎ Edit / 🗑 Delete.
+- **✅ Completed:** jinka unloading parchi wajan dal gaya. Loading / Unloading / Difference. Din = trip khatam hone ki tarikh. Excel bhi.
+- **❗ Dispatch Missing** (phone par "Missing", laal ginti): D2 ka "Missing in Dispatch". Upar D2 jaise box (Total TO · Matched · Missing in
+  Dispatch Sheet) + donut. Caller patti: **All callers** + har caller (dabao = sirf uski list, dobara = sab). **Excel for: All callers /
+  Laxmi / ...** chuno, phir **⬇ Excel**: upar caller-wise ginti (Total TO, Matched, Missing, Qty), neeche har missing gate pass
+  Match tab jaise column me (Vehicle, Gate Pass, TO, Procurement Centre, District, Collection Centre, Paddy Type, Qty Qtl / MT,
+  Entry Date, Print Date & Time, Representative, Transporter, Status, Calling Sheet status). Din / society filter bhi lagta hai.
+- **📋 All Trips:** DISPATCH SHEET ki har trip (phone par chhote card). **📈 Report:** Society / District / Warehouse / Vehicle / Driver / Day ke hisaab se total.
+- **🔎 Check (menu par laal ginti):** Home page ke sabse niche laal patti "N trips to check" bhi aati hai, us par tap = yahi list.
+  - **⚖️ Weight difference over 5%:** puri trip jisme unloading wajan loading se bahut alag hai, aksar type ki galti (400 ki jagah 4).
+  - **📄 Gate pass not found in TO SHEET:** ek gate pass 2 trip me, gaadi ka gate pass TO SHEET me nahi, gate pass khaali, ek hi trip
+    do baar chadhi. "👉 Maybe ..." = usi gaadi + usi society ki baaki TO SHEET line. **✎ Edit** se seedha theek karo.
+- **✎ Edit:** sheet ke saare box; badla box peela, **sirf badle box** sheet me jaate hain. Quantity / Parchi WT badloge to
+  Bags, MT aur Difference apne aap. Puri trip entry app me lock rehti hai, sirf admin badal sakta hai.
+- "Vehicle Now" (CALLING SHEET live status) aur Excel ke Paddy Type / Print Date / Representative / Transporter ke liye naya
+  `Code.gs` deploy karna hai. Deploy na ho to baaki sab chalta hai, bas wo column khaali aate hain.
 
 ## Unloading wajan (Parchi WT) - sheet ke column
 
@@ -225,7 +203,7 @@ rahega. Jab tak ye nahi karoge, Delete dabane par "Delete needs the new server c
 (Admin PIN `setAdminPin` se rakha hai to wo nahi badlega.)
 
 Delete kaise karein:
-1. Admin panel → **All Trips** ya **Running Vehicles** tab → upar **Search** me gaadi number likho
+1. Admin panel → **📋 All Trips** ya **🚚 Running** tab → upar **Search** me gaadi number likho
    (Days me "All days" chuno taaki purani entry bhi dikhe) → jis entry ko hatana hai uski line me **🗑 Delete**.
 2. Box me trip ki detail dikhegi. Sahi entry hai, ye dekh lo.
 3. **Delete password** daalo (`Code.gs` me `DELETE_PASSWORD` me likha hai), chaho to kaaran likho → **Delete**.
