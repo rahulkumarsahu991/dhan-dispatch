@@ -130,6 +130,10 @@ gaadi, trip number, From → To, Loading, Unloading, Diff (अंतर) aur kha
 **🔒 Puri hui trip lock ho jaati hai:** entry app se na badal sakte, na Running me dikhti. Galti ho to **admin**
 panel me "✎ Edit" se theek hoti hai. Yahan **sheet ki haal ki 60 puri trip** (sab phone ki) dikhti hain, naya sabse upar; upar search box aur ↻ Refresh.
 (Ye list naye `Code.gs` deploy ke baad aati hai. Kitni trip dikhein: `Code.gs` me `DONE_ROWS: 60`.)
+**🔎 Purani trip:** search box me gaadi number, trip, society ya gate pass ke 3+ akshar likho (jaise `aw3011`) - app poori sheet
+me khojta hai aur us gaadi ki **saari** puri trip dikhata hai, purani bhi (sabse nayi 200 tak). Space / dash se fark nahi padta.
+Running tab me gaadi search karo aur wo chalu na ho to "✅ Completed trips of …" button seedha yahi list kholta hai.
+(Iske liye naya `Code.gs` deploy chahiye; tab tak "Recent trips only" likha aata hai aur sirf haal ki 60 dikhti hain.)
 
 **🚚 Running kab tak:** trip tab tak Running me rehti hai jab tak **Parchi WT** nahi bharta. Sirf **Trip End Date** ya
 "Completed" status bharne se trip khatam nahi maani jaati (pehle aisi trip Running aur Completed dono se gayab ho jaati thi).

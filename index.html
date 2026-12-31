@@ -184,6 +184,13 @@ button.item.rn:active{transform:translateY(0)}
 .rn .rtl i{font-style:normal;color:var(--leaf);font-weight:800}
 .rn .dr{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #openList .empty{grid-column:1/-1}
+/* searched a vehicle in Running: a button to see the same vehicle's completed trips */
+.seedone{margin:10px 0 2px}
+.seedone button{width:100%;border:1.5px solid var(--leaf);background:#fff;color:var(--leaf-dark);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px;line-height:1.35}
+.seedone button .hi{font-weight:600}
+.fwait{display:inline-block;animation:fwait 1s linear infinite}
+@keyframes fwait{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fwait{animation:none}}
 /* running over 4 hrs: the card flashes light red, fast (on / off); text stays dark, so it is easy to read */
 .item.rn.old.blink{border-color:#e8a29b;border-left-color:var(--bad)}
 .item.rn.blink{animation:rnBlink .8s steps(1,end) infinite}
@@ -265,6 +272,7 @@ main{max-width:var(--w)}
     <div class="toolbar"><input type="search" id="openSearch" placeholder="Search vehicle / trip / driver (खोजें)" aria-label="Search"><button type="button" id="openRefresh">↻ Refresh</button></div>
     <p class="foot note" id="openNote">Trips not completed yet <span class="hi">(जो ट्रिप अभी पूरी नहीं हुई)</span>. Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>.</p>
     <div class="list" id="openList"></div>
+    <div class="seedone" id="openDone" hidden></div>
   </section>
 
   <section id="v-mine" hidden>
@@ -1491,9 +1499,19 @@ function renderOpen() {
     (blink ? ' · <span class="late">🔴 ' + blink + ' over ' + BLINK_H + ' hrs, blinking</span> <span class="hi">(' + BLINK_H + ' घंटे से ज्यादा)</span>' : '') +
     (late ? ' · <span class="late">' + late + ' over 24 hrs</span>' : '') + ' · Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>'
     : 'Trips not completed yet <span class="hi">(जो ट्रिप अभी पूरी नहीं हुई)</span>. Tap a trip to fill end time and status <span class="hi">(ट्रिप पर टैप करें)</span>.';
-  if (q) rows = rows.filter(function (r) { return (r.veh + ' ' + r.trip + ' ' + r.drv + ' ' + r.from + ' ' + r.to).toUpperCase().indexOf(q) >= 0; });
+  // search ignores spaces and dashes: "cg 08 aw 3011" finds CG08AW3011
+  var fk = findKey(q);
+  if (fk) rows = rows.filter(function (r) { return [r.veh, r.trip, r.drv, r.from, r.to].some(function (v) { return findKey(v).indexOf(fk) >= 0; }); });
   rows.sort(function (a, b) { return (b.sd + b.st).localeCompare(a.sd + a.st); });
   var box = $('#openList');
+  // searched something: a button to see the completed trips of the same vehicle / trip (Completed tab, same search)
+  var sd = $('#openDone'), sq = $('#openSearch').value.trim();
+  sd.hidden = !fk;
+  if (sq) sd.innerHTML = '<button type="button" data-seedone="1">✅ Completed trips of “' + esc(sq.toUpperCase()) + '” → <span class="hi">(इसकी पूरी हुई ट्रिप देखें)</span></button>';
+  if (fk && !rows.length) {
+    box.innerHTML = '<div class="empty">🚚 “' + esc(sq.toUpperCase()) + '” is not running now <span class="hi">(अभी चालू नहीं है)</span><br><small>Its finished trips are in the Completed tab <span class="hi">(पूरी हुई ट्रिप “Completed” में हैं)</span></small></div>';
+    return;
+  }
   if (!rows.length) {
     box.innerHTML = '<div class="empty">' + (q ? 'Nothing found (कुछ नहीं मिला)' : (INIT ? 'No running trips (कोई चालू ट्रिप नहीं) 🌾' : (API ? 'Loading list… (लिस्ट आ रही है)' : 'Running trips will show here after setup (सेटअप के बाद)'))) + '</div>';
     return;
@@ -1613,16 +1631,55 @@ function doneAt(d) {
   return isFinite(t) ? t : 0;
 }
 // latest completed trips from the sheet (all phones) - view only, only admin can change them
-function sheetDone() {
-  return ((INIT && INIT.done) || []).map(function (r) {
+// extra: older completed trips found on the server for a search (same row form)
+function sheetDone(extra) {
+  var seen = {}, out = [];
+  ((INIT && INIT.done) || []).concat(extra || []).forEach(function (r) {
     var d = {};
     META.keys.forEach(function (k, i) { d[k] = r[i + 1] == null ? '' : String(r[i + 1]); });
-    var tno = cell(d, F.trip);
-    return { key: tno ? 't' + tno : 'r' + r[0], data: d, list: [], row: r[0], tripNo: tno, pre: '', veh: normVeh(cell(d, F.veh)), by: cell(d, F.by), at: doneAt(d), st: 'sent', act: null, done: true };
+    var tno = cell(d, F.trip), key = tno ? 't' + tno : 'r' + r[0];
+    if (seen[key]) return;
+    seen[key] = 1;
+    out.push({ key: key, data: d, list: [], row: r[0], tripNo: tno, pre: '', veh: normVeh(cell(d, F.veh)), by: cell(d, F.by), at: doneAt(d), st: 'sent', act: null, done: true });
+  });
+  return out;
+}
+/* search of old completed trips: the phone keeps only the latest ones (light on slow net), so a search of
+   3+ letters also asks the server for every completed trip that matches (all old ones too) */
+function findKey(v) { return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9\u0900-\u097F]/g, ''); }
+var FIND = {}, FIND_T = null;
+function doneHit(g, key) {
+  var d = g.data;
+  return [g.veh, g.tripNo || g.pre, cell(d, F.from), cell(d, F.to), g.by, cell(d, F.gp), cell(d, F.tono)].some(function (v) { return findKey(v).indexOf(key) >= 0; });
+}
+// rows from the server in the phone's column order (if the sheet columns moved, match them by name)
+function fitRows(rows, keys) {
+  if (!keys || JSON.stringify(keys) === JSON.stringify(META.keys)) return rows;
+  var at = META.keys.map(function (k) { return keys.indexOf(k); });
+  return rows.map(function (r) { return [r[0]].concat(at.map(function (j) { return j >= 0 ? r[j + 1] : ''; })); });
+}
+function findState(key) {
+  var s = FIND[key];
+  if (s && (s.st === 'load' || Date.now() - s.at < 120000)) return s;
+  if (!API) return { st: 'na', rows: [] };
+  clearTimeout(FIND_T);
+  FIND_T = setTimeout(function () { findOld(key); }, s ? 0 : 600);   // wait till typing stops
+  return s && s.rows.length ? { st: 'load', rows: s.rows, total: s.total } : { st: 'load', rows: [] };
+}
+function findOld(key) {
+  var old = FIND[key];
+  if (old && old.st === 'load') return;
+  if (Object.keys(FIND).length > 40) FIND = {};
+  FIND[key] = { st: 'load', rows: old ? old.rows : [], total: old ? old.total : 0, at: Date.now() };
+  call('GET', 'action=done&q=' + encodeURIComponent(key) + '&t=' + Date.now(), null, 40000).then(function (r) {
+    var s = FIND[key] = { st: 'err', rows: old ? old.rows : [], total: old ? old.total : 0, at: Date.now() - 100000 };   // error: try again after 20 sec
+    if (r && r.ok && Array.isArray(r.done)) { s.st = 'ok'; s.rows = fitRows(r.done, r.keys); s.total = r.total || r.done.length; s.at = Date.now(); }
+    else if (r && r.ok) { s.st = 'na'; s.at = Date.now(); }   // Apps Script not updated yet: only the latest trips
+    if (findKey($('#mineSearch').value) === key && !$('#v-mine').hidden) renderMine();
   });
 }
-function completedTrips(trips) {
-  var all = sheetDone(), byKey = {};
+function completedTrips(trips, extra) {
+  var all = sheetDone(extra), byKey = {};
   all.forEach(function (g) { byKey[g.key] = g; byKey['r' + g.row] = g; });
   trips.forEach(function (g) {
     if (!g.done) return;
@@ -1634,18 +1691,26 @@ function completedTrips(trips) {
   return all.sort(function (a, b) { return b.at - a.at; });
 }
 function renderMine() {
-  var box = $('#mineList'), trips = mineTrips();
-  var done = completedTrips(trips), total = done.length, q = norm($('#mineSearch').value);
-  if (q) done = done.filter(function (g) { return (g.veh + ' ' + (g.tripNo || g.pre) + ' ' + cell(g.data, F.from) + ' ' + cell(g.data, F.to) + ' ' + g.by).toUpperCase().indexOf(q) >= 0; });
+  var box = $('#mineList'), trips = mineTrips(), key = findKey($('#mineSearch').value);
+  // 3+ letters: old completed trips are asked from the server too (only while this tab is open)
+  var fs = key.length >= 3 ? (!$('#v-mine').hidden ? findState(key) : FIND[key] || null) : null;
+  var done = completedTrips(trips, fs && fs.rows), total = done.length;
+  if (key) done = done.filter(function (g) { return doneHit(g, key); });
   var wait = [];
   trips.forEach(function (g) { if (!g.done) g.list.forEach(function (e) { if (e.status !== 'sent') wait.push(e); }); });
   wait.sort(function (a, b) { return (b.at || 0) - (a.at || 0); });
   $('#sendNow').parentNode.hidden = !ENTRIES.some(function (e) { return e.status !== 'sent' && !e.locked; });
   var h = '';
   if (wait.length) h += '<div class="mhead">⏳ Not in sheet yet <span class="hi">(अभी शीट में नहीं गई)</span> · ' + wait.length + '</div>' + wait.map(waitCard).join('');
-  h += '<div class="mhead">✅ Completed trips <span class="hi">(पूरी हुई ट्रिप)</span>' + (total ? ' · ' + (q ? done.length + ' / ' : '') + total : '') +
-    '<small>Latest trips from the sheet · 🔒 Locked - to change, ask the admin <span class="hi">(शीट की हाल की ट्रिप · लॉक है, बदलना हो तो एडमिन से कहें)</span></small></div>';
-  h += done.length ? done.slice(0, 120).map(doneCard).join('') : q && total ? '<div class="empty">Nothing found (कुछ नहीं मिला)</div>' :
+  var note = !key ? 'Latest trips · search a vehicle / trip to see all its old trips too <span class="hi">(हाल की ट्रिप · गाड़ी नंबर खोजें तो उसकी सारी पुरानी ट्रिप भी दिखेंगी)</span>'
+    : !fs ? 'Type 3 or more letters to search all old trips <span class="hi">(सारी पुरानी ट्रिप के लिए 3 अक्षर लिखें)</span>'
+    : fs.st === 'load' ? '<span class="fwait">↻</span> Searching all old trips in the sheet… <span class="hi">(शीट की सारी पुरानी ट्रिप खोज रहे)</span>'
+    : fs.st === 'ok' ? '✔ Whole sheet searched <span class="hi">(पूरी शीट में खोजा)</span>' + (fs.total > fs.rows.length ? ' · newest ' + fs.rows.length + ' of ' + fs.total : '')
+    : fs.st === 'err' ? '⚠ Old trips need internet - showing recent ones only <span class="hi">(पुरानी ट्रिप के लिए नेट चाहिए)</span>'
+    : 'Recent trips only <span class="hi">(सिर्फ हाल की ट्रिप)</span>';
+  h += '<div class="mhead">✅ Completed trips <span class="hi">(पूरी हुई ट्रिप)</span>' + (key ? ' · ' + done.length + ' found <span class="hi">(मिलीं)</span>' : total ? ' · ' + total : '') +
+    '<small>' + note + ' · 🔒 Locked - to change, ask the admin <span class="hi">(लॉक है, बदलना हो तो एडमिन से कहें)</span></small></div>';
+  h += done.length ? done.slice(0, key ? 250 : 120).map(doneCard).join('') : key ? '<div class="empty">' + (fs && fs.st === 'load' ? '<span class="fwait">↻</span> Searching… (खोज रहे)' : 'Nothing found (कुछ नहीं मिला)') + '</div>' :
     '<div class="empty">No completed trips yet <span class="hi">(अभी कोई पूरी ट्रिप नहीं)</span><br><small>A trip shows here after its Parchi WT for unloading is entered <span class="hi">(उतराई पर्ची वजन भरने के बाद ट्रिप यहाँ दिखेगी)</span></small></div>';
   box.innerHTML = h;
 }
@@ -1675,8 +1740,14 @@ function setTab(t) {
 }
 document.querySelector('.tabs').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b) setTab(b.getAttribute('data-tab')); });
 $('#openSearch').addEventListener('input', renderOpen);
+$('#openDone').addEventListener('click', function (ev) {
+  if (!ev.target.closest('[data-seedone]')) return;
+  $('#mineSearch').value = $('#openSearch').value.trim();
+  setTab('mine');
+  scrollTo(0, 0);
+});
 $('#mineSearch').addEventListener('input', renderMine);
-$('#mineRefresh').addEventListener('click', function () { refreshInit(true, true); });
+$('#mineRefresh').addEventListener('click', function () { FIND = {}; renderMine(); refreshInit(true, true); });   // old-trip search asked again too
 $('#openRefresh').addEventListener('click', function () { refreshInit(true, true); });
 
 function renderBanners() {
