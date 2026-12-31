@@ -213,6 +213,33 @@ td.pc b{font-size:13px}
 .xsel select{font:inherit;font-weight:700;color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;max-width:190px}
 .rp{display:inline-block;font-size:11px;font-weight:700;color:#7c3aed;background:#f3e8ff;border-radius:999px;padding:0 6px;white-space:nowrap}
 .wn2{display:block;color:#9a3412;font-weight:700}
+/* Dispatch Missing: same vehicle, same day (2026-12-31) - 🟡 other TO entered that day / 🔴 fully missing */
+.mk{display:inline-block;white-space:nowrap;border-radius:999px;padding:0 8px;font-size:11.5px;font-weight:700;line-height:1.65;margin:3px 0 0 4px}
+.mk-part{background:#fdf3d6;color:#8a5a00;box-shadow:0 3px 8px -5px #b7791f}
+.mk-full{background:#fdeaea;color:#b42318;box-shadow:0 3px 8px -5px #c62828}
+.vcell .mk{display:table;margin-left:0}
+.mkc{margin:2px 0 6px}
+.mkc button{white-space:normal;text-align:left;line-height:1.3}
+.mkc button[data-mk=part][aria-pressed=true]{background:linear-gradient(135deg,#d99a06,#b7791f);border-color:transparent}
+.mkc button[data-mk=full][aria-pressed=true]{background:linear-gradient(135deg,#e5484d,#c62828);border-color:transparent}
+.rt tr.hsd td{border-bottom:0}
+.rt tr.sdr td{background:linear-gradient(90deg,#fffaeb,#fff);padding:4px 10px 8px 22px;font-size:12.5px;white-space:normal;line-height:1.5;border-bottom:1px solid var(--line)}
+.sdr .sdw{position:sticky;left:12px;width:max-content;max-width:calc(100vw - 140px)}
+.mkc button[aria-pressed=true] .hi{color:rgba(255,255,255,.88)}
+.sdr .sdh{font-weight:700;color:#8a5a00;margin-right:8px}
+.sdr .sdi{display:inline-block;margin:2px 8px 2px 0;padding:1px 9px;border-radius:8px;white-space:normal}
+.sdr .sdi.in{background:var(--t-ent);color:#14532d}
+.sdr .sdi.out{background:var(--t-pend);color:#9a3412}
+.sdr .sdi small{font-weight:600;color:#8a5a00}
+@media (max-width:760px){
+  .rt tbody tr.hsd{margin-bottom:0;border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom:0}
+  .rt tbody tr.sdr{display:block;margin:0 0 8px;padding:6px 9px 8px;border:1px solid var(--line);border-top:1px dashed #e6c56a;border-radius:0 0 12px 12px;background:linear-gradient(180deg,#fffaeb,#fff);box-shadow:var(--sh)}
+  .rt tr.sdr td{background:none;padding:0;border:0;font-size:12.5px}
+  .sdr .sdw{position:static;width:auto;max-width:none}
+  .sdr .sdh{display:block;margin:0 0 2px}
+  .sdr .sdi{display:block;margin:3px 0 0}
+  .rt .vcell .mk{display:inline-block;margin:0}
+}
 .cc .cn{display:flex;align-items:center;justify-content:space-between;gap:6px;font-weight:800;font-size:15px}
 .cc .pp{font-size:12px;font-weight:800;color:var(--c-ent);background:var(--t-ent);border-radius:999px;padding:0 7px}
 .cc .cbig{font-size:28px;font-weight:800;line-height:1.05;color:var(--c-pend)}
@@ -939,7 +966,7 @@ var MORE_TABS = { done: 1, all: 1, report: 1, check: 1 };
 var PIN = LS.get('dd_admin_pin', '') || (function () { try { return sessionStorage.getItem('dd_admin_pin') || ''; } catch (e) { return ''; } })();
 var DATA = LS.get('dd_admin_data', null);
 var C = {}, ROWS = [], OPEN = [];
-var S = { tab: 'home', range: 'today', from: '', to: '', dist: '', soc: '', wh: '', by: '', q: '', toView: 'left', toCaller: '', group: 'from', sortKey: 'trips', sortDir: -1, page: 300, toPage: 300, blinkH: 24 };
+var S = { tab: 'home', range: 'today', from: '', to: '', dist: '', soc: '', wh: '', by: '', q: '', toView: 'left', toCaller: '', missKind: '', group: 'from', sortKey: 'trips', sortDir: -1, page: 300, toPage: 300, blinkH: 24 };
 var VIEW = LS.get('dd_admin_view', {});
 if (VIEW.range) S.range = VIEW.range;
 if (VIEW.blinkH) S.blinkH = VIEW.blinkH;
@@ -1077,7 +1104,39 @@ function buildTo() {
   list.forEach(function (t) { inTo[vgKey(t.veh, t.gp)] = 1; });
   TOS = { list: list, extra: ROWS.filter(function (o) { return !o.cancel && vgKeys(o.veh, o.gpno).some(function (k) { return !inTo[k]; }); }) };
   TOS.check = checkEntries(list);
+  sameDay(list);
   // st 'pend' = "Missing in Dispatch Sheet" (D2): this gate pass number is in no DISPATCH trip - one list, like D2
+}
+// A missing TO SHEET line: did the same vehicle get another DISPATCH entry on the same day (another TO / gate pass)?
+// Same day = the TO date is the trip's gate pass date, its start date, or the date of the TO SHEET line it matched.
+// t.day = those trips; t.kind = 'part' (vehicle entered that day with another TO - this TO left) or 'full' (no entry that day)
+function sameDay(list) {
+  var by = {};
+  var add = function (o, d) { if (!o || o.cancel || !o.veh || !d) return; var a = by[o.veh + '|' + d] || (by[o.veh + '|' + d] = []); if (a.indexOf(o) < 0) a.push(o); };
+  ROWS.forEach(function (o) { add(o, toIso(o.gpdate)); add(o, toIso(o.sdate)); });
+  list.forEach(function (t) { if (t.trip && t.st !== 'pend' && t.trip.veh === t.veh) add(t.trip, t.date); });
+  list.forEach(function (t) {
+    if (t.st !== 'pend') { t.day = null; t.kind = ''; return; }
+    t.day = ((t.date && by[t.veh + '|' + t.date]) || []).slice().sort(function (a, b) { return a.r - b.r; });
+    t.kind = t.day.length ? 'part' : 'full';
+  });
+}
+var MISS_KIND = { part: ['🟡', 'Other TO entered same day', 'इसी दिन दूसरा TO चढ़ा, ये छूटा', 'Other TO entered'], full: ['🔴', 'Fully missing - no entry that day', 'पूरा छूटा - उस दिन कोई एंट्री नहीं', 'Fully missing'] };
+function kindTag(t) { var k = MISS_KIND[t.kind]; return k ? '<span class="mk mk-' + t.kind + '" title="' + esc(k[1] + ' (' + k[2] + ')') + '">' + k[0] + ' ' + esc(k[3]) + '</span>' : ''; }
+// a TO number usually starts with "TO" already: do not write "TO TO..."
+function toLbl(n) { n = String(n || '').trim(); return /^T\.?[O0]/i.test(n) ? n : 'TO ' + (n || '-'); }
+// "AW300003 · TO1226490020071 · GP TGP28122600173" for each same-day trip
+function dayTrips(t) { return (t.day || []).map(function (o) { return [o.trip || 'row ' + o.r, toNoOf(o) ? toLbl(toNoOf(o)) : '', o.gpno ? 'GP ' + o.gpno : 'GP (blank)'].filter(Boolean).join(' · '); }); }
+// the line under a missing line: which TO of this vehicle went into DISPATCH that day, and which one was left
+function dayRow(t, cols) {
+  if (t.kind !== 'part') return '';
+  return '<tr class="sdr"><td colspan="' + cols + '"><div class="sdw"><span class="sdh">↳ ' + H('Same vehicle, same day', 'इसी गाड़ी की इसी दिन') + ' · ' + esc(fmtD(t.date)) + '</span>' +
+    t.day.map(function (o) {
+      var to = toNoOf(o);
+      return '<span class="sdi in">✅ ' + H('Entered', 'चढ़ा') + ': <b>' + esc(o.trip || 'row ' + o.r) + '</b>' + (to ? ' · <b>' + esc(toLbl(to)) + '</b>' : '') + ' · GP ' + esc(o.gpno || '(blank)') +
+        (o.nqty ? ' · ' + esc(nfmt(o.nqty)) + ' qtl' : '') + (t.maybe === o ? ' <small>(❓ maybe this TO, gate pass typed wrong)</small>' : '') + '</span>';
+    }).join('') +
+    '<span class="sdi out">❗ ' + H('Left', 'छूटा') + ': <b>' + esc(toLbl(t.to)) + '</b> · GP ' + esc(t.gp) + ' · ' + esc(nfmt(t.q)) + ' qtl</span></div></td></tr>';
 }
 // DISPATCH entries that do not match TO SHEET by vehicle + gate pass (cancelled trips are left out):
 //  dup = same vehicle + gate pass in 2+ trips, extra = this vehicle's gate pass not in TO SHEET, nogp = no gate pass,
@@ -1512,9 +1571,9 @@ function callerOf(t) { return String(t.caller || '').trim() || NO_CALLER; }
 function callerSum(L) {
   var m = {};
   L.forEach(function (t) {
-    var k = callerOf(t), x = m[k] || (m[k] = { name: k, n: 0, e: 0, p: 0, ql: 0, vh: {} });
+    var k = callerOf(t), x = m[k] || (m[k] = { name: k, n: 0, e: 0, p: 0, ql: 0, vh: {}, pp: 0, pf: 0 });
     x.n++;
-    if (t.st === 'pend') { x.p++; x.ql += t.q; x.vh[t.veh] = 1; } else x.e++;
+    if (t.st === 'pend') { x.p++; x.ql += t.q; x.vh[t.veh] = 1; if (t.kind === 'part') x.pp++; else x.pf++; } else x.e++;
   });
   return Object.keys(m).map(function (k) { var x = m[k]; x.left = x.p; x.nv = Object.keys(x.vh).length; return x; })
     .sort(function (a, b) { return b.left - a.left || b.ql - a.ql || (a.name === NO_CALLER) - (b.name === NO_CALLER) || (a.name < b.name ? -1 : a.name > b.name ? 1 : 0); });
@@ -1571,7 +1630,7 @@ var LINE_HEAD = [['Vehicle / Status', 'गाड़ी'], ['Gate Pass', 'गे�
 function th(a) { return '<thead><tr>' + a.map(function (c) { return '<th' + (c[2] ? ' class="r"' : '') + '>' + esc(c[0]) + (c[1] ? '<small>' + esc(c[1]) + '</small>' : '') + '</th>'; }).join('') + '</tr></thead>'; }
 // one TO SHEET line: a table row on a computer, a card on a phone (td data-l = the label on the card)
 function lineRow(t, live) {
-  return '<tr><td class="hd vcell"><b>' + esc(t.veh) + '</b>' + stTag(t.st) + '</td>' +
+  return '<tr' + (t.kind === 'part' ? ' class="hsd"' : '') + '><td class="hd vcell"><b>' + esc(t.veh) + '</b>' + stTag(t.st) + kindTag(t) + '</td>' +
     '<td data-l="Gate Pass">' + esc(t.gp) + (t.reprint ? ' <small class="rp" title="The same vehicle + gate pass is in TO SHEET more than once">🔁 reprint</small>' : '') + '</td><td data-l="TO No.">' + esc(t.to || '-') + '</td>' +
     '<td class="r num" data-l="Qtl"><b>' + esc(nfmt(t.q)) + '</b></td><td data-l="TO Date">' + esc(fmtD(t.date)) + '</td>' +
     '<td class="full wrap" data-l="Society → Warehouse">' + esc(t.from || '-') + ' → ' + esc(t.toc || '-') + '</td>' +
@@ -1590,7 +1649,7 @@ function lineTable(R, opt) {
       var c = callerOf(t), x = by[c];
       if (c !== last) { last = c; g = '<tr class="cgh"><td colspan="' + heads.length + '"><span class="av" style="--a:' + avColor(c) + '" aria-hidden="true">' + esc(c.charAt(0).toUpperCase()) + '</span><b>' + esc(c) + '</b> · ' + x.p + ' missing in Dispatch Sheet · ' + esc(nfmt(x.ql)) + ' qtl · ' + x.nv + ' vehicles</td></tr>'; }
     }
-    return g + lineRow(t, live);
+    return g + lineRow(t, live) + dayRow(t, heads.length);
   }).join('');
   return '<div class="tw rtw tall"><table class="rt">' + th(heads) + '<tbody>' + body + '</tbody></table></div>' +
     (R.length > lim ? '<button type="button" class="more" data-tomore>Show more - ' + (R.length - lim) + ' left</button>' : '');
@@ -1605,8 +1664,8 @@ function groupTable(v, L) {
         '<td class="r num" data-l="Done">' + Math.round(x.e * 100 / x.n) + '%</td><td class="r num" data-l="Total Qtl">' + esc(nfmt(x.q)) + '</td><td class="r num" data-l="Missing Qtl">' + esc(nfmt(x.ql)) + '</td></tr>';
     }).join('') + '</tbody></table></div>';
 }
-var LINE_CSV = ['Status (स्थिति)', 'Vehicle (गाड़ी)', 'Gate Pass (गेट पास)', 'TO No.', 'Qtl (क्विंटल)', 'TO Date (Entry Date)', 'Society - From (समिति)', 'Warehouse - To (गोदाम)', 'Caller (कॉलर)', 'Dispatch Trip (ट्रिप)', 'Vehicle Now - Calling Sheet (गाड़ी अभी)'];
-function lineCsv(t) { var r2 = Math.round(t.q * 100) / 100; return [stText(t.st), t.veh, t.gp, t.to, r2, fmtD(t.date), t.from, t.toc, t.caller, tripsTxt(t), liveText(t.veh)]; }
+var LINE_CSV = ['Status (स्थिति)', 'Vehicle (गाड़ी)', 'Gate Pass (गेट पास)', 'TO No.', 'Qtl (क्विंटल)', 'TO Date (Entry Date)', 'Society - From (समिति)', 'Warehouse - To (गोदाम)', 'Caller (कॉलर)', 'Dispatch Trip (ट्रिप)', 'Vehicle Now - Calling Sheet (गाड़ी अभी)', 'Missing Type (किस तरह)', 'Same Day Dispatch Entry - same vehicle (इसी दिन चढ़ा)'];
+function lineCsv(t) { var r2 = Math.round(t.q * 100) / 100; return [stText(t.st), t.veh, t.gp, t.to, r2, fmtD(t.date), t.from, t.toc, t.caller, tripsTxt(t), liveText(t.veh), MISS_KIND[t.kind] ? MISS_KIND[t.kind][1] : '', dayTrips(t).join('; ')]; }
 // ⬇ Excel of the TO Status list: only the view that is open, the same rows and order as the screen
 function toExport() {
   var T = toList(), cnt = toCnt(T), v = S.toView, r2 = function (n) { return Math.round(n * 100) / 100; };
@@ -1621,20 +1680,20 @@ function toExport() {
 // ⬇ Excel of Dispatch Missing: All callers, or the one caller chosen. On top the caller-wise count (like the D2 Dashboard),
 // then every missing gate pass with the same columns as the Match tab
 var MISS_CSV = ['Caller Name (कॉलर)', 'Vehicle Number', 'Gate Pass Number', 'TO Number', 'Procurement Centre (उपार्जन केन्द्र)', 'District (जिला)', 'Collection Centre (संग्रहण केन्द्र)',
-  'Paddy Type', 'Estimated Qty (Qtl)', 'Estimated Qty (MT)', 'Entry Date', 'Print Date & Time', 'Representative', 'Transporter', 'Status (स्थिति)', 'Reprint', 'Live Status - Calling Sheet', 'Note'];
+  'Paddy Type', 'Estimated Qty (Qtl)', 'Estimated Qty (MT)', 'Entry Date', 'Print Date & Time', 'Representative', 'Transporter', 'Status (स्थिति)', 'Missing Type (किस तरह)', 'Same Day Dispatch Entry - same vehicle (इसी दिन चढ़ा)', 'Reprint', 'Live Status - Calling Sheet', 'Note'];
 function missCsv(t) {
   var r2 = function (n) { return Math.round(n * 100) / 100; };
   return [callerOf(t), t.veh, t.gp, t.to, t.from, t.dist, t.toc,
-    t.paddy, r2(t.q), Math.round(t.q * 100) / 1000, fmtD(t.date), t.printed, t.rep, t.trans, 'Missing in Dispatch Sheet', t.reprint ? 'Yes' : '', liveText(t.veh), maybeTxt(t)];
+    t.paddy, r2(t.q), Math.round(t.q * 100) / 1000, fmtD(t.date), t.printed, t.rep, t.trans, 'Missing in Dispatch Sheet', MISS_KIND[t.kind] ? MISS_KIND[t.kind][1] : '', dayTrips(t).join('; '), t.reprint ? 'Yes' : '', liveText(t.veh), maybeTxt(t)];
 }
 function callExport() {
-  var T = toList(), G = callerSum(T), pick = callerPick(G), R = callerRows(T, G, pick), GS = pick ? G.filter(function (x) { return x.name === pick; }) : G;
+  var T = toList(), G = callerSum(T), pick = callerPick(G), R = missKind(callerRows(T, G, pick)), GS = pick ? G.filter(function (x) { return x.name === pick; }) : G;
   var r2 = function (n) { return Math.round(n * 100) / 100; };
-  var tot = GS.reduce(function (s, x) { ['n', 'e', 'p', 'ql', 'nv'].forEach(function (f) { s[f] += x[f]; }); return s; }, { n: 0, e: 0, p: 0, ql: 0, nv: 0 });
+  var tot = GS.reduce(function (s, x) { ['n', 'e', 'p', 'ql', 'nv', 'pp', 'pf'].forEach(function (f) { s[f] += x[f]; }); return s; }, { n: 0, e: 0, p: 0, ql: 0, nv: 0, pp: 0, pf: 0 });
   tot.nv = uniq(R.map(function (t) { return t.veh; })).length;   // a vehicle under 2 callers counts once in the total
-  var line = function (x, name) { return [name, x.n, x.e, x.p, r2(x.ql), Math.round(x.ql * 100) / 1000, x.nv, x.n ? Math.round(x.e * 100 / x.n) + '%' : '']; };
-  var rows = [['Missing in Dispatch Sheet (डिस्पैच शीट में नहीं) - ' + (pick || 'All callers') + ' - ' + rangeText() + (filterList().length ? ' - ' + filterList().join(' / ') : '')], [],
-    ['Caller Name (कॉलर)', 'Total TO (कुल TO)', 'Matched in Dispatch (डिस्पैच में)', 'Missing in Dispatch Sheet (डिस्पैच शीट में नहीं)', 'Missing Qty (Qtl)', 'Missing Qty (MT)', 'Vehicles Missing', 'Matched %']]
+  var line = function (x, name) { return [name, x.n, x.e, x.p, x.pp, x.pf, r2(x.ql), Math.round(x.ql * 100) / 1000, x.nv, x.n ? Math.round(x.e * 100 / x.n) + '%' : '']; };
+  var rows = [['Missing in Dispatch Sheet (डिस्पैच शीट में नहीं) - ' + (pick || 'All callers') + (S.missKind ? ' - Only: ' + MISS_KIND[S.missKind][1] : '') + ' - ' + rangeText() + (filterList().length ? ' - ' + filterList().join(' / ') : '')], [],
+    ['Caller Name (कॉलर)', 'Total TO (कुल TO)', 'Matched in Dispatch (डिस्पैच में)', 'Missing in Dispatch Sheet (डिस्पैच शीट में नहीं)', 'Other TO Entered Same Day (इसी दिन दूसरा TO चढ़ा)', 'Fully Missing (पूरा छूटा)', 'Missing Qty (Qtl)', 'Missing Qty (MT)', 'Vehicles Missing', 'Matched %']]
     .concat(GS.map(function (x) { return line(x, x.name); }));
   if (GS.length > 1) rows.push(line(tot, 'Total'));
   rows.push([], MISS_CSV);
@@ -1744,13 +1803,23 @@ function renderToTab() {
     }).join('') + '</div><span class="sp"></span><button type="button" class="xbtn" data-x="to"' + (nX ? '' : ' disabled') + ' title="Only this list">⬇ Excel · ' + nX + '</button></div>' +
     (grp ? '<p class="note">Gate pass counts - most missing on top</p>' + groupTable(v, T) : '<p class="note">' + esc(notes[v] || '') + (DATA.vehCaller ? '' : ' · caller names need the new Code.gs') + '</p>' + lineTable(toRowsFor(v, T, cnt), { none: v === 'ent' ? 'Nothing matched yet' : 'Nothing missing - all in DISPATCH SHEET ✔' })) + '</div>';
 }
+// Dispatch Missing list: All / Other TO entered the same day / Fully missing
+function missKind(R) { var k = S.missKind || ''; return k ? R.filter(function (t) { return t.kind === k; }) : R; }
+function kindChips(R) {
+  var n = { '': R.length, part: 0, full: 0 };
+  R.forEach(function (t) { if (n[t.kind] != null) n[t.kind]++; });
+  var b = [['', '❗ All missing', 'सभी'], ['part', '🟡 Other TO entered same day', 'इसी दिन दूसरा TO चढ़ा'], ['full', '🔴 Fully missing', 'पूरा छूटा']];
+  return '<div class="chips mkc" role="group" aria-label="Missing type">' + b.map(function (x) {
+    return '<button type="button" data-mk="' + x[0] + '" aria-pressed="' + ((S.missKind || '') === x[0]) + '">' + esc(x[1]) + ' <span class="hi">(' + esc(x[2]) + ')</span><span class="n">' + n[x[0]] + '</span></button>';
+  }).join('') + '</div>';
+}
 function renderCaller() {
   var box = $('#v-caller');
   if (!TOS) { box.innerHTML = '<div class="card">' + toKpis([], toCnt([])) + '</div>'; return; }
-  var T = toList(), G = callerSum(T), pick = callerPick(G), R = callerRows(T, G, pick);
+  var T = toList(), G = callerSum(T), pick = callerPick(G), R0 = callerRows(T, G, pick), R = missKind(R0);
   var mine = pick ? T.filter(function (t) { return callerOf(t) === pick; }) : T, cnt = toCnt(mine);
   var all = G.reduce(function (s, x) { return s + x.left; }, 0);
-  var who = pick ? ' · 👤 ' + esc(pick) : '';
+  var who = (pick ? ' · 👤 ' + esc(pick) : '') + (S.missKind ? ' · ' + MISS_KIND[S.missKind][0] + ' ' + esc(MISS_KIND[S.missKind][3]) : '');
   // Excel for: All callers or one caller (the same choice as the cards below)
   var xsel = '<label class="xsel"><span>Excel for <span class="hi">(किसका)</span></span><select data-xcl aria-label="Excel for caller"><option value="">All callers (सभी) · ' + all + '</option>' +
     G.map(function (x) { return '<option value="' + esc(x.name) + '"' + (x.name === pick ? ' selected' : '') + '>' + esc(x.name) + ' · ' + x.left + '</option>'; }).join('') + '</select></label>' +
@@ -1760,7 +1829,8 @@ function renderCaller() {
     '<p class="note">Same as the sheet\'s D2 "Missing in Dispatch": TO SHEET gate passes whose number is not in DISPATCH SHEET · Caller like D2 (the CALLING SHEET caller of the vehicle on the first TO SHEET line of that gate pass) · Tap a name = only that caller, tap again = all</p>' +
     callerCards(T, 0, true) + '</div>' +
     '<div class="card" id="callDet"><div class="ch"><h3>❗ ' + H('Missing in Dispatch Sheet', 'डिस्पैच शीट में नहीं') + ' · ' + R.length + who + '</h3><span class="sp"></span>' + (pick ? '<button type="button" class="lnk" data-tocl="">✕ All callers</button>' : '') + '</div>' +
-    lineTable(R, { group: G, none: 'Nothing missing - all entered in DISPATCH ✔' }) + '</div>';
+    kindChips(R0) + '<p class="note">🟡 = this vehicle has another DISPATCH entry on the same TO date (other TO / gate pass) - the line under it shows which TO was entered and which was left <span class="hi">(कौनसा TO चढ़ा, कौनसा छूटा)</span> · 🔴 = no DISPATCH entry of this vehicle that day <span class="hi">(उस दिन इस गाड़ी की कोई एंट्री नहीं)</span></p>' +
+    lineTable(R, { group: callerSum(R), none: S.missKind ? 'Nothing in this list ✔' : 'Nothing missing - all entered in DISPATCH ✔' }) + '</div>';
 }
 function renderCheck() {
   var E = TOS ? TOS.check.filter(function (c) { return keep(c.o); }) : [], W = wtList();
@@ -1983,6 +2053,7 @@ document.addEventListener('click', function (e) {
     return;
   }
   if ((el = e.target.closest('[data-tov]'))) { S.toView = el.getAttribute('data-tov'); S.toPage = 300; renderToTab(); return; }
+  if ((el = e.target.closest('[data-mk]'))) { S.missKind = el.getAttribute('data-mk'); S.toPage = 300; renderCaller(); return; }
   if ((el = e.target.closest('[data-tocl]'))) {
     var nm = el.getAttribute('data-tocl');
     if (S.tab !== 'caller') { S.toCaller = nm; goTab('caller'); }

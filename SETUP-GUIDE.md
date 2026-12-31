@@ -181,6 +181,10 @@ aate hain (Home · TO · Running · Missing · ☰ More); "More" me Completed, A
   Laxmi / ...** chuno, phir **⬇ Excel**: upar caller-wise ginti (Total TO, Matched, Missing, Qty), neeche har missing gate pass
   Match tab jaise column me (Vehicle, Gate Pass, TO, Procurement Centre, District, Collection Centre, Paddy Type, Qty Qtl / MT,
   Entry Date, Print Date & Time, Representative, Transporter, Status, Calling Sheet status). Din / society filter bhi lagta hai.
+  **Same gaadi, same din:** list ke upar 3 button - **❗ All missing** · **🟡 Other TO entered same day** (us din isi gaadi ki DISPATCH me
+  doosre TO / gate pass ki entry hai, ye TO chhoota) · **🔴 Fully missing** (us din is gaadi ki koi entry nahi). 🟡 line ke neeche
+  patti: ✅ Entered = kaunsa TO chadha (trip, TO, gate pass) · ❗ Left = kaunsa TO chhoota. Same din = TO SHEET ki Entry Date =
+  trip ki gate pass date ya start date. Excel bhi isi button ke hisaab se, 2 naye column: Missing Type, Same Day Dispatch Entry.
 - **📋 All Trips:** DISPATCH SHEET ki har trip (phone par chhote card). **📈 Report:** Society / District / Warehouse / Vehicle / Driver / Day ke hisaab se total.
 - **🔎 Check (menu par laal ginti):** Home page ke sabse niche laal patti "N trips to check" bhi aati hai, us par tap = yahi list.
   - **⚖️ Weight difference over 5%:** puri trip jisme unloading wajan loading se bahut alag hai, aksar type ki galti (400 ki jagah 4).
